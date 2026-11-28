@@ -45973,7 +45973,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.83", () => ni.report()) : null;
+  Os = ni ? new CC("V49.84", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -47612,6 +47612,17 @@ const Dx = async (A) => {
     await Promise.all([Ra.finished, a]),
       Do.classList.remove("is-loading"),
       Io("controls in"),
+      (() => {
+        const __probe = (tag) => {
+          const d = [];
+          let p = 0;
+          const f = (t) => {
+            p && d.push(Math.round(t - p)), (p = t), d.length < 120 ? requestAnimationFrame(f) : Io(`screen ${tag}: ${Object.entries(d.reduce((m, x) => ((m[x] = (m[x] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => k + "ms x" + v).join(", ")}`);
+          };
+          requestAnimationFrame(f);
+        };
+        __probe("at the controls"), setTimeout(() => __probe("12 s later"), 12e3);
+      })(),
       Ln.intro(),
       qs(document.querySelector(".concept"), { wait: !0, delay: 0.6 });
     const c = matchMedia("(prefers-reduced-motion: reduce)").matches ? "0px" : "5px";
