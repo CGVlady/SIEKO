@@ -45982,7 +45982,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.85", () => ni.report()) : null;
+  Os = ni ? new CC("V49.86", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -46501,7 +46501,7 @@ const N4 = 2e3,
     for (let t = tt.back; t; t >>= 1) A += t & 1;
     return A;
   },
-  __br = { stuck: 0, done: 0, next: 0, until: 0, fine: !1, end: 0, told: 1, fails: 0, pending: 0, why: "", run: 0, back: -1e9 },
+  __br = { stuck: 0, done: 0, next: 0, until: 0, fine: !1, end: 0, told: 1, fails: 0, pending: 0, runAt: 0, why: "", run: 0, back: -1e9 },
   B4 = (A, t) => {
     if (__br.until) {
       if (t < __br.until) return;
@@ -46510,7 +46510,7 @@ const N4 = 2e3,
     if (__br.pending) {
       const still = !!st && qP(st),
         w = t - __br.pending;
-      if (still || w >= 1e3) {
+      if (still || w >= 1e3 || (w >= 500 && __br.run >= __br.runAt)) {
         const d = __br.fails ? 600 : 300;
         __br.done++,
           Object.assign(__br, { until: t + d, end: t + d, next: t + d + 8e3, stuck: 0, told: 0, pending: 0, quick: 0 }),
@@ -46589,7 +46589,7 @@ const N4 = 2e3,
         __br.fails < 2 &&
         t >= __br.next &&
         !__br.pending &&
-        ((__br.pending = t), (__br.quick = 1), (__br.why = `late count ${__br.run}${t - __br.back < 4e3 ? " after the " + (__br.kind === "rest" ? "rest" : __br.kind === "try" ? "failed try" : "watch page") : ", nothing before"}`));
+        ((__br.pending = t), (__br.runAt = __br.run), (__br.quick = 1), (__br.why = `late count ${__br.run}${t - __br.back < 4e3 ? " after the " + (__br.kind === "rest" ? "rest" : __br.kind === "try" ? "failed try" : "watch page") : ", nothing before"}`));
     if (
       (A > (n + i) * e.beat && tt.late++,
       A > (n + Ps.beats) * e.beat && tt.plain++,
@@ -46638,8 +46638,8 @@ const N4 = 2e3,
         __br.fails < 2 &&
         t >= __br.next &&
         !__br.pending &&
-        ((__br.pending = t), (__br.quick = 0), (__br.why = `${tt.late} of ${tt.n} late at ${Math.round(1e3 / (n * e.beat))} a second`));
-    } else (__br.stuck = 0), (!__br.quick || tt.late < tt.n * 0.5) && (__br.pending = 0), !__br.told && t - __br.end >= 4e3 && ((__br.told = 1), (__br.fails = 0));
+        ((__br.pending = t), (__br.runAt = __br.run), (__br.quick = 0), (__br.why = `${tt.late} of ${tt.n} late at ${Math.round(1e3 / (n * e.beat))} a second`));
+    } else (__br.stuck = 0), __br.pending && (!__br.quick || tt.late < tt.n * 0.5) && (Io(`breath called off ${Math.round(t - __br.pending)} ms after, ${tt.late} of ${tt.n} late`), (__br.pending = 0)), !__br.told && t - __br.end >= 4e3 && ((__br.told = 1), (__br.fails = 0));
     const m = !ne && t - tt.left < 6e3 && n === tt.leftEvery;
     f && u && (tt.keep = tt.back & (2 ** (Ps.back - 1) - 1) || m ? Math.max(tt.keep, tt.from) : tt.from),
       u || (tt.keep = Math.min(tt.keep, Vt.scale)),

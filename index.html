@@ -27485,6 +27485,11 @@ const Ln = 1e3 / 60,
   k2 = (s, t) => s - t,
   la = 1e3 / 110,
   m1 = 1e3 / 120,
+  __ios120 = (A) => {
+    let n = 0;
+    for (const g of A.gaps) g > 6.5 && g < 10.5 && n++;
+    return n >= A.gaps.length * 0.4;
+  },
   D5 = (s) => {
     const t = s.gaps,
       e = (o) => {
@@ -27494,7 +27499,7 @@ const Ln = 1e3 / 60,
       },
       n = Array.from(t).sort(k2)[6];
     (s.fastRun = n < la ? s.fastRun + 1 : 0),
-      (s.fast ||= s.fastRun >= 2),
+      (s.fast ||= s.fastRun >= 2 && (!s.ios || __ios120(s))),
       (s.quickRun = n < Ln * 0.75 ? s.quickRun + 1 : 0),
       (s.quick ||= s.quickRun >= 2);
     const i = (o) => t.some((a) => a < la || (Math.round(a / o) % 2 === 1 && Math.abs(a / o - Math.round(a / o)) < 0.15));
@@ -27507,7 +27512,11 @@ const Ln = 1e3 / 60,
   },
   O5 = (s) => {
     const t = D5(s);
-    if (s.ios && t < 1e3 / 70) return (s.fast = !0), m1;
+    if (s.ios && t < Ln * 1.08) {
+      if (__ios120(s)) return (s.fast = !0), m1;
+      s.said60 || ((s.said60 = 1), Ro("screen: short gaps, but not 8 ms steps: kept at 60 Hz"));
+      return Ln;
+    }
     if (!s.ios && !s.fast && t < Ln * 0.9) {
       const i = Array.from(s.gaps).filter((r) => r < Ln * 0.75);
       if (i.length < s.gaps.length * 0.5) {
@@ -45531,7 +45540,7 @@ const XV = 2e3,
     for (let t = $.back; t; t >>= 1) s += t & 1;
     return s;
   },
-  __br = { stuck: 0, done: 0, next: 0, until: 0, fine: !1, end: 0, told: 1, fails: 0, pending: 0, why: "", run: 0, back: -1e9 },
+  __br = { stuck: 0, done: 0, next: 0, until: 0, fine: !1, end: 0, told: 1, fails: 0, pending: 0, runAt: 0, why: "", run: 0, back: -1e9 },
   YV = (s, t) => {
     if (__br.until) {
       if (t < __br.until) return;
@@ -45540,7 +45549,7 @@ const XV = 2e3,
     if (__br.pending) {
       const still = !!rt && f3(rt),
         w = t - __br.pending;
-      if (still || w >= 1e3) {
+      if (still || w >= 1e3 || (w >= 500 && __br.run >= __br.runAt)) {
         const d = __br.fails ? 600 : 300;
         __br.done++,
           Object.assign(__br, { until: t + d, end: t + d, next: t + d + 8e3, stuck: 0, told: 0, pending: 0, quick: 0 }),
@@ -45619,7 +45628,7 @@ const XV = 2e3,
         __br.fails < 2 &&
         t >= __br.next &&
         !__br.pending &&
-        ((__br.pending = t), (__br.quick = 1), (__br.why = `late count ${__br.run}${t - __br.back < 4e3 ? " after the " + (__br.kind === "rest" ? "rest" : __br.kind === "try" ? "failed try" : "watch page") : ", nothing before"}`));
+        ((__br.pending = t), (__br.runAt = __br.run), (__br.quick = 1), (__br.why = `late count ${__br.run}${t - __br.back < 4e3 ? " after the " + (__br.kind === "rest" ? "rest" : __br.kind === "try" ? "failed try" : "watch page") : ", nothing before"}`));
     if (
       (s > (n + i) * e.beat && $.late++,
       s > (n + br.beats) * e.beat && $.plain++,
@@ -45668,8 +45677,8 @@ const XV = 2e3,
         __br.fails < 2 &&
         t >= __br.next &&
         !__br.pending &&
-        ((__br.pending = t), (__br.quick = 0), (__br.why = `${$.late} of ${$.n} late at ${Math.round(1e3 / (n * e.beat))} a second`));
-    } else (__br.stuck = 0), (!__br.quick || $.late < $.n * 0.5) && (__br.pending = 0), !__br.told && t - __br.end >= 4e3 && ((__br.told = 1), (__br.fails = 0));
+        ((__br.pending = t), (__br.runAt = __br.run), (__br.quick = 0), (__br.why = `${$.late} of ${$.n} late at ${Math.round(1e3 / (n * e.beat))} a second`));
+    } else (__br.stuck = 0), __br.pending && (!__br.quick || $.late < $.n * 0.5) && (Ro(`breath called off ${Math.round(t - __br.pending)} ms after, ${$.late} of ${$.n} late`), (__br.pending = 0)), !__br.told && t - __br.end >= 4e3 && ((__br.told = 1), (__br.fails = 0));
     const A = !ne && t - $.left < 6e3 && n === $.leftEvery;
     p && u && ($.keep = $.back & (2 ** (br.back - 1) - 1) || A ? Math.max($.keep, $.from) : $.from),
       u || ($.keep = Math.min($.keep, Zt.scale)),
