@@ -27544,6 +27544,11 @@ const kn = 1e3 / 60,
   x3 = (A, t) => A - t,
   lr = 1e3 / 110,
   Gb = 1e3 / 120,
+  __ios120 = (A) => {
+    let n = 0;
+    for (const g of A.gaps) g > 6.5 && g < 10.5 && n++;
+    return n >= A.gaps.length * 0.4;
+  },
   lH = (A) => {
     const t = A.gaps,
       e = (o) => {
@@ -27553,7 +27558,7 @@ const kn = 1e3 / 60,
       },
       n = Array.from(t).sort(x3)[6];
     (A.fastRun = n < lr ? A.fastRun + 1 : 0),
-      (A.fast ||= A.fastRun >= 2),
+      (A.fast ||= A.fastRun >= 2 && (!A.ios || __ios120(A))),
       (A.quickRun = n < kn * 0.75 ? A.quickRun + 1 : 0),
       (A.quick ||= A.quickRun >= 2);
     const i = (o) => t.some((r) => r < lr || (Math.round(r / o) % 2 === 1 && Math.abs(r / o - Math.round(r / o)) < 0.15));
@@ -27566,7 +27571,11 @@ const kn = 1e3 / 60,
   },
   uH = (A) => {
     const t = lH(A);
-    if (A.ios && t < 1e3 / 70) return (A.fast = !0), Gb;
+    if (A.ios && t < kn * 1.08) {
+      if (__ios120(A)) return (A.fast = !0), Gb;
+      A.said60 || ((A.said60 = 1), Io("screen: short gaps, but not 8 ms steps: kept at 60 Hz"));
+      return kn;
+    }
     if (!A.ios && !A.fast && t < kn * 0.9) {
       const i = Array.from(A.gaps).filter((s) => s < kn * 0.75);
       if (i.length < A.gaps.length * 0.5) {
@@ -45973,7 +45982,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.84", () => ni.report()) : null;
+  Os = ni ? new CC("V49.85", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
