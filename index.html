@@ -27292,6 +27292,8 @@ const p1 = navigator,
 de !== "phone" && (window.devicePixelRatio || 1) >= 1.75 && ($n.msaa = 2);
 const Qp = NaN;
 Qp >= 1 && Qp <= 4 && ($n.blurDiv = Qp);
+const __fastSoft = !1,
+  __fsTold = { down: 0, back: 0 };
 const Eu = 1 / 60,
   A1 = 14.5,
   U5 = 12.5,
@@ -38630,6 +38632,7 @@ class cD {
   starPass;
   div = $n.blurDiv;
   scale = 1;
+  fast = 1;
   base = 1;
   ss = 1;
   float;
@@ -38915,7 +38918,7 @@ class cD {
   render(t, e, n, i) {
     const r = this.renderer;
     (this.focus = Ue(this.pull, this.focusTo, 3.4, 0.95, i)), this.ripple.step(i);
-    const o = Di.clamp(this.scale, 0.5, 1),
+    const o = Di.clamp(this.scale * this.fast, 0.5, 1),
       a = Math.max(1, Math.round(this.scene.width * o)),
       l = Math.max(1, Math.round(this.scene.height * o)),
       c = Math.max(1, Math.round(this.soft.width * o)),
@@ -45356,6 +45359,12 @@ const ul = new Map(),
 let Nb = "";
 const DV = (s) => {
     const t = rt?.mode ?? "loading";
+    const __fv = ne && __fastSoft && t === "home" && !Lt.running ? gt(1.5, 4, Math.abs(rt.velocity ?? 0)) : 0,
+      __fk = 1 - 0.15 * __fv,
+      __fl = k.lens;
+    (__fl.fast = __fk < __fl.fast ? It(__fl.fast, __fk, 12, s) : __fk > 0.999 && __fl.fast > 0.997 ? 1 : It(__fl.fast, __fk, 5, s)),
+      __fl.fast < 0.95 && !__fsTold.down && ((__fsTold.down = 1), Ro("fast spin: the 3D eased a little softer while the carousel spins fast")),
+      __fsTold.down && !__fsTold.back && __fl.fast === 1 && ((__fsTold.back = 1), Ro("fast spin over: the 3D back to its full share"));
     if (
       (t !== Nb && ((Nb = t), Zt.scene()),
       !rt || document.hidden || Li || me.trial || performance.now() < $.hold || (ne && je.on))

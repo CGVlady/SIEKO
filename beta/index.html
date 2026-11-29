@@ -27349,6 +27349,8 @@ const rx = new URLSearchParams(location.search),
 $f !== null && ["0", "2", "4", "8"].includes($f) && (In.msaa = +$f);
 const tp = Number(rx?.get("blurDiv") ?? NaN);
 tp >= 1 && tp <= 4 && (In.blurDiv = tp);
+const __fastSoft = rx?.get("fastSoft") !== "0",
+  __fsTold = { down: 0, back: 0 };
 const ep = rx?.get("nearSpread") ?? null;
 (ep === "0" || ep === "1") && (In.nearSpread = ep === "1");
 const ju = 1 / 60,
@@ -39448,6 +39450,7 @@ class q7 {
   starPass;
   div = In.blurDiv;
   scale = 1;
+  fast = 1;
   base = 1;
   ss = 1;
   float;
@@ -39733,7 +39736,7 @@ class q7 {
   render(t, e, n, i) {
     const s = this.renderer;
     (this.focus = Oe(this.pull, this.focusTo, 3.4, 0.95, i)), this.ripple.step(i);
-    const o = Ui.clamp(this.scale, 0.5, 1),
+    const o = Ui.clamp(this.scale * this.fast, 0.5, 1),
       r = Math.max(1, Math.round(this.scene.width * o)),
       a = Math.max(1, Math.round(this.scene.height * o)),
       c = Math.max(1, Math.round(this.soft.width * o)),
@@ -46011,7 +46014,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.90", () => ni.report()) : null;
+  Os = ni ? new CC("V49.91", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -46318,6 +46321,12 @@ const da = new Map(),
 let o2 = "";
 const f4 = (A) => {
     const t = st?.mode ?? "loading";
+    const __fv = ne && __fastSoft && t === "home" && !Gt.running ? gt(1.5, 4, Math.abs(st.velocity ?? 0)) : 0,
+      __fk = 1 - 0.15 * __fv,
+      __fl = Q.lens;
+    (__fl.fast = __fk < __fl.fast ? Ht(__fl.fast, __fk, 12, A) : __fk > 0.999 && __fl.fast > 0.997 ? 1 : Ht(__fl.fast, __fk, 5, A)),
+      __fl.fast < 0.95 && !__fsTold.down && ((__fsTold.down = 1), Io("fast spin: the 3D eased a little softer while the carousel spins fast")),
+      __fsTold.down && !__fsTold.back && __fl.fast === 1 && ((__fsTold.back = 1), Io("fast spin over: the 3D back to its full share"));
     if (
       (t !== o2 && ((o2 = t), Vt.scene()),
       !st || document.hidden || qi || me.trial || performance.now() < tt.hold || (ne && Ye.on))
