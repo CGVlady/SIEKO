@@ -44361,9 +44361,7 @@ class $q {
       };
       e.forEach((a) => window.addEventListener(a, o, !0));
     }
-    document.addEventListener("visibilitychange", () => {
-      this.ctx && (document.hidden ? this.ctx.suspend() : this.wanted && this.ctx.resume().catch(() => {}));
-    });
+    this.session(), document.addEventListener("visibilitychange", () => this.away(document.hidden));
   }
   ctx = null;
   master;
@@ -44385,6 +44383,31 @@ class $q {
   chord = 0;
   chimeAt = 0;
   open = 0;
+  hush = 0;
+  session() {
+    const t = navigator.audioSession;
+    try {
+      t && (t.type = this.wanted ? "playback" : "ambient");
+    } catch {}
+  }
+  away(t) {
+    const e = this.ctx;
+    if (!e) return;
+    if ((clearTimeout(this.hush), t)) {
+      if (!this.wanted || e.state !== "running") return void e.suspend();
+      const n = e.currentTime,
+        i = this.master.gain;
+      i.cancelScheduledValues(n), i.setValueAtTime(i.value, n), i.setTargetAtTime(0, n, 0.9);
+      this.hush = setTimeout(() => document.hidden && e.suspend(), 2400);
+    } else if (this.wanted) {
+      const n = () => {
+        const s = e.currentTime,
+          i = this.master.gain;
+        i.cancelScheduledValues(s), i.setValueAtTime(i.value, s), i.setTargetAtTime(Gq, s, 1.1);
+      };
+      e.state === "running" ? n() : e.resume().then(n, () => {});
+    }
+  }
   onStarted = null;
   get on() {
     return !!this.ctx && this.ctx.state === "running" && this.wanted;
@@ -44395,7 +44418,7 @@ class $q {
       try {
         localStorage.setItem(gb, t ? "1" : "0"), (this.stored = t);
       } catch {}
-      this.show();
+      this.show(), this.session();
     }
     if (t) {
       const e = performance.now();
