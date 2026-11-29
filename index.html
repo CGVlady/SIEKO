@@ -27485,6 +27485,11 @@ const Ln = 1e3 / 60,
   k2 = (s, t) => s - t,
   la = 1e3 / 110,
   m1 = 1e3 / 120,
+  __fastScreen = (A) => {
+    let n = 0;
+    for (const g of A.gaps) g < Ln * 0.75 && n++;
+    return n >= A.gaps.length * 0.4;
+  },
   __ios120 = (A) => {
     let n = 0;
     for (const g of A.gaps) g > 6.5 && g < 10.5 && n++;
@@ -27499,9 +27504,9 @@ const Ln = 1e3 / 60,
       },
       n = Array.from(t).sort(k2)[6];
     (s.fastRun = n < la ? s.fastRun + 1 : 0),
-      (s.fast ||= s.fastRun >= 2 && (!s.ios || __ios120(s))),
+      (s.fast ||= s.fastRun >= 2 && (s.ios ? __ios120(s) : __fastScreen(s))),
       (s.quickRun = n < Ln * 0.75 ? s.quickRun + 1 : 0),
-      (s.quick ||= s.quickRun >= 2);
+      (s.quick ||= s.quickRun >= 2 && (s.ios || __fastScreen(s)));
     const i = (o) => t.some((a) => a < la || (Math.round(a / o) % 2 === 1 && Math.abs(a / o - Math.round(a / o)) < 0.15));
     if (s.fast && s.beat < la && e(s.beat) && i(s.beat)) return s.beat;
     if (!s.quick) return Ln * Math.max(1, Math.floor(n / Ln + 0.4));
