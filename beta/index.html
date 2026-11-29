@@ -27351,7 +27351,7 @@ const tp = Number(rx?.get("blurDiv") ?? NaN);
 tp >= 1 && tp <= 4 && (In.blurDiv = tp);
 const __fastSoft = rx?.get("fastSoft") !== "0",
   __fsTold = { down: 0, back: 0 },
-  __spin = { on: 0, peak: 0, low: 1, list: [], f0: 0, l0: 0 };
+  __spin = { on: 0, peak: 0, low: 1, list: [], n: 0, late: 0, beat: 0, r: null };
 const ep = rx?.get("nearSpread") ?? null;
 (ep === "0" || ep === "1") && (In.nearSpread = ep === "1");
 const ju = 1 / 60,
@@ -46015,7 +46015,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.94", () => ni.report()) : null;
+  Os = ni ? new CC("V49.95", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -46329,22 +46329,28 @@ const f4 = (A) => {
       __fl.fast < 0.95 && !__fsTold.down && ((__fsTold.down = 1), Io("fast spin: the 3D eased a little softer while the carousel spins fast")),
       __fsTold.down && !__fsTold.back && __fl.fast === 1 && ((__fsTold.back = 1), Io("fast spin over: the 3D back to its full share"));
     const __sv = Math.abs(st?.velocity ?? 0);
-    if (Os && t === "home" && (__sv > 0.3 ? !__spin.on : __spin.on && __sv < 0.05)) {
-      let __f = 0,
-        __l = 0;
-      for (const __m of Object.values(ni.moments)) (__f += __m.frames), (__l += __m.late);
-      __sv > 0.3
-        ? ((__spin.on = 1), (__spin.f0 = __f), (__spin.l0 = __l))
-        : (__spin.list.push(
-            __spin.peak.toFixed(1) + (__spin.low < 0.995 ? "/" + __spin.low.toFixed(2) : "") + `(${__l - __spin.l0}/${__f - __spin.f0})`,
-          ),
-          __spin.list.length > 40 && __spin.list.shift(),
-          Os.note("spins", __spin.list.join(" ")),
-          (__spin.on = 0),
-          (__spin.peak = 0),
-          (__spin.low = 1));
+    Os && __spin.on && (t !== "home" || Gt.running) && ((__spin.on = 0), (__spin.peak = 0), (__spin.low = 1));
+    if (Os && t === "home" && !Gt.running && (__spin.on || __sv > 0.3)) {
+      const __r = ni.frames[ni.frames.length - 1];
+      __spin.on || ((__spin.on = 1), (__spin.n = 0), (__spin.late = 0), (__spin.beat = 0), (__spin.r = __r));
+      __r &&
+        __r !== __spin.r &&
+        ((__spin.r = __r),
+        !__r.load &&
+          __r.gap < 1 &&
+          (__spin.beat ||= __r.beat) === __r.beat &&
+          (__spin.n++, __r.gap > __r.beat * 1.6 && __spin.late++));
+      __sv > __spin.peak && (__spin.peak = __sv), __fl.fast < __spin.low && (__spin.low = __fl.fast);
+      __sv < 0.05 &&
+        (__spin.list.push(
+          __spin.peak.toFixed(1) + (__spin.low < 0.995 ? "/" + __spin.low.toFixed(2) : "") + `(${__spin.late}/${__spin.n})`,
+        ),
+        __spin.list.length > 40 && __spin.list.shift(),
+        Os.note("spins", __spin.list.join(" ")),
+        (__spin.on = 0),
+        (__spin.peak = 0),
+        (__spin.low = 1));
     }
-    Os && t === "home" && __spin.on && (__sv > __spin.peak && (__spin.peak = __sv), __fl.fast < __spin.low && (__spin.low = __fl.fast));
     if (
       (t !== o2 && ((o2 = t), Vt.scene()),
       !st || document.hidden || qi || me.trial || performance.now() < tt.hold || (ne && Ye.on))
