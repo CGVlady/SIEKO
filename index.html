@@ -45359,7 +45359,7 @@ const ul = new Map(),
 let Nb = "";
 const DV = (s) => {
     const t = rt?.mode ?? "loading";
-    const __fv = ne && __fastSoft && t === "home" && !Lt.running ? gt(1.5, 4, Math.abs(rt.velocity ?? 0)) : 0,
+    const __fv = de === "phone" && __fastSoft && t === "home" && !Lt.running ? gt(1.5, 4, Math.abs(rt.velocity ?? 0)) : 0,
       __fk = 1 - 0.15 * __fv,
       __fl = k.lens;
     (__fl.fast = __fk < __fl.fast ? It(__fl.fast, __fk, 12, s) : __fk > 0.999 && __fl.fast > 0.997 ? 1 : It(__fl.fast, __fk, 5, s)),

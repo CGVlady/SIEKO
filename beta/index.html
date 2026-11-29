@@ -46015,7 +46015,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.92", () => ni.report()) : null;
+  Os = ni ? new CC("V49.93", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -46322,7 +46322,7 @@ const da = new Map(),
 let o2 = "";
 const f4 = (A) => {
     const t = st?.mode ?? "loading";
-    const __fv = ne && __fastSoft && t === "home" && !Gt.running ? gt(1.5, 4, Math.abs(st.velocity ?? 0)) : 0,
+    const __fv = de === "phone" && __fastSoft && t === "home" && !Gt.running ? gt(1.5, 4, Math.abs(st.velocity ?? 0)) : 0,
       __fk = 1 - 0.15 * __fv,
       __fl = Q.lens;
     (__fl.fast = __fk < __fl.fast ? Ht(__fl.fast, __fk, 12, A) : __fk > 0.999 && __fl.fast > 0.997 ? 1 : Ht(__fl.fast, __fk, 5, A)),
