@@ -27292,7 +27292,7 @@ const p1 = navigator,
 de !== "phone" && (window.devicePixelRatio || 1) >= 1.75 && ($n.msaa = 2);
 const Qp = NaN;
 Qp >= 1 && Qp <= 4 && ($n.blurDiv = Qp);
-const __fastSoft = !1,
+const __fastSoft = !0,
   __fsTold = { down: 0, back: 0 };
 const Eu = 1 / 60,
   A1 = 14.5,
@@ -45359,7 +45359,7 @@ const ul = new Map(),
 let Nb = "";
 const DV = (s) => {
     const t = rt?.mode ?? "loading";
-    const __fv = de === "phone" && __fastSoft && t === "home" && !Lt.running ? gt(3, 4.5, Math.abs(rt.velocity ?? 0)) : 0,
+    const __fv = de === "phone" && __fastSoft && t === "home" && !Lt.running ? mt(3, 4.5, Math.abs(rt.velocity ?? 0)) : 0,
       __fk = 1 - 0.15 * __fv,
       __fl = k.lens;
     (__fl.fast = __fk < __fl.fast ? It(__fl.fast, __fk, 12, s) : __fk > 0.999 && __fl.fast > 0.997 ? 1 : It(__fl.fast, __fk, 5, s)),
@@ -46659,6 +46659,7 @@ const dv = async (s) => {
     if (h.page === "watch") (i.opening = 0), (i.intro = 1), (ts = { page: "home" }), (i.mode = "home"), await dv(h);
     else {
       for (; !1; ) await new Promise((u) => setTimeout(u, 50));
+      const __was = ts;
       (Nr.enabled = !1),
         await new Promise((u) => {
           _t.timeline({ onComplete: u })
@@ -46667,14 +46668,16 @@ const dv = async (s) => {
             .call(() => i.feedEarly(), void 0, 1.4);
         }),
         (i.onIntroInput = void 0),
-        (Nr.enabled = !0),
-        (ts = h),
-        (i.mode = "home"),
-        (Tl = 0),
-        wa.set(0),
-        wa.show(0.25),
-        Zn.mark(0),
-        Zn.setStatus("");
+        ts === __was
+          ? ((Nr.enabled = !0),
+            (ts = h),
+            (i.mode = "home"),
+            (Tl = 0),
+            wa.set(0),
+            wa.show(0.25),
+            Zn.mark(0),
+            Zn.setStatus(""))
+          : Ro(`intro end: the page changed during the intro (now ${ts.page}), left as it is`);
     }
     setTimeout(() => cV?.begin(), hV);
   };
