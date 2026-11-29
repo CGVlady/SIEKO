@@ -46015,7 +46015,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.96", () => ni.report()) : null;
+  Os = ni ? new CC("V49.97", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -46339,7 +46339,7 @@ const f4 = (A) => {
         ((__spin.r = __r),
         !__r.load &&
           __r.gap < 1 &&
-          (__spin.beat ||= __r.beat) === __r.beat &&
+          (__r.beat > __spin.beat && ((__spin.beat = __r.beat), (__spin.n = 0), (__spin.late = 0)), __r.beat === __spin.beat) &&
           (__spin.n++, __r.gap > __r.beat * 1.6 && __spin.late++));
       t === "home" && (__sv > __spin.peak && (__spin.peak = __sv), __fl.fast < __spin.low && (__spin.low = __fl.fast));
       (t !== "home" || __sv < 0.05) &&
