@@ -45194,9 +45194,7 @@ class IC {
       };
       e.forEach((r) => window.addEventListener(r, o, !0));
     }
-    document.addEventListener("visibilitychange", () => {
-      this.ctx && (document.hidden ? this.ctx.suspend() : this.wanted && this.ctx.resume().catch(() => {}));
-    });
+    this.session(), document.addEventListener("visibilitychange", () => this.away(document.hidden));
   }
   ctx = null;
   master;
@@ -45218,6 +45216,31 @@ class IC {
   chord = 0;
   chimeAt = 0;
   open = 0;
+  hush = 0;
+  session() {
+    const t = navigator.audioSession;
+    try {
+      t && (t.type = this.wanted ? "playback" : "ambient");
+    } catch {}
+  }
+  away(t) {
+    const e = this.ctx;
+    if (!e) return;
+    if ((clearTimeout(this.hush), t)) {
+      if (!this.wanted || e.state !== "running") return void e.suspend();
+      const n = e.currentTime,
+        i = this.master.gain;
+      i.cancelScheduledValues(n), i.setValueAtTime(i.value, n), i.setTargetAtTime(0, n, 0.9);
+      this.hush = setTimeout(() => document.hidden && e.suspend(), 2400);
+    } else if (this.wanted) {
+      const n = () => {
+        const s = e.currentTime,
+          i = this.master.gain;
+        i.cancelScheduledValues(s), i.setValueAtTime(i.value, s), i.setTargetAtTime(wC, s, 1.1);
+      };
+      e.state === "running" ? n() : e.resume().then(n, () => {});
+    }
+  }
   onStarted = null;
   get on() {
     return !!this.ctx && this.ctx.state === "running" && this.wanted;
@@ -45228,7 +45251,7 @@ class IC {
       try {
         localStorage.setItem(Qv, t ? "1" : "0"), (this.stored = t);
       } catch {}
-      this.show();
+      this.show(), this.session();
     }
     if (t) {
       const e = performance.now();
@@ -45987,7 +46010,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.87", () => ni.report()) : null;
+  Os = ni ? new CC("V49.88", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
