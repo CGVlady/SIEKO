@@ -45327,10 +45327,6 @@ for (const s of [k.renderer.domElement, nr("#bg")])
 document.addEventListener("visibilitychange", () => {
   !document.hidden && Ys.now && setTimeout(() => Ys.now && Y0(), Ys.wait);
 });
-const UV = { hold: !1 },
-  NV = (s, t) => {
-    fe.on && !r3() && ke.beat > Ze * 1.6, Br && t - Br.ended < h3;
-  };
 let ks = null;
 const ul = new Map(),
   IV = (s) => {
@@ -45362,7 +45358,7 @@ const DV = (s) => {
     const t = rt?.mode ?? "loading";
     if (
       (t !== Nb && ((Nb = t), Zt.scene()),
-      !rt || document.hidden || UV.hold || Li || me.trial || performance.now() < $.hold || (ne && je.on))
+      !rt || document.hidden || Li || me.trial || performance.now() < $.hold || (ne && je.on))
     )
       return Lt.running || (k.lens.scale = It(k.lens.scale, Zt.scale, 3, s)), Zt.skip();
     const e = k.lens;
@@ -45848,7 +45844,6 @@ const rB = () => {
       DV(ne ? (r - (me.beats - ke.every) * ke.beat) / 1e3 / (ga() / me.beats) : Math.max(r - (ga() - ke.every) * ke.beat, 1) / 1e3),
       YV(r, i),
       JV(r, i),
-      NV(r, i),
       CV(),
       rB();
     let o = Ze / 1e3;
