@@ -26,6 +26,7 @@
     
     <style>
 :root{--bg: #85878d;--ink: #0b0b0b;--ink-2: rgba(11, 11, 11, .42);--line: rgba(11, 11, 11, .14);--on-dark: #f1f1f1;--on-dark-2: rgba(241, 241, 241, .45);--display: "Syncopate", "Arial Black", "Helvetica Neue", sans-serif;--round: "Comfortaa", "Trebuchet MS", sans-serif;--sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;--gx: clamp(16px, 1.6vw, 28px);--gy: clamp(12px, 1.4vw, 22px);--ease: cubic-bezier(.16, 1, .3, 1);color-scheme:light}html.is-night{--bg: #08080a;--ink: var(--on-dark);--ink-2: var(--on-dark-2);--line: rgba(241, 241, 241, .14);color-scheme:dark}*,*:before,*:after{box-sizing:border-box}html{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;scrollbar-width:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}html.is-home,html.is-loading{overflow:hidden;overscroll-behavior:none}html.is-loading:not(.is-drawn),html.is-loading:not(.is-drawn) body{background:#8e9196}html.is-home body{touch-action:none}body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}::selection{background:transparent}img,svg,canvas{-webkit-user-drag:none}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}:focus-visible{outline:1px solid var(--ink);outline-offset:3px}.lbl{font-family:var(--sans);font-size:11px;line-height:1.25;letter-spacing:.01em}.cap{font-family:var(--sans);font-size:7.5px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}.dim{color:var(--ink-2)}#bg{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:0;pointer-events:none}#page{position:relative;z-index:1}#gl{position:fixed;inset:0;width:100vw;height:100vh;height:100lvh;z-index:2;pointer-events:none}#home{position:fixed;inset:0;z-index:4;pointer-events:none}#ui{position:fixed;top:var(--gy);left:50%;translate:-50% 0;z-index:10;display:flex;align-items:center;gap:16px;height:22px;color:var(--ink);transition:color .6s var(--ease)}.sound{position:fixed;top:calc(var(--gy) + 3px);right:var(--gx);z-index:10;width:40px;height:16px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;overflow:hidden;opacity:0;will-change:transform,opacity;-webkit-mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);mask-image:linear-gradient(90deg,transparent,#000 25%,#000 75%,transparent);transition:color .6s var(--ease);-webkit-tap-highlight-color:transparent}.sound-wave{position:absolute;top:0;left:0;width:80px;height:16px;will-change:transform}.sound-amp{display:block;width:80px;height:16px;opacity:0;transform:scaleY(.05);transition:transform 1.1s cubic-bezier(.45,0,.2,1),opacity .9s cubic-bezier(.45,0,.2,1)}.sound-flat{position:absolute;left:0;right:0;top:7.4px;height:1.15px;background:currentColor;transition:opacity .8s cubic-bezier(.45,0,.2,1) .3s}.sound.is-on .sound-flat{opacity:0;transition-delay:0s;transition-duration:.5s}.sound svg{display:block;width:80px;height:16px;overflow:visible}.sound path{fill:none;stroke:currentColor;stroke-width:1.15;stroke-linecap:round;vector-effect:non-scaling-stroke}.sound-w1{animation:sound-run 1.9s linear infinite}.sound-w2{opacity:.42;animation:sound-run2 1.3s linear infinite reverse}.sound.is-still .sound-wave{animation-play-state:paused}.sound.is-on .sound-amp{opacity:1;transform:scaleY(1)}.sound:hover .sound-flat{opacity:.55}.sound.is-on:hover .sound-flat{opacity:0}.sound.is-on .sound-w2 .sound-amp{transition-delay:.1s}body,.dim,.h-meta dt,.quote .cap,.h-hint{transition:color .9s var(--ease)}html.is-night .index-list{background:#141416}html.is-night .index-list a:hover,html.is-night .index-list a:focus-visible,html.is-night .index-list a.on{color:#0b0b0b}html.is-night .p-card{background:#141416b8;box-shadow:inset 0 0 0 1px #f1f1f114}html.is-night .p-swatch{box-shadow:inset 0 0 0 1px #f1f1f124}html.is-night .p-knob{background:#f1f1f114;box-shadow:inset 0 0 0 1px #f1f1f10f}html.is-night .p-axis{background:linear-gradient(90deg,transparent,rgba(241,241,241,.3) 20%,rgba(241,241,241,.3) 80%,transparent)}html.is-night .p-parts li:before{background:#f1f1f133}html.is-night .p-guides path{stroke:#f1f1f11f}html.is-night .p-guides path.h{stroke:#f1f1f133}html.is-night .p-giant{color:#f1f1f112}html.is-night .p-go{background:#f1f1f114}html.is-night .p-go:hover{background:#f1f1f129}.theme{position:fixed;top:calc(var(--gy) + 3px);right:calc(var(--gx) + 40px + 18px);z-index:10;width:16px;height:16px;padding:0;border:0;background:none;color:var(--ink);cursor:pointer;opacity:0;will-change:transform,opacity;transition:color .6s var(--ease);-webkit-tap-highlight-color:transparent}.theme:before{content:"";position:absolute;inset:-12px -9px}.theme svg{display:block;width:16px;height:16px;overflow:visible}.theme-ring{fill:none;stroke:currentColor;stroke-width:1.15;transition:transform .6s var(--ease);transform-origin:8px 8px}.theme-moon{fill:currentColor;transition:opacity .6s var(--ease)}.theme:hover .theme-ring{transform:scale(1.08)}.theme:hover .theme-moon{opacity:.8}.theme:focus-visible{outline:1px solid currentColor;outline-offset:4px;border-radius:50%}.sound:focus-visible{outline:1px solid currentColor;outline-offset:4px;border-radius:2px}@keyframes sound-run{to{transform:translate(-20px)}}@keyframes sound-run2{to{transform:translate(-13.333px)}}@media(prefers-reduced-motion:reduce){.sound-wave{animation:none}}.logo{display:block;line-height:0;color:#fff}.logo-mark{display:block;height:15px;width:auto;filter:drop-shadow(0 1px 6px rgba(0,0,0,.12))}.concept{display:flex;gap:.55em;align-items:center;position:fixed;bottom:calc(var(--gy) + 1px);right:var(--gx);z-index:10;margin:0;white-space:nowrap;font-family:var(--display);font-weight:400;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#fff;opacity:1;text-shadow:0 0 6px rgba(0,0,0,.28),0 1px 1px rgba(0,0,0,.18);transition:opacity 1.2s var(--ease)}html.is-loading .concept{opacity:0}.concept-icon{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.concept a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5)}html.is-loading #ui{opacity:0;visibility:hidden}html.is-loading .sound,html.is-loading .theme{opacity:0;pointer-events:none}.hints{position:fixed;bottom:var(--gy);left:50%;translate:-50% 0;z-index:10;display:flex;gap:26px;align-items:center;pointer-events:none}html.is-loading .hints{opacity:0}.hint{display:inline-flex;gap:8px;align-items:center;translate:var(--hx, 0px) var(--hy, 0px);transform:translateY(var(--hin, 0px));filter:drop-shadow(0 0 5px rgba(0,0,0,.22));transition:translate .5s cubic-bezier(.2,.8,.2,1)}.hint b{font-family:var(--display);font-weight:400;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.28),0 1px 1px rgba(0,0,0,.18)}.hint-icon{width:auto;height:15px;fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}.hint-wheel{animation:hint-wheel 1.8s cubic-bezier(.45,0,.3,1) infinite}@keyframes hint-wheel{0%{translate:0 -1px;opacity:0}25%{opacity:1}70%{translate:0 5px;opacity:0}to{translate:0 5px;opacity:0}}.hint-l{animation:hint-l 2.2s ease-in-out infinite}.hint-r{animation:hint-r 2.2s ease-in-out infinite}@keyframes hint-l{0%,to{translate:1.5px 0}50%{translate:-1.5px 0}}@keyframes hint-r{0%,to{translate:-1.5px 0}50%{translate:1.5px 0}}html:not(.is-home) .hint-drag{display:none}@media(prefers-reduced-motion:reduce){.hint-wheel,.hint-l,.hint-r{animation:none}}html.gl-text .logo-mark{opacity:0}html.gl-text .concept,html.gl-text .concept .dc-run:after{-webkit-text-fill-color:transparent;text-shadow:none}html.gl-text .concept-icon{stroke:transparent}html.gl-text .concept a{border-bottom-color:transparent}html.gl-text .hint{filter:none}html.gl-text .hint b{-webkit-text-fill-color:transparent;text-shadow:none}html.gl-text .hint-icon{stroke:transparent}html.gl-text .hint-wheel,html.gl-text .hint-l,html.gl-text .hint-r{animation:none}.status{display:inline-flex;gap:4px;align-items:center;overflow:hidden;width:0;white-space:nowrap}.status i{font-style:normal;display:inline-block;animation:spin 1.1s linear infinite}@keyframes spin{to{rotate:-360deg}}.nav{display:flex;gap:16px;align-items:center;white-space:nowrap}.nav>a,.index-btn{position:relative;opacity:.5;transition:opacity .4s var(--ease)}.nav>a:hover,.nav>a.on,.index-btn:hover,.index-btn[aria-expanded=true]{opacity:1}.nav>a.on:after{content:"";position:absolute;left:50%;bottom:-6px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:currentColor}.index{position:relative}.index-btn svg{width:7px;height:5px;margin-left:2px;fill:none;stroke:currentColor;stroke-width:1.3;transition:rotate .5s var(--ease)}.index-btn[aria-expanded=true] svg{rotate:180deg}.index-list{position:absolute;top:calc(100% + 12px);left:50%;translate:-50% 0;margin:0;padding:6px;list-style:none;width:240px;background:#f7f7f6;color:var(--ink);box-shadow:0 18px 50px -20px #00000059;clip-path:inset(0 0 100% 0)}.index-list a{display:flex;justify-content:space-between;padding:6px 6px 5px;font-size:11px}.index-list a:hover,.index-list a:focus-visible,.index-list a.on{background:var(--ink);color:#fff;outline:none}.roll-mask{display:block;overflow:clip;overflow-clip-margin:.08em}.roll-mask.inline{display:inline-block;vertical-align:top}@property --ring{syntax: "<angle>"; inherits: false; initial-value: 0deg;}.p-explore i,.p-go,.p-swatch{position:relative}.p-explore i:before,.p-go:before,.p-swatch:before{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid currentColor;opacity:.7;-webkit-mask:conic-gradient(#000 var(--ring, 0deg),transparent 0);mask:conic-gradient(#000 var(--ring, 0deg),transparent 0);transition:--ring .6s cubic-bezier(.65,0,.35,1),color .9s var(--ease);pointer-events:none}.p-swatch:before{color:var(--ink)}.p-explore:hover i:before,.p-go:hover:before,.p-swatch:hover:before{--ring: 360deg}.nav>a:before,.index-btn:before,.p-explore>span:before{content:"";position:absolute;left:0;right:0;bottom:-3px;height:1px;background:currentColor;opacity:.6;scale:0 1;transform-origin:0 50%;transition:scale .55s cubic-bezier(.65,0,.35,1);pointer-events:none}.p-explore>span{position:relative}.nav>a:hover:before,.index-btn:hover:before,.p-explore:hover>span:before{scale:1 1}.dc{position:relative}.dc-wait,.dc-run{-webkit-text-fill-color:transparent}.dc-run:after{content:attr(data-g);position:absolute;left:50%;top:50%;translate:-50% -50%;line-height:1;-webkit-text-fill-color:currentColor;opacity:.55;pointer-events:none}.h-info{position:absolute;top:var(--gy);left:var(--gx);width:min(300px,40vw)}.h-title{margin:0 0 8px;font-family:var(--display);font-weight:400;font-size:clamp(18px,1.7vw,28px);line-height:1.05;letter-spacing:-.01em;text-transform:uppercase}.h-meta{margin:0;display:grid;grid-template-columns:auto 1fr}.h-meta dt,.h-meta dd{margin:0;padding:4px 0 3px;border-top:1px solid var(--line);line-height:1.25}.h-meta dt{align-self:center;padding-right:16px;color:var(--ink-2)}.h-meta dd{font-size:11px;text-align:right}.h-quotes{position:absolute;left:50%;bottom:calc(var(--gy) * 2);translate:-50% 0;display:flex;gap:clamp(28px,6vw,90px);text-align:center}.quote{width:230px}.quote .stars{font-size:9px;letter-spacing:.14em}.quote .cap{display:block;margin:5px 0 7px;color:var(--ink-2)}.quote p{margin:0;font-family:var(--display);font-size:clamp(10px,.8vw,13px);line-height:1.25;text-transform:uppercase}.h-clock,.h-count,.h-hint{position:absolute;bottom:var(--gy);margin:0}.h-clock{left:var(--gx)}.h-clock span,.h-hint{color:var(--ink-2)}.h-clock time{font-variant-numeric:tabular-nums}.h-count{right:var(--gx);font-variant-numeric:tabular-nums}.h-hint{right:var(--gx);bottom:calc(var(--gy) + 18px)}#home .lbl,#home .h-info,#home .h-quotes{pointer-events:none}#veil{position:fixed;inset:0;z-index:100000;pointer-events:none;background:#f5f4f0;opacity:1;transition:opacity .6s cubic-bezier(.3,0,.2,1);will-change:opacity}@media(prefers-color-scheme:dark){#veil{background:#171717}}html.is-night #veil{background:#08080a}#veil.is-up{opacity:0}#cursor{position:fixed;left:0;top:0;z-index:1000000;pointer-events:none;will-change:transform;color:#fff}#cursor>*{position:absolute;left:0;top:0;translate:-50% -50%}.cur-ring,.cur-in{overflow:visible;fill:none;stroke:currentColor;filter:drop-shadow(0 0 1.2px rgba(0,0,0,.38))}.cur-ring{transition:opacity .4s}.cur-ring{width:90px;height:90px}.cur-in{width:58px;height:58px}.cur-o{stroke-width:.92;opacity:1}.cur-glass{display:block;width:67.5px;height:67.5px;border-radius:50%}.cur-shade{fill:none;stroke:#000;stroke-width:2.6;opacity:0}.cur-hovneon,.cur-hovwave{display:none;opacity:0}.cur-bulge{fill:none;stroke:#fff;stroke-width:1.7}.cur-hovw{fill:none;stroke:#fff;stroke-width:1.1}.cur-hov{fill:none;stroke:#fff;stroke-width:.9;stroke-opacity:.85}.cur-hglint{stroke:#fff;opacity:0;transform-origin:32px 32px;rotate:-90deg;stroke-width:1.1;stroke-linecap:butt;stroke-dasharray:0 1}.cur-arcs{fill:currentColor;stroke:none;opacity:.85;transform-origin:24px 24px}.cur-arc-neon{opacity:.22}.cur-orb-arcs{fill:currentColor;stroke:none;opacity:.7}.cur-orb-neon{fill:currentColor;stroke:none;opacity:0;display:none}.cur-arc-glint,.cur-arc-glint2{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;transform-origin:24px 24px}.cur-arc-glint{stroke-dasharray:.035 .465}.cur-arc-glint2{stroke-dasharray:.028 .472;opacity:0}.cur-dot-core{fill:#fff;stroke:none}.cur-dot-glow{fill:#fff;stroke:none;opacity:0}@media(hover:none){#cursor{display:none}}@media(hover:hover)and (pointer:fine){html,html *{cursor:none!important}}.product,.p-sec{position:relative}.p-stick{position:sticky;top:0;height:100vh;overflow:hidden}.p-hero{height:160vh}.p-timeless{height:175vh}.p-chrono{height:140vh}.p-craft{height:190vh}.p-explode{height:210vh}.p-heart{height:170vh}.p-precise{height:175vh}.p-contours{height:190vh}.p-profile{height:165vh}.p-bracelet{height:195vh}.p-editions{height:190vh}.p-finish{height:175vh}.p-lineup{height:160vh}.on-dark{color:var(--on-dark)}.on-dark .dim{color:var(--on-dark-2)}.p-code,.p-model,.p-lines,.p-giant,.p-marquee,.p-vlabel,.p-seconds,.p-guides,.p-head{pointer-events:none}.p-code{position:absolute;left:0;right:0;top:50%;margin:0;padding:0 var(--gx);display:flex;justify-content:space-between;translate:0 -58%;font-family:var(--display);font-weight:400;font-size:min(16.5vw,29vh);line-height:.9;letter-spacing:-.03em;will-change:transform}.p-code span{display:block}.p-h2{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(26px,3.6vw,60px);line-height:1.02;letter-spacing:-.01em;text-transform:uppercase;text-wrap:balance}.p-h2 span{display:block}.p-lines{position:absolute;left:var(--gx);right:var(--gx);top:0;font-family:var(--display);font-weight:400;font-size:min(7.4vw,13vh);line-height:.98;letter-spacing:-.02em;text-transform:uppercase;will-change:transform}.p-line{display:block;white-space:nowrap}.p-line.l1{padding-left:46%}.p-line.l2{padding-left:28%}.p-line.l5{padding-left:11%}.p-model{position:absolute;left:15vw;bottom:7vh;display:flex;flex-direction:column;font-family:var(--display);font-size:clamp(22px,3vw,46px);line-height:.96;letter-spacing:-.02em;text-transform:uppercase;will-change:transform}.p-model span{display:block}.p-corner{position:absolute;bottom:var(--gy);margin:0;font-variant-numeric:tabular-nums}.p-corner.bl>span{display:block}.p-corner.bl{left:var(--gx)}.p-corner.br{right:var(--gx);bottom:calc(var(--gy) + 22px)}.p-notes{position:absolute;top:27vh;width:min(270px,26vw);display:flex;flex-direction:column;gap:8vh}.p-notes.right{right:12vw}.p-notes.left{left:17vw}.p-note h3{margin:0 0 10px;font-weight:400}.p-note p{margin:0;font-size:12.5px;line-height:1.3;max-width:32ch}.p-knob{position:absolute;left:10vw;top:39vh;width:92px;height:92px;border-radius:50%;display:grid;align-content:center;justify-items:center;gap:5px;background:#0b0b0b12;box-shadow:inset 0 0 0 1px #0b0b0b0d}.p-knob i{width:15px;height:15px;border-radius:50%;background:#fffc}.p-notes-wrap{position:absolute;left:18vw;top:19vh;width:min(250px,24vw)}.p-notes-wrap .p-notes{position:static;width:auto;margin-top:4vh}.p-swatches{display:flex;flex-wrap:wrap;gap:9px}.p-swatch{width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.55),transparent 55%),var(--sw);box-shadow:inset 0 0 0 1px #0000001f;transition:transform .5s var(--ease)}.p-swatch:hover{transform:scale(1.12)}.p-swatch.on{outline:1px solid var(--ink);outline-offset:3px}.p-marquee{position:absolute;left:50%;top:0;height:100%;translate:-50% 0}.p-marquee-track{writing-mode:vertical-rl;font-family:var(--display);font-size:24vh;line-height:1;white-space:nowrap;will-change:transform}.p-marquee-track span{margin-bottom:.45em}.p-vlabel{position:absolute;right:29vw;top:44vh;margin:0;writing-mode:vertical-rl;rotate:180deg;font-family:var(--display);font-size:clamp(18px,2vw,30px);line-height:1.05}.p-explore{position:absolute;top:8vh;left:50%;translate:-50% 0;display:flex;align-items:center;gap:8px;color:var(--ink-2);transition:color .4s}.p-explore:hover{color:var(--ink)}.p-explore i{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;border:1px solid currentColor;font-style:normal;font-size:11px}.p-axis{position:absolute;left:0;right:0;top:50%;height:1px;background:linear-gradient(90deg,transparent,rgba(11,11,11,.3) 20%,rgba(11,11,11,.3) 80%,transparent);transform:scaleX(0)}.p-parts{position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}.p-parts li{position:absolute;left:0;top:0;height:100%;opacity:0}.p-parts li:before{content:"";position:absolute;left:0;top:calc(var(--top, 50vh) + 13vh);bottom:13vh;width:1px;background:#0b0b0b33}.p-parts li button{position:absolute;left:-.62em;bottom:3vh;padding:0;border:0;background:none;color:inherit;writing-mode:vertical-rl;rotate:180deg;white-space:nowrap;pointer-events:auto;cursor:none;transition:opacity .4s}.p-parts li button:hover{opacity:.55}html.is-inspecting .p-parts,html.is-inspecting .p-explore,html.is-inspecting .p-axis{opacity:0!important;pointer-events:none;transition:opacity .5s}.inspect{position:fixed;left:50%;bottom:5vh;z-index:30;display:flex;gap:2.2em;align-items:baseline;translate:-50% 12px;opacity:0;pointer-events:none;transition:opacity .6s,translate .8s cubic-bezier(.2,.8,.2,1)}html.is-inspecting .inspect{translate:-50% 0;opacity:1;pointer-events:auto}.inspect p{margin:0;white-space:nowrap}.inspect .dim{opacity:.5}.inspect button{padding:0;border:0;border-bottom:1px solid currentColor;background:none;color:inherit;cursor:none}.p-heart .p-h2{position:absolute;left:18vw;top:24vh}.p-rows{position:absolute;left:18vw;top:52vh;margin:0;display:flex;flex-direction:column;gap:4vh;max-width:270px}.p-rows dt{margin-bottom:8px}.p-rows dd{margin:0;font-size:12.5px;line-height:1.3}.p-seconds .roll-ghost{left:auto!important}.p-seconds{position:absolute;right:var(--gx);bottom:5vh;margin:0;font-family:var(--display);font-weight:400;font-size:clamp(80px,12vw,200px);line-height:.9;font-variant-numeric:tabular-nums;color:#f1f1f1e6}.p-guides{position:absolute;inset:0;width:100%;height:100%}.p-guides path{fill:none;stroke:#0b0b0b1f;stroke-width:1;vector-effect:non-scaling-stroke}.p-guides path.h{stroke:#0b0b0b33}.p-head{position:absolute;left:50%;top:8vh;width:min(640px,92vw);margin-left:max(-320px,-46vw);text-align:center}.p-head i{display:block;margin-bottom:18px;font-style:normal;font-size:14px;line-height:1}.p-head .p-h2{font-size:clamp(30px,4.3vw,72px)}.p-head p{margin:22px auto 0;max-width:38ch;font-size:12.5px;line-height:1.4}.p-details{top:30vh;gap:6vh}.p-cards{position:absolute;inset:0;pointer-events:none}.p-photo{position:absolute;top:0;display:block;aspect-ratio:3 / 4;object-fit:cover;background:#0d0d0d;box-shadow:0 40px 70px -40px #000000a6;will-change:transform}.p-photo.k0{right:2vw;width:15vw;min-width:150px}.p-photo.k1{left:37vw;width:11vw;min-width:110px}.p-photo.k2{left:3vw;width:8vw;min-width:90px}.p-editions .p-notes{top:62vh}.p-editions .p-knob{top:68vh}.p-giant{position:absolute;left:0;right:0;top:50%;translate:0 -50%;margin:0;text-align:center;font-family:var(--display);font-size:min(15vw,26vh);line-height:.96;letter-spacing:-.03em;text-transform:uppercase;color:#0b0b0b12}.p-side{position:absolute;top:50%;margin:0;font-variant-numeric:tabular-nums}.p-side.l{left:var(--gx)}.p-side.r{right:var(--gx)}.p-modelcard{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:space-between;gap:5vw;padding-block:10vh;padding-inline:14vw 12vw}.p-model.big{position:static;font-size:clamp(48px,8.5vw,150px)}.p-card{margin:0;width:min(290px,38vw);padding:8px;background:#f4f4f3b8;box-shadow:inset 0 0 0 1px #0b0b0b12}.p-card img{display:block;width:100%;aspect-ratio:4 / 3;object-fit:cover;background:#0d0d0d}.p-card figcaption{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 4px}.p-go{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#0b0b0b14;transition:background .4s}.p-go:hover{background:#0b0b0b29}.p-specs{position:relative;padding-block:6vh 30vh}.p-spec{position:relative;display:grid;grid-template-columns:18vw 30vw 8vw 1fr auto;align-items:center;min-height:58px;height:9vh;padding-right:10vw}.p-spec .rule{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--line);transform:scaleX(var(--draw, 0));transform-origin:0 50%}.p-spec i{justify-self:end;padding-right:3.2vw;font-style:normal}.p-spec-name{font-family:var(--round);font-size:clamp(17px,1.55vw,26px)}.p-spec .lbl:last-child{text-align:right}.p-lineup .p-code{translate:0 -62%}.p-lineup-hint{position:absolute;left:50%;bottom:9vh;translate:-50% 0;margin:0;color:var(--ink-2)}@media(max-width:760px){.h-info{width:calc(100vw - 2 * var(--gx));top:calc(var(--gy) + 34px)}.h-quotes{gap:18px;bottom:calc(var(--gy) + 30px)}.quote{width:40vw}.h-hint{display:none}.hints{bottom:calc(var(--gy) + 22px)}#ui,.nav{gap:12px}.p-notes,.p-notes-wrap{left:var(--gx)!important;right:var(--gx)!important;width:auto;top:auto;bottom:7vh;gap:3vh}.p-notes-wrap .p-notes{bottom:auto}.p-knob,.p-vlabel{display:none}.p-model{left:var(--gx);bottom:9vh}.p-heart .p-h2,.p-rows{left:var(--gx)}.p-heart .p-h2{top:14vh}.p-rows{top:auto;bottom:22vh}.p-modelcard{flex-direction:column;justify-content:center;padding-inline:var(--gx)}.p-card{width:100%}.p-spec{grid-template-columns:12vw 1fr auto}.p-spec-num,.p-spec-kind{display:none}.p-hero .p-model{bottom:13vh}}@media(prefers-reduced-motion:reduce){.status i{animation-duration:3s}}.p-code,.p-lines,.p-giant,.p-marquee{translate:calc(var(--dx, 0) * -14px) calc(var(--dy, 0) * -9px)}.p-hero .p-code{translate:calc(var(--dx, 0) * -14px) calc(-58% + var(--dy, 0) * -9px)}.p-lineup .p-code{translate:calc(var(--dx, 0) * -14px) calc(-62% + var(--dy, 0) * -9px)}.p-giant{translate:calc(var(--dx, 0) * -14px) calc(-50% + var(--dy, 0) * -9px)}.p-notes,.p-head,.p-h2,.p-model,.h-info,.h-quotes{translate:calc(var(--dx, 0) * 6px) calc(var(--dy, 0) * 4px)}.p-marquee{translate:calc(-50% + var(--dx, 0) * -14px) calc(var(--dy, 0) * -9px)}.h-quotes{translate:calc(-50% + var(--dx, 0) * 6px) calc(var(--dy, 0) * 4px)}#ui .nav,#ui .status{display:none}.diag-no-page #page,.diag-no-page #home,.diag-no-page #ui{visibility:hidden}#scroller{display:contents}html.inner-scroll,html.inner-scroll body{height:100%;overflow:hidden;overscroll-behavior:none}html.inner-scroll{--under:calc(100lvh - 100svh)}html.inner-scroll #scroller{display:block;position:fixed;inset:0;z-index:1;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none;-webkit-overflow-scrolling:touch}html.inner-scroll.is-home #scroller{overflow:hidden;pointer-events:none;touch-action:none}html.inner-scroll .p-corner{bottom:calc(var(--gy) + var(--under))}html.inner-scroll .p-corner.br{bottom:calc(var(--gy) + 22px + var(--under))}html.inner-scroll .p-parts li button{bottom:calc(3vh + var(--under))}
+#isl{position:fixed;inset:0;z-index:11;pointer-events:none;overflow:hidden;contain:layout style}#isl .isl-layer{position:absolute;inset:0;pointer-events:none}.isl-l9{position:absolute;left:0;top:0;margin:0;font-family:var(--display, Syncopate, "Arial Black", sans-serif);font-weight:400;font-size:9px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;line-height:1;color:#fff;text-shadow:0 0 5px rgba(0,0,0,.72)}.isl-box{position:absolute;left:0;top:0;transform-origin:50% 50%}.isl-badge{position:absolute;left:0;top:0;height:16px;border-radius:8px;overflow:hidden;transform-origin:30% 70%}.isl-badge .isl-l9{text-shadow:none}.isl-hit,.isl-body{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:transparent;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;color:transparent;font-size:0}.isl-hit{z-index:1}.isl-hit[data-k=sl]{touch-action:none}.isl-hit:focus-visible{outline:1px solid #fff;outline-offset:2px}.isl-in{position:absolute;left:0;top:0;z-index:2;margin:0;padding:0 0 0 4px;border:0;border-radius:0;opacity:0;font-size:16px;background:transparent;color:transparent;caret-color:transparent;outline:none;-webkit-appearance:none;appearance:none;pointer-events:auto;transform:translate(-9999px,0)}html.has-isl .sound,html.has-isl .theme{display:none!important}.isl-legal{position:fixed;bottom:calc(var(--gy) + 1px);left:var(--gx);z-index:10;display:flex;gap:20px;margin:0;white-space:nowrap;font-family:var(--display);font-weight:400;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 0 6px rgba(0,0,0,.28),0 1px 1px rgba(0,0,0,.18);pointer-events:none;opacity:0}.isl-legal span{transition:opacity .4s}html:not(.is-home) .isl-legal span{opacity:0}@media(max-width:760px){html.has-isl .concept{left:50%;right:auto;translate:-50% 0}html.has-isl.is-home .hints{left:var(--gx);right:var(--gx);translate:none;justify-content:space-between;bottom:calc(var(--gy) - .65px)}.isl-legal{display:none}}
 </style>
 <!-- the host's own colour over the page as it first shows, lifted once the page draws (src/main.ts liftVeil) -->
     <div id="veil" aria-hidden="true"></div>
@@ -106,6 +107,1317 @@
     </div>
 
     <noscript><div style="position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:32px;background:#08080a;color:#f1f1f1;font:15px/1.5 -apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;text-align:center"><p style="margin:0;font-size:12px;letter-spacing:.32em">SEIKO &middot; CONCEPT</p><p style="margin:0;max-width:26em;color:rgba(241,241,241,.72)">This page is a live 3D site. A phone's file preview shows it without running it: open it in the browser.</p><a href="https://cgvlady.github.io/SIEKO/beta/" style="color:#f1f1f1;padding:12px 24px;border:1px solid rgba(241,241,241,.45);border-radius:999px;text-decoration:none;letter-spacing:.08em">Open the live site</a><p style="margin:0;font-size:11px;letter-spacing:.32em;color:rgba(241,241,241,.45)">MADE BY: VLADYONE</p></div></noscript>
+<script>// Round 20: the shared dot-language icons and the dots menu (window.IC20). No dependencies; pure functions of state.
+// READY
+// ---------------------------------------------------------------------------------------------------------------
+// API
+//   const ic = IC20.icon(kind, parentEl, { color: '#fff', ...opts })     kind: 'sound' | 'theme' | 'search' | 'heart' |
+//                                                                        'bag' | 'ring' | 'close' | 'dot'
+//   const dm = IC20.dots(parentEl, { mode: 'cross' | 'fly' | 'pill', color: '#fff', grey: '#8E8E93', turn: 90 })
+//   Every object:
+//     .at(x, y, op = 1, sc = 1, rot = 0)   centre in the parent's px (the parent must be position:absolute/relative);
+//                                          a 24×24 svg with overflow visible, the glyph lives in an 18 px box round (0,0)
+//     .set(state)                          draws the glyph for a state; no memory: the same state gives the same picture
+//     .color(css)                          the ink (currentColor); status colours are the caller's business
+//     .ink()                               [x0, y0, x1, y1] of the drawn ink round the centre, px, for the current state
+//     .el                                  the svg element
+//   States (all optional, 0 when left out; "k" values may overshoot like a spring, they are clamped where needed):
+//     sound : { t, mute, play = 1, level, hover }   4 marks: bars dance while playing (play 1), fall to dots as mute → 1;
+//                                                    play 0 + level 0..1: a still level meter (marks rise one by one)
+//     theme : { night, hover }                      round 21: four drawings, &thm= picks one (default D):
+//                                                    D sun = ring + 8 round dots; night → 1: the dots shrink away, the
+//                                                      ring grows and a shadow disc cuts a crescent, two four-point
+//                                                      stars open; hover: the dots turn an eighth / the stars twinkle
+//                                                    A the same with 8 short line rays and no stars (the classic pair)
+//                                                    B a ring, half filled, turned half a turn by night
+//                                                    O round 20: dot rays run together into the crescent's arcs
+//     search: { hover }                             the handle folds into a dot and draws out again while hover goes 0 → 1
+//     heart : { hover, fill = hover }               one beat while hover goes 0 → 1, the fill rises from the bottom
+//     bag   : { hover, add, items = 0 }             hover: the handle lifts; add: seconds since +1 (a dot drops in and is
+//                                                    gone 0.13 s after landing, the bag bounces); items 1: a dot stays inside
+//     ring  : { k }  opts { r }                     a hairline ring of radius r drawn clockwise from 12 o'clock (photo)
+//     close : { k }                                 a hairline × drawn out from its centre
+//     dot   : { k }  opts { d = 3.2 }               a plain dot (a bullet, a "silence" mark), k scales it
+//   dots menu: { t, hover, open, ... }  rest: 2×2 dots, 3.2 px, 9 px pitch
+//     hover (all modes 'cross' and 'fly'): one dot after another stretches to its neighbour and they join with a liquid neck
+//     mode 'cross': open 0 → 1: the four dots flow to the centre and become × (the grid turns by opts.turn°: with 90
+//                   it passes through a diamond half-way)
+//     mode 'fly'  : { fly: [k0..k3], targets: [[dx,dy]..], tint: [0..1 ..], open } dot i flies along an arc to
+//                   targets[i] (px from the icon's centre) as fly[i] goes 0 → 1, stretching while it moves; tint 0 =
+//                   ink, 1 = opts.grey; a dot without a target goes to the centre and blooms into × with `open`
+//     mode 'pill' : hover: the grid becomes a row of four with a wave running through it (• ▮ ▮ •); open 0 → 1: the
+//                   four run together into one pill; { fade } fades that pill, { x } draws a hairline × in its place
+//   Helpers: IC20.sp(x, w = 15.5, z = 0.48) spring step response; IC20.cap(ax, ay, bx, by, r) capsule path;
+//            IC20.neck(c1, r1, c2, r2, reach = 2.5) metaball neck path between two circles ('' when too far);
+//            IC20.LW = 1.25 (the line), IC20.BOX = 18.
+// ---------------------------------------------------------------------------------------------------------------
+window.IC20 = (() => {
+  const NS = 'http://www.w3.org/2000/svg', PI = Math.PI, TAU = 2 * PI, LW = 1.25, BOX = 18, RAD = PI / 180
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k
+  const ss = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k) }
+  const f = (x) => (Math.round(x * 100) / 100).toString()
+  const sp = (x, w = 15.5, z = 0.48) => { if (x <= 0) return 0; const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * x) * (Math.cos(wd * x) + (z * w / wd) * Math.sin(wd * x)) }
+  const E = (tag, at = {}, par) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (par) par.appendChild(e); return e }
+  const bump = (x) => Math.sin(PI * cl(x))                       // 0 → 1 → 0 while x goes 0 → 1
+
+  // ---- geometry ----
+  // a capsule (a dot when a = b), always drawn the same way round
+  const cap = (ax, ay, bx, by, r) => { const dx = bx - ax, dy = by - ay, d = Math.hypot(dx, dy)
+    if (d < 0.02) return `M${f(ax - r)} ${f(ay)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z`
+    const nx = -dy / d * r, ny = dx / d * r
+    return `M${f(ax + nx)} ${f(ay + ny)}L${f(bx + nx)} ${f(by + ny)}A${f(r)} ${f(r)} 0 0 0 ${f(bx - nx)} ${f(by - ny)}L${f(ax - nx)} ${f(ay - ny)}A${f(r)} ${f(r)} 0 0 0 ${f(ax + nx)} ${f(ay + ny)}Z` }
+  // the liquid neck between two circles (a metaball join drawn as a path, so its edge is as crisp as a circle's).
+  // It appears from nothing as the circles come within r1 + reach·r2 of each other and fattens as they close in
+  const neck = (c1, r1, c2, r2, reach = 2.5) => {
+    const dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy), max = r1 + r2 * reach
+    if (r1 <= 0 || r2 <= 0 || d >= max || d <= Math.abs(r1 - r2) + 1e-3) return ''
+    const v = 0.5 * ss(max, max * 0.62, d)
+    let u1 = 0, u2 = 0
+    if (d < r1 + r2) { u1 = Math.acos(cl((r1 * r1 + d * d - r2 * r2) / (2 * r1 * d), -1, 1)); u2 = Math.acos(cl((r2 * r2 + d * d - r1 * r1) / (2 * r2 * d), -1, 1)) }
+    const ab = Math.atan2(dy, dx), ms = Math.acos(cl((r1 - r2) / d, -1, 1))
+    const a1 = ab + u1 + (ms - u1) * v, a2 = ab - u1 - (ms - u1) * v, a3 = ab + PI - u2 - (PI - u2 - ms) * v, a4 = ab - PI + u2 + (PI - u2 - ms) * v
+    const P = (c, a, r) => [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a)]
+    const p1 = P(c1, a1, r1), p2 = P(c1, a2, r1), p3 = P(c2, a3, r2), p4 = P(c2, a4, r2)
+    const hs = Math.min(v * 2.4, Math.hypot(p1[0] - p3[0], p1[1] - p3[1]) / (r1 + r2)) * Math.min(1, d * 2 / (r1 + r2))
+    const h1 = P(p1, a1 - PI / 2, r1 * hs), h2 = P(p2, a2 + PI / 2, r1 * hs), h3 = P(p3, a3 + PI / 2, r2 * hs), h4 = P(p4, a4 - PI / 2, r2 * hs)
+    const q = (p) => `${f(p[0])} ${f(p[1])}`
+    return `M${q(p1)}C${q(h1)} ${q(h3)} ${q(p3)}L${q(p4)}C${q(h4)} ${q(h2)} ${q(p2)}Z` }
+  // an arc of a circle from angle a to angle b (degrees, clockwise on screen), as one subpath
+  const arc = (cx, cy, r, a, b) => { const A = [cx + r * Math.cos(a * RAD), cy + r * Math.sin(a * RAD)], sp2 = b - a
+    if (sp2 < 0.05) return `M${f(A[0])} ${f(A[1])}h.01`
+    if (sp2 >= 359.9) return `M${f(cx - r)} ${f(cy)}a${f(r)} ${f(r)} 0 1 1 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 1 ${f(-2 * r)} 0Z`
+    return `M${f(A[0])} ${f(A[1])}A${f(r)} ${f(r)} 0 ${sp2 > 180 ? 1 : 0} 1 ${f(cx + r * Math.cos(b * RAD))} ${f(cy + r * Math.sin(b * RAD))}` }
+
+  // a crescent: the disc (cx, cy, R) less a shadow disc of radius RS whose centre is dd away at angle th (deg); one closed
+  // path (the lit rim clockwise, then the shadow's edge back), so it can be stroked or filled; the full disc while apart
+  const cres = (cx, cy, R, dd, th, RS) => {
+    const circ = `M${f(cx - R)} ${f(cy)}a${f(R)} ${f(R)} 0 1 0 ${f(2 * R)} 0a${f(R)} ${f(R)} 0 1 0 ${f(-2 * R)} 0Z`
+    if (dd >= R + RS - 0.02) return circ
+    if (dd <= RS - R) return ''
+    const ph = Math.acos(cl((R * R + dd * dd - RS * RS) / (2 * R * dd), -1, 1)) / RAD, ps = Math.acos(cl((RS * RS + dd * dd - R * R) / (2 * RS * dd), -1, 1)) / RAD
+    const P = (r, a, x = cx, y = cy) => `${f(x + r * Math.cos(a * RAD))} ${f(y + r * Math.sin(a * RAD))}`, sx = cx + dd * Math.cos(th * RAD), sy = cy + dd * Math.sin(th * RAD)
+    return `M${P(R, th + ph)}A${f(R)} ${f(R)} 0 ${360 - 2 * ph > 180 ? 1 : 0} 1 ${P(R, th - ph)}A${f(RS)} ${f(RS)} 0 ${2 * ps > 180 ? 1 : 0} 0 ${P(RS, th + 180 - ps, sx, sy)}Z` }
+
+  // ---- the common body of every glyph ----
+  const base = (par, o = {}) => {
+    const s = E('svg', { width: 24, height: 24, viewBox: '-12 -12 24 24' }, par)
+    s.style.cssText = `position:absolute;left:0;top:0;overflow:visible;pointer-events:none;color:${o.color || '#fff'}`
+    const g = E('g', { fill: 'none', stroke: 'currentColor', 'stroke-width': LW, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, s)
+    const me = { el: s, g, pad: LW / 2,
+      at(x, y, op = 1, sc = 1, rot = 0) { const st = s.style; st.left = f(x - 12) + 'px'; st.top = f(y - 12) + 'px'; st.opacity = f(op); st.display = op < 0.004 ? 'none' : 'block'
+        g.setAttribute('transform', `rotate(${f(rot)}) scale(${(+sc).toFixed(4)})`); return me },
+      color(c) { if (s.style.color !== c) s.style.color = c; return me },
+      // the ink box of what is drawn now, round the glyph's centre (the group's own transform included)
+      ink() { const was = s.style.display; s.style.display = 'block'; const b = g.getBBox(), m = g.transform.baseVal.consolidate(), p = me.pad; s.style.display = was
+        if (!m) return [b.x - p, b.y - p, b.x + b.width + p, b.y + b.height + p]
+        const M = m.matrix, xs = [], ys = []; for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]]) { xs.push(M.a * x + M.c * y + M.e); ys.push(M.b * x + M.d * y + M.f) }
+        return [Math.min(...xs) - p, Math.min(...ys) - p, Math.max(...xs) + p, Math.max(...ys) + p] } }
+    return me }
+  const solid = { fill: 'currentColor', stroke: 'none' }
+
+  const KINDS = {
+    // ---- sound: • ▮ ▮ • ----
+    sound(me) { const N = 4, P = 4.4, w = 2.6, HI = [7.2, 12.4, 10.2, 5.8], bars = HI.map(() => E('rect', { ...solid, width: w, rx: w / 2 }, me.g)); me.pad = 0
+      me.set = (q = {}) => { const t = q.t || 0, m = cl(q.mute || 0), play = q.play === undefined ? 1 : q.play, hv = q.hover || 0
+        bars.forEach((b, i) => { let h
+          if (play > 0.5) { const a = 0.5 + 0.5 * Math.sin(t * (5.6 + 1.7 * i) + i * 2.1), c = 0.62 + 0.38 * Math.sin(t * 2.3 + i * 1.3); h = mix(w + 1.2, HI[i], a * c) + 1.4 * hv * Math.sin(t * 9 - i * 1.2) }
+          else h = mix(w, HI[i], ss(i / N - 0.02, (i + 0.8) / N, q.level === undefined ? 1 : q.level))
+          h = Math.max(w, mix(h, w, m)); const x = (i - (N - 1) / 2) * (P + 0.3 * hv)
+          b.setAttribute('x', f(x - w / 2)); b.setAttribute('y', f(-h / 2)); b.setAttribute('height', f(h)) }); return me } },
+    // ---- theme O (round 20): sun with dot rays ↔ crescent ----
+    themeO(me) { const RO = 6.3, RI = 5.3, OFF = 2.9, D = OFF * Math.SQRT2, A0 = -45
+      const phi = Math.acos((RO * RO + D * D - RI * RI) / (2 * RO * D)) / RAD, psi = Math.acos((RI * RI + D * D - RO * RO) / (2 * RI * D)) / RAD
+      // the crescent's ink is not round its circle's centre: shift it so the ink box is centred on the glyph's centre
+      let x0 = 9, x1 = -9; for (let a = A0 + phi; a <= A0 + 360 - phi; a += 1) { const x = RO * Math.cos(a * RAD); x0 = Math.min(x0, x); x1 = Math.max(x1, x) }
+      const SH = -(x0 + x1) / 2
+      const rays = E('path', {}, me.g), core = E('path', {}, me.g)
+      me.set = (q = {}) => { const k = cl(q.night || 0), hv = q.hover || 0, ro = mix(6.7, RO, k), S = 360 - 2 * phi * k, a0 = A0 + phi * k
+        const grow = ss(0.2, 1, k), orb = 90 * hv * (1 - k) + 40 * bump(k)
+        let d = ''; for (let i = 0; i < 8; i++) { const c = a0 + S * (i + 0.5) / 8 + orb * (1 - k), hw = (S / 16 + 0.6) * grow; d += arc(SH * k, -SH * k, ro, c - hw, c + hw) }
+        rays.setAttribute('d', d); rays.setAttribute('stroke-width', f(mix(1.75, LW, ss(0.3, 0.9, k))))
+        const ps = mix(180, psi, k), ri = mix(3.1, RI, k), o = OFF * k
+        core.setAttribute('d', arc(o + SH * k, -o - SH * k, ri, A0 + 180 - ps, A0 + 180 + ps))
+        return me } },
+    // ---- round 21 (the owner: «иконку смены темы … солнце и луну … покрасивее»): three more, &thm=A|B|C|O picks ----
+    // A «Затмение»: a sun (a ring and 8 short rays) ↔ a crescent. Night: the rays draw in, the ring grows, and a shadow disc
+    //   slides in from the upper right and cuts the crescent (outline: the ring's lit arc + the shadow's arc inside it).
+    //   Hover by day: the rays turn an eighth and lengthen a little; by night the crescent rocks
+    themeA(me) { const R0 = 3.4, R1 = 6.2, RS = 5.0, DE = 3.4, TH = -45, rays = E('path', {}, me.g), body = E('path', {}, me.g)
+      me.set = (q = {}) => { const k = q.night || 0, kc = cl(k), hv = q.hover || 0, R = mix(R0, R1, ss(0, 0.7, kc))
+        // the rays: from just outside the ring, 2 px long by day, drawn in as night comes
+        const L = 1.8 * (1 - ss(0, 0.5, kc)) * (1 + 0.25 * bump(hv)), r0 = R0 + 1.9 + 0.4 * bump(hv), turn = 45 * ss(0, 1, hv) * (1 - kc)
+        let d = ''; if (L > 0.05) for (let i = 0; i < 8; i++) { const a = (i * 45 + turn) * RAD; d += `M${f(r0 * Math.cos(a))} ${f(r0 * Math.sin(a))}L${f((r0 + L) * Math.cos(a))} ${f((r0 + L) * Math.sin(a))}` }
+        rays.setAttribute('d', d)
+        // the shadow: from touching the ring (outside) in to DE from the centre; the spring's overshoot carries it a little past
+        const e = ss(0.15, 1, kc) + (k - kc) * 0.6, th = TH - 14 * bump(hv) * kc, dd = Math.max(RS - R + 0.4, mix(R + RS + 0.5, DE, e))
+        body.setAttribute('d', cres(0, 0, R, dd, th, RS)); return me } },
+    // B «Половинка»: a ring with its left half filled (light | dark); night turns it half a turn on the spring
+    themeB(me) { const R = 6.4, ring = E('circle', { r: R }, me.g), half = E('path', { d: `M0 ${-R}A${R} ${R} 0 0 0 0 ${R}Z`, fill: 'currentColor', stroke: 'none' }, me.g)
+      me.set = (q = {}) => { const k = q.night || 0, hv = q.hover || 0, a = 180 * k + 18 * bump(hv)
+        half.setAttribute('transform', `rotate(${f(a)})`); return me } },
+    // D «Луна со звёздами»: the dot language kept — a sun of a ring and 8 round dots; night: the dots shrink away, the
+    //   ring fills out and the shadow cuts a crescent, and two small four-point stars open in the shadow's place; the moon and
+//   its stars slide together by (DX, DY) so their joint ink box stays centred (measured)
+    themeD(me) { const R0 = 3.5, R1 = 6.0, RS = 4.8, DE = 3.3, TH = -45, RD = 6.5, DX = -0.9, DY = 0.1, dots = E('path', solid, me.g), nt = E('g', {}, me.g), body = E('path', {}, nt), stars = E('path', solid, nt)
+      me.set = (q = {}) => { const k = q.night || 0, kc = cl(k), hv = q.hover || 0, R = mix(R0, R1, ss(0, 0.7, kc))
+        const r = 0.85 * (1 - ss(0, 0.45, kc)) * (1 + 0.2 * bump(hv)), turn = 45 * ss(0, 1, hv) * (1 - kc), rr = RD - 1.2 * ss(0, 0.45, kc)
+        let d = ''; if (r > 0.04) for (let i = 0; i < 8; i++) { const a = (i * 45 + turn) * RAD, x = rr * Math.cos(a), y = rr * Math.sin(a); d += `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z` }
+        dots.setAttribute('d', d)
+        const e = ss(0.15, 1, kc) + (k - kc) * 0.6, dd = Math.max(RS - R + 0.4, mix(R + RS + 0.5, DE, e))
+        body.setAttribute('d', cres(0, 0, R, dd, TH, RS)); const sl = ss(0.3, 1, kc); nt.setAttribute('transform', sl > 0.001 ? `translate(${f(DX * sl)} ${f(DY * sl)})` : '')
+        // the stars: four-point sparkles (concave sides), one larger; they open after the crescent has formed, twinkle on hover
+        const st = ss(0.55, 1, kc)
+        stars.setAttribute('d', st < 0.02 ? '' : [[3.6, -3.9, 2.3 * (1 + 0.25 * bump(hv))], [6.4, -0.4, 1.4 * (1 - 0.25 * bump(hv))]].map(([x, y, a]) => { a *= st; const b = a * 0.28
+          return `M${f(x)} ${f(y - a)}Q${f(x + b)} ${f(y - b)} ${f(x + a)} ${f(y)}Q${f(x + b)} ${f(y + b)} ${f(x)} ${f(y + a)}Q${f(x - b)} ${f(y + b)} ${f(x - a)} ${f(y)}Q${f(x - b)} ${f(y - b)} ${f(x)} ${f(y - a)}Z` }).join(''))
+        return me } },
+    // ---- search ----
+    search(me) { const C0 = -1.25, R = 4.7, e = C0 + R * Math.SQRT1_2 + 0.15, L = (6.1 - e) * Math.SQRT2
+      const ring = E('circle', { cx: C0, cy: C0, r: R }, me.g), hnd = E('path', { d: `M6.1 6.1L${f(e)} ${f(e)}`, 'stroke-dasharray': `${f(L)} 40` }, me.g)
+      me.set = (q = {}) => { const b = bump(q.hover || 0); hnd.setAttribute('stroke-dasharray', `${f(L * (1 - b))} 40`); ring.setAttribute('r', f(R * (1 + 0.05 * b))); return me } },
+    // ---- heart ----
+    heart(me, o, id) { const d = 'M0 5.7C-4.6 2.5 -6.4 0.3 -6.4 -2.2C-6.4 -4.2 -4.9 -5.7 -3.1 -5.7C-1.8 -5.7 -0.7 -5 0 -3.8C0.7 -5 1.8 -5.7 3.1 -5.7C4.9 -5.7 6.4 -4.2 6.4 -2.2C6.4 0.3 4.6 2.5 0 5.7Z'
+      const cr = E('rect', { x: -8, width: 16, height: 14 }, E('clipPath', { id }, E('defs', {}, me.el)))
+      const b = E('g', {}, me.g); E('path', { d, fill: 'currentColor', stroke: 'none', 'clip-path': `url(#${id})` }, b); E('path', { d }, b)
+      me.set = (q = {}) => { const hv = q.hover || 0, fl = cl(q.fill === undefined ? hv : q.fill); cr.setAttribute('y', f(mix(6.4, -6.4, fl))); b.setAttribute('transform', `scale(${(1 + 0.13 * bump(hv)).toFixed(4)})`); return me } },
+    // ---- bag ----
+    bag(me) { const body = E('path', { d: 'M-5.3 -2.9H5.3L5.9 5A1.5 1.5 0 0 1 4.4 6.6H-4.4A1.5 1.5 0 0 1 -5.9 5Z' }, me.g), hnd = E('path', {}, me.g), dots = E('path', solid, me.g)
+      me.set = (q = {}) => { const l = 1.5 * (q.hover || 0), a = q.add === undefined ? -1 : q.add, it = q.items || 0
+        hnd.setAttribute('d', `M-2.7 -0.4V${f(-3.9 - l)}A2.7 2.7 0 0 1 2.7 ${f(-3.9 - l)}V-0.4`)
+        const land = 0.3, Y = 3.1, r0 = 1.3
+        let d = '', sq = 0
+        if (a >= 0) { const fall = cl(a / land), y = mix(-15, Y, fall * fall)
+          const r1 = r0 * (1 - ss(land, land + 0.13, a))   // the dot is gone 0.13 s after it lands: nothing stays inside the bag (bag + dot reads as a padlock)
+          sq = a > land ? Math.exp(-9 * (a - land)) * Math.cos(26 * (a - land)) : 0
+          if (it) d += cap(0, Y, 0, Y, r0 * (1 + 0.42 * Math.exp(-7 * Math.max(0, a - land)) * (a > land ? 1 : 0)))
+          if (r1 > 0.05) { d += cap(0, y - 4.4 * (1 - fall) * fall, 0, y, r1); if (it) d += neck([0, y], r1, [0, Y], r0, 3) }
+        } else if (it) d = cap(0, Y, 0, Y, r0)
+        dots.setAttribute('d', d); body.setAttribute('transform', `translate(0 ${f(0.9 * sq)}) scale(${(1 + 0.05 * sq).toFixed(4)} ${(1 - 0.06 * sq).toFixed(4)})`); return me } },
+    // ---- ring (round the photo) ----
+    ring(me, o) { const r = o.r || 9, L = TAU * r, c = E('circle', { r, transform: 'rotate(-90)' }, me.g)
+      me.set = (q = {}) => { const k = cl(q.k || 0); c.setAttribute('stroke-dasharray', `${f(L * k)} ${f(L)}`); c.setAttribute('opacity', k < 0.01 ? 0 : 1); return me } },
+    // ---- close ----
+    close(me, o) { const a = o.a || 4.4, p = E('path', {}, me.g)
+      me.set = (q = {}) => { const k1 = cl((q.k || 0) * 1.6), k2 = cl((q.k || 0) * 1.6 - 0.6); p.setAttribute('d', k1 < 0.01 ? '' : `M${f(-a * k1)} ${f(-a * k1)}L${f(a * k1)} ${f(a * k1)}` + (k2 > 0.01 ? `M${f(a * k2)} ${f(-a * k2)}L${f(-a * k2)} ${f(a * k2)}` : '')); return me } },
+    dot(me, o) { const r = (o.d || 3.2) / 2, c = E('circle', { ...solid, r }, me.g); me.pad = 0; me.set = (q = {}) => { c.setAttribute('r', f(r * (q.k === undefined ? 1 : Math.max(0, q.k)))); return me } },
+  }
+  let uid = 0
+  const THM = (() => { try { const v = (new URLSearchParams(location.search).get('thm') || window.IC20_THM || 'D').toUpperCase(); return KINDS['theme' + v] ? v : 'D' } catch (e) { return 'D' } })()
+  KINDS.theme = KINDS['theme' + THM]
+  const icon = (kind, par, o = {}) => { const me = base(par, o); KINDS[kind](me, o, 'ic20-' + ++uid); me.kind = kind; me.set({}); return me }
+
+  // ---- the dots menu ----
+  const dots = (par, o = {}) => {
+    const me = base(par, o), mode = o.mode || 'cross', grey = o.grey || '#8E8E93', turn = o.turn === undefined ? 90 : o.turn
+    const R0 = 1.6, HP = 4.5, HOME = [[-HP, -HP], [HP, -HP], [HP, HP], [-HP, HP]]          // clockwise from the top left
+    const ROWP = 5.3                                                                        // the row's pitch (mode 'pill')
+    me.pad = 0; me.g.setAttribute('stroke', 'none')
+    const nk = E('path', { fill: 'currentColor' }, me.g), ds = HOME.map(() => E('path', { fill: 'currentColor' }, me.g)), xx = E('path', { fill: 'none', stroke: 'currentColor', 'stroke-width': LW, 'stroke-linecap': 'round' }, me.g)
+    const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+    const tintOf = (k) => { if (k <= 0.004) return 'currentColor'; const a = hex(o.color && o.color[0] === '#' && o.color.length === 7 ? o.color : '#ffffff'), b = hex(grey); return `rgb(${a.map((v, i) => Math.round(mix(v, b[i], cl(k)))).join(',')})` }
+    me.set = (q = {}) => {
+      const t = q.t || 0, hv = cl(q.hover || 0), op = q.open || 0, oc = cl(op)
+      // every dot is a capsule a → b of radius r
+      const C = HOME.map(([x, y]) => ({ a: [x, y], b: [x, y], r: R0, tint: 0 }))
+      let necks = '', xd = ''
+      if (mode === 'pill') {
+        // 2×2 → a row of four (the top pair goes out to the ends, the bottom pair comes up into the middle)
+        const row = cl(Math.max(hv, op * 3)), order = [0, 3, 1, 2], amp = hv * (1 - oc)
+        const pitch = mix(ROWP, 3.6, oc)
+        C.forEach((c, i) => { const j = order[i], x = mix(HOME[i][0], (j - 1.5) * pitch, row), y = mix(HOME[i][1], 0, row)
+          const wv = amp * Math.max(0, Math.sin(t * 6.2 - j * 1.05)) ** 1.5, sw = amp * 0.55 * Math.sin(t * 6.2 - j * 1.05 + 1.2)
+          c.a = [x + sw, y - 3.4 * wv]; c.b = [x + sw, y + 3.4 * wv]; c.j = j })
+        const fd = 1 - cl(q.fade || 0)
+        ds.forEach((e) => e.setAttribute('opacity', f(fd))); nk.setAttribute('opacity', f(fd))
+        if (oc > 0.999) { C.forEach((c) => { c.r = 0 }); const c = C[0]; c.r = R0; c.a = [-1.5 * 3.6, 0]; c.b = [1.5 * 3.6, 0] }
+        const kx = q.x || 0; if (kx > 0.01) { const k1 = cl(kx * 1.6), k2 = cl(kx * 1.6 - 0.6), a = 4.4; xd = `M${f(-a * k1)} ${f(-a * k1)}L${f(a * k1)} ${f(a * k1)}` + (k2 > 0.01 ? `M${f(a * k2)} ${f(-a * k2)}L${f(-a * k2)} ${f(a * k2)}` : '') }
+      } else {
+        // hover: a pulse runs round the square; dot i reaches for dot i+1, they join, it lets go
+        const amp = hv * (1 - oc)
+        if (amp > 0.002) C.forEach((c, i) => { const ph = ((t * 0.9 - i * 0.25) % 1 + 1) % 1, e = amp * bump(ph * 1.6) ** 1.4 * 0.68, n = HOME[(i + 1) % 4]
+          c.b = [mix(c.a[0], n[0], e), mix(c.a[1], n[1], e)]; c.r = R0 * (1 - 0.1 * e) })
+        if (mode === 'cross') {
+          // the dots run to the centre along the diagonals and thin to the hairline: ×
+          const k = oc, kk = ss(0.05, 0.85, k), a = 4.4 / HP
+          C.forEach((c, i) => { const [x, y] = HOME[i]; c.a = [mix(c.a[0], x * a, k), mix(c.a[1], y * a, k)]; c.b = [mix(c.b[0], 0, kk), mix(c.b[1], 0, kk)]; c.r = mix(c.r, LW / 2, ss(0.35, 1, k)) })
+          me._turn = turn * (op > 1 ? op : ss(0, 1, oc) + (op - oc))
+        } else {
+          const fly = q.fly || [], tg = q.targets || [], tn = q.tint || []
+          C.forEach((c, i) => { const [x, y] = HOME[i]
+            if (tg[i]) { const k = fly[i] || 0, kc = cl(k), T = tg[i], mx = (x + T[0]) / 2 - 0.22 * (T[1] - y), my = (y + T[1]) / 2 + 0.22 * (T[0] - x) - 2
+              const at = (u) => [(1 - u) * (1 - u) * x + 2 * u * (1 - u) * mx + u * u * T[0], (1 - u) * (1 - u) * y + 2 * u * (1 - u) * my + u * u * T[1]]
+              if (k > 0.001) { const len = Math.hypot(T[0] - x, T[1] - y), ko = kc + (k - kc) * 0.25, tail = Math.min(0.3, 6 / Math.max(1, len)) * bump(kc) ** 0.8, h = at(ko), tl = at(Math.max(0, ko - tail))
+                c.a = tl; c.b = h; c.r = R0 * (1 - 0.22 * bump(kc)) } c.tint = (tn[i] || 0) * ss(0.5, 1, kc) }
+            else { // stays: to the centre, then four hairline arms grow out of it
+              const k = oc; c.a = c.b = [mix(c.a[0], 0, ss(0, 0.6, k)), mix(c.a[1], 0, ss(0, 0.6, k))]; c.r = mix(R0, LW / 2, ss(0.45, 1, k))
+              const g2 = ss(0.5, 1, k) + (op - oc) * 1.2, a = 4.4 * g2; if (g2 > 0.01) xd = `M${f(-a)} ${f(-a)}L${f(a)} ${f(a)}M${f(a)} ${f(-a)}L${f(-a)} ${f(a)}` } })
+        }
+      }
+      // liquid necks between every pair of ends that come close
+      const ends = []; C.forEach((c, i) => { if (c.r > 0.05) { ends.push([c.a, c.r, i]); if (c.b !== c.a && (c.b[0] !== c.a[0] || c.b[1] !== c.a[1])) ends.push([c.b, c.r, i]) } })
+      for (let i = 0; i < ends.length; i++) for (let j = i + 1; j < ends.length; j++) if (ends[i][2] !== ends[j][2] && !C[ends[i][2]].tint && !C[ends[j][2]].tint) necks += neck(ends[i][0], ends[i][1], ends[j][0], ends[j][1], mode === 'pill' ? 2.2 : 2.5)
+      nk.setAttribute('d', necks); xx.setAttribute('d', xd)
+      C.forEach((c, i) => { ds[i].setAttribute('d', c.r > 0.05 ? cap(c.a[0], c.a[1], c.b[0], c.b[1], c.r) : ''); ds[i].setAttribute('fill', tintOf(c.tint)) })
+      const tr = mode === 'cross' ? me._turn || 0 : 0
+      for (const e of [nk, ...ds, xx]) e.setAttribute('transform', tr ? `rotate(${f(tr)})` : '')
+      return me }
+    me.kind = 'dots'; me.mode = mode; me.set({}); return me }
+
+  return { icon, dots, sp, cap, neck, arc, cl, mix, ss, bump, LW, BOX }
+})()
+
+;
+// GLASSGL: GL21's clear thick glass (../glass21.js, the g6b look) as GLSL, for two WebGL passes.
+//
+//   the wall pass (#bg, procedural):  vec2 q = islWarp(p, fr);   the wall at q (the fringe, optional: red at q + fr.xy,
+//                                     blue at q + fr.zw; fr is exactly 0 outside the outer 3 px of a body)
+//   the finish pass (#gl, tSharp):    vec4 ov = islGlass(p, q, fr, w);   s = tSharp at q (per channel), and where w < 1
+//                                     s = mix(tSharp at p, s, w);   out = ov + (1 − ov.a) · s   (premultiplied; the browser
+//                                     then composites #gl over #bg, so the shadow and the veil reach the wall through alpha)
+//
+// p and q are CSS px, origin top-left (p = vec2(gl_FragCoord.x, bufferHeight − gl_FragCoord.y) / pixelRatio). No texture
+// is read inside the module; the caller samples. GLSL ES 3.0 and 1.0 (WebGL1) both compile: a constant-bounded loop with
+// an early break on uIslN, uniform arrays indexed only by the loop index, no derivatives. README.md has the details.
+//
+// JS:  GLASSGL.chunk                     the GLSL for g6b's look: uniforms + common + warp + over (the finish pass)
+//      GLASSGL.wallChunk                 uniforms + common + warp (the wall pass); also .uniforms .common .warp .over
+//      GLASSGL.build(cfg)                the same strings for another GL21 cfg (overrides on top of g6b's)
+//      GLASSGL.pack(shapes, { ptr, dpr, into, cfg })   the uniforms from the shapes GLASSWRAP hands GL21.draw (into: a three.js
+//                                        uniforms object, written in place)
+//      GLASSGL.threeUniforms()           { uIsl: { value }, … } to merge into a three.js ShaderMaterial's uniforms
+//      GLASSGL.upload(gl, program, U)    plain WebGL: sets the packed uniforms on the program in use
+;(function (root) {
+  // GL21's defaults (glass21.js cfg) with v-g6b.js's glass.cfg on top: the look this module reproduces
+  const G6B = { M: 1.38, bevel: 9, gamma: 1.3, pull: 3.2, disp: 0.08, dispLens: 0.006, shift: [0, 0.8], veil: 0.05, rim: 0.6,
+    rimW: 0.6, sheen: 0.18, glow: 0.08, spot: 0.55, shadow: [0.08, 4, 10], edgeK: 0.45, capK: 0.7, dispEdge: 0.4,
+    caustic: 0.15, causticD: 2.3, causticW: 0.45, pSpec: 0.05, pSpecR: 34, pRim: 0.42, pRimW: 13, pRimR: 42, dispOut: 3 }
+  const MAX = 8
+
+  const f = (v) => { const s = (+v).toPrecision(7); return /[.e]/.test(s) ? s.replace(/(\.\d*?)0+(e|$)/, '$1$2').replace(/\.(e|$)/, '.0$1') : s + '.0' }
+
+  function build(look = {}) {
+    const c = { ...G6B, ...look }
+    const shReach = c.shadow[2] * 1.6 + Math.abs(c.shadow[1])
+    const uniforms = `
+// ---- GLASSGL uniforms (filled by GLASSGL.pack) ----
+#define ISL_MAX ${MAX}
+uniform vec4 uIsl[ISL_MAX];   // per shape: x0, y0, x1, y1 (CSS px, top-left origin), in draw order (later = on top)
+uniform vec4 uIslP[ISL_MAX];  // r (corner radius, <= half the short side), opacity, bevel band B (<= 0.8 half short side), pull
+uniform vec4 uIslB[ISL_MAX];  // the bulge (water edge): centre x, y on the outline, amplitude px (0: none), 1 / (2 sigma^2)
+uniform vec4 uIslQ[ISL_MAX];  // pointer per shape: |pointer's distance to the outline|, soft light gain, rim glint gain; tint D
+uniform int uIslN;            // shapes in use (0 … ISL_MAX)
+uniform vec4 uIslBox[2];      // two unions of the shapes grown by the shadow's reach (x0 y0 x1 y1; e.g. a top row and a
+                              // bottom row): a pixel in neither returns after these two tests
+uniform vec2 uIslPtr;         // the pointer, CSS px
+uniform float uIslDpr;        // device px per CSS px of THIS canvas (its pixel ratio): the edge's antialiasing
+`
+    // the lens's colour fringe: GL21 dispOut > 0 = only in the outer dispOut px, no dispersion of the magnification (g6b)
+    const fringe = c.dispOut > 0
+      ? `float frg = ${f(1 + c.dispEdge)} * (1.0 - smoothstep(${f(c.dispOut * 0.5)}, ${f(c.dispOut)}, dd));
+  fr = vec4(n, -n) * (E * ${f(c.disp)} * frg);`
+      : `float frg = 1.0 + ${f(c.dispEdge)} * (1.0 - smoothstep(0.0, 2.4, dd)), lz = u / ${f(c.M)} * ${f(c.dispLens)};
+  fr = vec4(n, -n) * (E * ${f(c.disp)} * frg) + vec4(-v, v) * lz;`
+    const common = `
+// ---- GLASSGL common (glass21.js: outline(), the lens and the light of render()) ----
+bool islOut(vec2 p, vec4 b) { return p.x < b.x || p.y < b.y || p.x > b.z || p.y > b.w; }
+bool islNone(vec2 p) { return islOut(p, uIslBox[0]) && islOut(p, uIslBox[1]); }
+// the signed distance (+ inside) to shape b's outline, a rounded box with circular corners of radius r, and the inward
+// normal n (page orientation): glass21.js outline() with n = 2 (f3c's shapes) — the point folded into one quadrant,
+// q = its distances in from the side and the top; in a corner square the circle, else the nearer straight side
+float islSd(vec4 b, float r, vec2 p, out vec2 n) {
+  vec2 hs = 0.5 * (b.zw - b.xy), X = p - 0.5 * (b.xy + b.zw);
+  float a = max(0.01, min(r, min(hs.x, hs.y)));
+  vec2 q = hs - abs(X), k = vec2(a) - q;
+  float d;
+  if (k.x > 0.0 && k.y > 0.0) { float L = length(k); d = a - L; n = L > 1e-6 ? k / L : vec2(0.7071); }
+  else if (q.x < q.y) { d = q.x; n = vec2(1.0, 0.0); }
+  else { d = q.y; n = vec2(0.0, 1.0); }
+  n *= 1.0 - 2.0 * step(0.0, X);       // unfold (X >= 0 → −1): inward on the page
+  return d;
+}
+// the bulge (glass21.js render(): Fd = d + the offset at the pixel's own outline point p − n·d), one Gaussian bump; as
+// GL21 only within min(cfg.bevel, 0.8 R0) + 4 px of the outline (faded over ±1 px instead of a hard cut)
+float islBulge(vec4 g, vec2 p, float d, vec2 n, float R0) {
+  if (g.z <= 0.0) return 0.0;
+  vec2 o = p - n * d - g.xy;
+  float reach = min(${f(c.bevel)}, 0.8 * R0) + 4.0;
+  return g.z * exp(-dot(o, o) * g.w) * (1.0 - smoothstep(reach - 1.0, reach + 1.0, d));
+}
+// the lens (glass21.js header, «how the refraction works»): the green sample point
+//   s = spine + dir · u / M − n · E0 · K + shift,   E0 = (u + d)(1 − 1/M) + pull,   K = (1 + edgeK + capK·|n across|) · (1 − d/B)^gamma
+// and the red / blue offsets from it (fr.xy = R − G, fr.zw = B − G), non-zero only in the outer ${f(c.dispOut || 2.4)} px; tb = 1 − d/B in the band
+vec2 islLens(vec4 b, vec4 P, vec2 p, float D, vec2 n, out vec4 fr, out float tb) {
+  vec2 l = p - b.xy, wh = b.zw - b.xy, hs = 0.5 * wh;
+  bool horiz = wh.x >= wh.y;
+  vec2 sp = horiz ? vec2(clamp(l.x, hs.y, wh.x - hs.y), hs.y) : vec2(hs.x, clamp(l.y, hs.x, wh.y - hs.x));
+  vec2 v = l - sp; float u = length(v); v = u > 1e-6 ? v / u : vec2(0.0);
+  float dd = max(D, 0.0);
+  tb = dd < P.z ? 1.0 - dd / P.z : 0.0;
+  float prof = tb > 0.0 ? pow(tb, ${f(c.gamma)}) : 0.0;
+  float E = ((u + dd) * ${f(1 - 1 / c.M)} + P.w) * (${f(1 + c.edgeK)} + ${f(c.capK)} * (horiz ? abs(n.x) : abs(n.y))) * prof;
+  ${fringe}
+  return b.xy + sp + v * (u * ${f(1 / c.M)}) - n * E + vec2(${f(c.shift[0])}, ${f(c.shift[1])});
+}
+// the light (glass21.js render(), «light:»), 0…1 toward white: the rim all round (brightest facing the light at the top),
+// the glint at the top left, the sheen on the top bevel, the glow and the caustic line along the bottom inside
+float islLight(vec2 n, float dd, float tb) {
+  float face = -dot(n, vec2(-0.34, -0.94)), up = max(face, 0.0), dn = max(-face, 0.0);
+  float rimP = 1.0 - smoothstep(${f(c.rimW * 0.55)}, ${f(c.rimW * 1.55)}, dd);
+  float tl = max(0.0, 0.7071 * (n.x + n.y)), t2 = tl * tl, t4 = t2 * t2;
+  float L = rimP * (${f(c.rim)} * (0.34 + 0.66 * (up > 0.0 ? pow(up, 1.3) : 0.0) + 0.28 * dn * dn) + ${f(c.spot)} * t4 * t4 * t2);
+  float gl = (dd - 3.6) * ${f(1 / 2.4)}, ca = (dd - ${f(c.causticD)}) * ${f(1 / c.causticW)};
+  L += ${f(c.sheen)} * up * up * (tb > 0.0 ? pow(tb, 2.4) : 0.0);
+  L += ${f(c.glow)} * (dn > 0.0 ? pow(dn, 1.6) : 0.0) * exp(-gl * gl) + ${f(c.caustic)} * dn * dn * exp(-ca * ca);
+  return min(L, 1.0);
+}
+bool islFar(vec2 p, vec4 b, float g) { return p.x < b.x - g || p.y < b.y - g || p.x > b.z + g || p.y > b.w + g; }
+`
+    const warp = `
+// ---- GLASSGL warp: the displacement only (the wall pass) ----
+// → q, the CSS-px point the scene is seen at through the glass (= p outside every body), fr the red / blue offsets from it
+// (0 except in the outer ${f(c.dispOut || 2.4)} px), w the share of the refracted scene in what shows through (1 inside a body, 0 outside;
+// between on the 1-device-px edge and in a body fading in: there GL21 mixes the direct scene in, mix(scene(p), scene(q), w);
+// here w leaves the light out, islGlass gives it exactly). The top-most body under p wins.
+vec2 islWarp(vec2 p, out vec4 fr, out float w) {
+  vec2 q = p; fr = vec4(0.0); w = 0.0;
+  if (islNone(p)) return q;
+  float R = 0.0, U = 1.0;
+  for (int i = 0; i < ISL_MAX; i++) {
+    if (i >= uIslN) break;
+    vec4 b = uIsl[i], g = uIslB[i];
+    if (islFar(p, b, g.z + 1.0)) continue;
+    vec4 P = uIslP[i];
+    vec2 n; float d = islSd(b, P.x, p, n);
+    d += islBulge(g, p, d, n, 0.5 * min(b.z - b.x, b.w - b.y));
+    float a = clamp(d * uIslDpr + 0.5, 0.0, 1.0);
+    if (a <= 0.0) continue;
+    float cov = a * P.y, tb; vec4 f4;
+    q = islLens(b, P, p, d, n, f4, tb); fr = f4;
+    R = cov * ${f(1 - c.veil)} + (1.0 - cov) * R; U *= 1.0 - cov;
+  }
+  w = R + U > 0.0 ? R / (R + U) : 1.0;
+  return q;
+}
+vec2 islWarp(vec2 p, out vec4 fr) { float w; return islWarp(p, fr, w); }
+vec2 islWarp(vec2 p) { vec4 fr; float w; return islWarp(p, fr, w); }
+`
+    const over = `
+// ---- GLASSGL glass: the displacement and the overlay in one pass (the finish pass) ----
+// GL21 draws each body on its own canvas, stacked in draw order: per body, inside  v = m·(s·(1−veil) + veil)·(1−H) + H
+// (s the refracted scene, H the light, m the tint), its coverage a = clamp(d·dpr + 0.5)·opacity, and a black shadow
+// alpha shd under it; over what lies below:  a·v + (1 − a)(1 − shd)·below. Folded over all bodies the pixel is
+//   P (white) + R·scene(q) + U·scene(p)
+// → returns ov = (P, P, P, 1 − R − U), premultiplied: out = ov + (1 − ov.a)·scene(q), or exactly (the edge pixels and
+//   fading bodies, where GL21 shows the direct scene through) out = ov + (1 − ov.a)·mix(scene(p), scene(q), w).
+vec4 islGlass(vec2 p, out vec2 q, out vec4 fr, out float w) {
+  q = p; fr = vec4(0.0); w = 0.0;
+  if (islNone(p)) return vec4(0.0);
+  float Pw = 0.0, R = 0.0, U = 1.0;
+  for (int i = 0; i < ISL_MAX; i++) {
+    if (i >= uIslN) break;
+    vec4 b = uIsl[i], g = uIslB[i];
+    if (islFar(p, b, ${f(shReach)} + g.z)) continue;
+    vec4 P = uIslP[i];
+    vec2 n; float d = islSd(b, P.x, p, n);
+    d += islBulge(g, p, d, n, 0.5 * min(b.z - b.x, b.w - b.y));
+    // the outer shadow: the outline moved down by ${f(c.shadow[1])} px (first order: d − y·n.y), soft over ${f(c.shadow[2])} px
+    float shd = ${f(c.shadow[0])} * (1.0 - smoothstep(${f(-c.shadow[2] * 0.35)}, ${f(c.shadow[2] * 1.6)}, ${f(c.shadow[1])} * n.y - d)) * P.y;
+    float a = clamp(d * uIslDpr + 0.5, 0.0, 1.0), cov = a * P.y, k = (1.0 - cov) * (1.0 - shd);
+    if (a > 0.0) {
+      float tb; vec4 f4;
+      q = islLens(b, P, p, d, n, f4, tb); fr = f4;
+      float dd = max(d, 0.0), H = islLight(n, dd, tb);
+      vec4 Q = uIslQ[i];
+      if (Q.y + Q.z > 0.0) {   // the pointer: a soft light round it, a glint on the rim where it is nearest
+        float dp = distance(p, uIslPtr), e = (dp - Q.x) * ${f(1 / c.pRimW)};
+        H += Q.y * exp(-dp * dp * ${f(1 / (c.pSpecR * c.pSpecR))}) + Q.z * (1.0 - smoothstep(0.6, 2.2, dd)) * exp(-e * e);
+      }
+      H = min(H, 1.0);
+      float m = 1.0 - Q.w * smoothstep(0.4, 2.4, d);    // the tint (D from the caller; 0 in g6b)
+      Pw = cov * (m * ${f(c.veil)} * (1.0 - H) + H) + k * Pw;
+      R = cov * m * ${f(1 - c.veil)} * (1.0 - H) + k * R;
+    } else { Pw *= k; R *= k; }
+    U *= k;
+  }
+  w = R + U > 0.0 ? R / (R + U) : 1.0;
+  return vec4(vec3(Pw), 1.0 - R - U);
+}
+vec4 islOver(vec2 p) { vec2 q; vec4 fr; float w; return islGlass(p, q, fr, w); }
+`
+    return { uniforms, common, warp, over, chunk: uniforms + common + warp + over, wallChunk: uniforms + common + warp, cfg: c, reach: shReach }
+  }
+
+  // ---- the uniforms from GLASSWRAP's shapes (what v-g3.js hands GL21.draw: x0 y0 x1 y1, r / e, op, bevel, pull, bulge) ----
+  const cl = (x, a, b) => (x < a ? a : x > b ? b : x)
+  // glass21.js outline() for a circular-corner box, at a point: the signed distance (+ inside)
+  const sd = (x0, y0, x1, y1, r, px, py) => { const hx = (x1 - x0) / 2, hy = (y1 - y0) / 2, a = Math.max(0.01, Math.min(r, hx, hy))
+    const qx = hx - Math.abs(px - (x0 + x1) / 2), qy = hy - Math.abs(py - (y0 + y1) / 2), kx = a - qx, ky = a - qy
+    return kx > 0 && ky > 0 ? a - Math.hypot(kx, ky) : Math.min(qx, qy) }
+  // f3c's water edge (v-g3.js bulgeOf: points [x, y, off] of the outline and how far out it stands there) as one Gaussian:
+  // the peak point, its height, and sigma from the profile's second moment round the peak
+  const fitBulge = (B) => { if (!B || !B.length) return null; let m = 0, im = 0
+    for (let i = 0; i < B.length; i++) if (B[i][2] > m) { m = B[i][2]; im = i }
+    if (m < 0.02) return null
+    const cx = B[im][0], cy = B[im][1]; let sw = 0, s2 = 0
+    for (const [x, y, o] of B) { const dx = x - cx, dy = y - cy, r2 = dx * dx + dy * dy; if (r2 > 60 * 60) continue; sw += o; s2 += o * r2 }
+    const sig2 = Math.max(1, s2 / Math.max(1e-6, sw))
+    return [cx, cy, m, 1 / (2 * sig2)] }
+
+  function pack(shapes, o = {}) {
+    const c = { ...G6B, ...(o.cfg || {}) }, U = o.out || alloc()
+    const ptr = o.ptr || null, reach = c.shadow[2] * 1.6 + Math.abs(c.shadow[1])
+    U.uIsl.fill(0); U.uIslP.fill(0); U.uIslB.fill(0); U.uIslQ.fill(0)
+    let n = 0; const boxes = []; U.ids = []
+    for (const sh of shapes || []) {
+      if (!sh || !(sh.x1 - sh.x0 > 0.5) || !(sh.y1 - sh.y0 > 0.5) || (sh.op ?? 1) < 0.004) continue
+      if (n === MAX) { if (!U.warned) { U.warned = true; console.warn('GLASSGL: more than ' + MAX + ' shapes, the rest dropped') } break }
+      const w = sh.x1 - sh.x0, h = sh.y1 - sh.y0, R0 = Math.min(w, h) / 2
+      // f3c's shapes carry n: 2 (circular corners) and e = r; GL21's own boxPath corners (no n) are taken as circles of r
+      const r = Math.max(0.01, Math.min(sh.n ? (sh.e ?? sh.r ?? R0) : (sh.r ?? R0), R0))
+      // the bulge: GLASSWRAP's points [[x, y, off], …] fitted to one bump, or given as one: bump { x, y, a (px), sigma (px) }
+      const bp = sh.bump, g = bp && bp.a > 0.02 ? [bp.x, bp.y, bp.a, 1 / (2 * Math.max(0.5, bp.sigma) ** 2)] : fitBulge(sh.bulge)
+      const B = Math.min(sh.bevel ?? c.bevel, 0.8 * R0)
+      U.uIsl.set([sh.x0, sh.y0, sh.x1, sh.y1], 4 * n)
+      U.uIslP.set([r, cl(sh.op ?? 1, 0, 1), B, sh.pull ?? c.pull], 4 * n)
+      if (g) U.uIslB.set(g, 4 * n)
+      // the pointer counts within 140 px of the body (GL21.draw's `near`); its distance to the outline (without the bulge)
+      if (ptr && ptr.x > sh.x0 - 140 && ptr.x < sh.x1 + 140 && ptr.y > sh.y0 - 140 && ptr.y < sh.y1 + 140) {
+        const d = sd(sh.x0, sh.y0, sh.x1, sh.y1, r, ptr.x, ptr.y), pdm = Math.abs(d), pW = d >= 0 ? 1 : Math.exp(-((d / 36) ** 2))
+        U.uIslQ.set([pdm, c.pSpec * (ptr.down ? 1.35 : 1) * pW, c.pRim * Math.exp(-((pdm / c.pRimR) ** 2))], 4 * n) }
+      U.uIslQ[4 * n + 3] = cl(sh.tint ?? 0, 0, 1)
+      const gr = reach + (g ? g[2] : 0) + 1
+      boxes.push([sh.x0 - gr, sh.y0 - gr, sh.x1 + gr, sh.y1 + gr])
+      U.ids.push(sh.id); n++ }
+    U.uIslN = n
+    // the two early-out boxes: the shapes split in two groups (in y order, else in x order) where the two unions cover the
+    // least area
+    const uni = (L) => L.reduce((a, b) => [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])], [1e9, 1e9, -1e9, -1e9])
+    const area = (b) => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1])
+    let best = [uni(boxes), [1, 1, -1, -1]], bestA = area(best[0])
+    for (const ax of [1, 0]) { const S = boxes.slice().sort((a, b) => (a[ax] + a[ax + 2]) - (b[ax] + b[ax + 2]))
+      for (let i = 1; i < S.length; i++) { const A = uni(S.slice(0, i)), B2 = uni(S.slice(i)), ar = area(A) + area(B2); if (ar < bestA - 1e-6) { bestA = ar; best = [A, B2] } } }
+    U.uIslBox.set(n ? [...best[0], ...best[1]] : [1, 1, -1, -1, 1, 1, -1, -1])
+    U.uIslPtr.set(ptr ? [ptr.x, ptr.y] : [-1e4, -1e4])
+    U.uIslDpr = o.dpr || (typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1)
+    // three.js: write straight into a ShaderMaterial's uniforms
+    if (o.into) for (const k of KEYS) { const t = o.into[k]; if (!t) continue; if (typeof U[k] === 'number') t.value = U[k]; else if (t.value && t.value.set) t.value.set(U[k]); else t.value = U[k].slice() }
+    return U
+  }
+  const KEYS = ['uIsl', 'uIslP', 'uIslB', 'uIslQ', 'uIslN', 'uIslBox', 'uIslPtr', 'uIslDpr']
+  const alloc = () => ({ uIsl: new Float32Array(4 * MAX), uIslP: new Float32Array(4 * MAX), uIslB: new Float32Array(4 * MAX), uIslQ: new Float32Array(4 * MAX),
+    uIslN: 0, uIslBox: new Float32Array([1, 1, -1, -1, 1, 1, -1, -1]), uIslPtr: new Float32Array([-1e4, -1e4]), uIslDpr: 1 })
+  const threeUniforms = () => { const U = alloc(), o = {}; for (const k of KEYS) o[k] = { value: U[k] }; return o }
+  // plain WebGL (1 or 2): set the packed uniforms on the program in use
+  const upload = (gl, prog, U) => { const L = (k) => gl.getUniformLocation(prog, k) || gl.getUniformLocation(prog, k + '[0]')
+    gl.uniform4fv(L('uIsl'), U.uIsl); gl.uniform4fv(L('uIslP'), U.uIslP); gl.uniform4fv(L('uIslB'), U.uIslB); gl.uniform4fv(L('uIslQ'), U.uIslQ)
+    gl.uniform1i(L('uIslN'), U.uIslN); gl.uniform4fv(L('uIslBox'), U.uIslBox); gl.uniform2fv(L('uIslPtr'), U.uIslPtr); gl.uniform1f(L('uIslDpr'), U.uIslDpr) }
+
+  const api = { ...build(), build, pack, threeUniforms, upload, alloc, fitBulge, sd, MAX, G6B }
+  if (typeof module !== 'undefined' && module.exports) module.exports = api
+  if (root) root.GLASSGL = api
+})(typeof window !== 'undefined' ? window : typeof globalThis !== 'undefined' ? globalThis : null)
+
+;
+// =====================================================================================================================
+// The islands (V50, round 21's g6b with spring F, the rim clamp and theme sign D, at the owner's word «можно на сайт
+// вставлять … как оно есть»): the floating glass bodies of the top row round the SEIKO wordmark —
+//   desk, tablet  [⌕ ⠿ MENU] · [sound · SEIKO · theme] · [bag¹ heart³ ○]
+//   phone         [⌕] · [sound · SEIKO · theme] · [○] at the top, [heart³] [⠿] [bag¹] at the foot
+// Forked from tools/ui-mockups/round21/f3c-x.js, the mockup the owner approved: the same layout, springs and
+// choreography, driven by the visitor's own pointer, finger and keys instead of the mockup's script.
+//   · every shape is a sum of step responses of the mockup's linear springs over windows [opened, closed) (closed = ∞
+//     while open). Superposition is exact for linear springs, so an interrupted open turns back from where it is, with
+//     its speed; the words of a shape follow the latest window only (they come in whole once the shape is 70 % there)
+//   · the glass bodies are not elements: their outlines go to WebGL each frame (the wall and the finish pass refract
+//     the page through them, the finish pass draws their rim and light), so the page never pays for backdrop filters
+//   · the words, signs and badges are persistent elements, written only where a value changed; while nothing moves and
+//     the pointer is away, a frame costs a few comparisons
+// =====================================================================================================================
+const ISLANDS = (site) => {
+  const I = window.IC20
+  const AC = new AbortController(), SIG = AC.signal              // the page-wide listeners, all gone with destroy()
+  const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mix = (a, b, k) => a + (b - a) * k
+  const ss = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * (3 - 2 * k) }
+  const eio = (x) => { x = cl(x); return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2 }
+  const SPW = 2 * Math.PI * 1.7, SPZ = 0.55
+  const sp = (x, w = SPW, z = SPZ) => { if (!(x > 0)) return 0; const wd = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * x) * (Math.cos(wd * x) + (z * w / wd) * Math.sin(wd * x)) }
+  const kickH = (x, f = 2.6, d = 7) => !(x > 0) ? 0 : Math.exp(-d * x) * Math.sin(2 * Math.PI * f * x) * 1.6
+  const TAU = Math.PI * 2, NEVER = [-1e9, -1e9]
+
+  // ---- the springs: preset F («поэластичнее», round 21). Lead 190/15.2 (ζ 0.55), trail 90/11.4 (ζ 0.60), KAP 0.15: 70 %
+  // at 0.146 s, 14.9 % over at 0.29 s, a 2.6 % dip back, within 2 % from 0.62 s; each release ramps over RT 50 ms, and
+  // before it the moving edges draw back PA 2 % over PT 120 ms (the bowstring). f3c-x.js has the history of A–E ----
+  const PSP = { L: [190, 15.2], T: [90, 11.4], KAP: 0.15, PT: 0.12, PA: 0.02, RT: 0.05, PE: 2, TXT: { rise: 6, din: 0.9, st: 0.06, up: 3, dout: 0.3, ost: 0.02 },
+    TW: [4.6, 11], PP: [5, 12, 1.5], KK: [1.8, 6.5, 0.55], GS: [130, 12.5], SR: [1.3, 0.5], BSG: 14, XCAP: 0.16, DCAP: 0.3 }
+  const mkSp = ([k, c], RT = 0) => { const w = Math.sqrt(k), z = c / (2 * w); if (!RT) return (x) => sp(x, w, z)
+    const wd = w * Math.sqrt(1 - z * z), r = (x) => x <= 0 ? 0 : x - 2 * z / w + Math.exp(-z * w * x) * ((2 * z / w) * Math.cos(wd * x) + ((2 * z * z - 1) / wd) * Math.sin(wd * x))
+    return (x) => !(x > 0) ? 0 : (r(x) - r(x - RT)) / RT }
+  const spF0 = mkSp(PSP.L, PSP.RT), spT = mkSp(PSP.T, PSP.RT), spL = (x) => (1 + PSP.KAP) * spF0(x) - PSP.KAP * spT(x)
+  const spX = (x, l) => l >= 1 ? spL(x) : l <= 0 ? spT(x) : spT(x) + l * (spL(x) - spT(x)), spM = (x) => spX(x, 0.5)
+  const spE = spL, spC = spL
+  const TW = PSP.TW, PP = PSP.PP
+  const twang = (x) => x <= 0 ? 1 : Math.exp(-TW[0] * x) * Math.cos(TW[1] * x)
+  const pop = (x) => !(x > 0) ? 0 : Math.exp(-PP[0] * x) * Math.sin(PP[1] * x) * PP[2]
+  const kickP = (x) => kickH(x, PSP.KK[0], PSP.KK[1]) * PSP.KK[2], spG = mkSp(PSP.GS)
+  const hex = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+  const mixc = (a, b, k) => { const A = hex(a), B = hex(b); k = cl(k); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], k))).join(',')})` }
+  const tReach = (spr, f) => { for (let i = 0; i <= 2000; i++) if (spr(i / 1000) >= f) return i / 1000; return 2 }
+  const tAbove = (spr, f) => { let ta = 0; for (let i = 0; i <= 2000; i++) if (spr(i / 1000) < f) ta = (i + 1) / 1000; return ta }
+
+  // ---- one choreography for every transition (f3c): the shape moves first; its words follow once it is 70 % there, each
+  // whole (a fade and a TXT.rise px rise over TXT.din, expo.out, TXT.st apart); closing, the words leave first (TXT.dout,
+  // power2.in) and only then the shape returns. A word that changes in place leaves up, then the new one comes in ----
+  const T70 = PSP.PT + tReach(spM, 0.7), T90C = PSP.PT + tAbove(spT, 0.9)
+  const XOUT = 0.12, DIN = 0.2, XCAP = PSP.XCAP, DCAP = PSP.DCAP
+  const eOut = (x) => 1 - (1 - cl(x)) ** 3, eIn = (x) => cl(x) ** 2
+  const EXO = (x) => x >= 1 ? 1 : x <= 0 ? 0 : 1 - Math.pow(2, -10 * x), P2I = (x) => cl(x) ** 2
+  const TXT = PSP.TXT, XOn = (n) => TXT.dout + TXT.ost * (n - 1)
+  const XC = XOn(8), XA = XOn(3), XSR = XOn(2), XT = XOn(1)
+  const CO = (t, s0, i, w1) => { const a = EXO((t - s0 - T70 - TXT.st * i) / TXT.din), b = w1 === undefined ? 0 : P2I((t - w1 - TXT.ost * i) / TXT.dout)
+    return { op: a * (1 - b), dy: TXT.rise * (1 - a) - TXT.up * b } }
+  const ROW = (t, S, i, w1) => { const a = EXO((t - S - TXT.st * i) / TXT.din), b = P2I((t - w1 - TXT.ost * i) / TXT.dout)
+    return { op: a * (1 - b), dy: TXT.rise * (1 - a) - TXT.up * b, out: 1 - b } }
+
+  // ---- the windows: a list of [opened, closed) per thing (closed = ∞ while open); the shapes sum their step responses ----
+  const Wn = () => ({ L: [] })
+  const wOn = (w) => { const l = w.L[w.L.length - 1]; return !!l && l[1] === Infinity }
+  const wLast = (w) => w.L[w.L.length - 1] || NEVER
+  const wOpen = (w, t) => { if (wOn(w)) return false; w.L.push([t, Infinity]); return true }
+  const wClose = (w, t) => { const l = w.L[w.L.length - 1]; if (!l || l[1] !== Infinity) return false; l[1] = Math.max(t, l[0] + 1e-3); return true }
+  // (a window whose close has long settled adds nothing: it goes; the last one stays for the words)
+  const wPrune = (w, t) => { while (w.L.length > 1 && w.L[0][1] < t - 4) w.L.shift() }
+  const win = (w, t) => { let v = 0; for (const [a, b] of w.L) v += spE(t - a) - spC(t - b); return Math.max(0, v) }
+  const winQ = (w, t, pre = 0, xo = XOUT) => { let v = 0; for (const [a, b] of w.L) v += spL(t - a - pre - PSP.PT) - spL(t - b - xo - PSP.PT); return v }
+  const winS = (w, t, pre = 0, xo = XOUT) => Math.max(0, winQ(w, t, pre, xo))
+  const winE = (w, t, lam, pre = 0, xo = XOUT) => lam.map((l) => { let v = 0; for (const [a, b] of w.L) v += spX(t - a - pre - PSP.PT, l) - spX(t - b - xo - PSP.PT, l); return v })
+  const winM = (w, t, pre = 0, xo = XOUT) => { let v = 0; for (const [a, b] of w.L) v += spM(t - a - pre - PSP.PT) - spM(t - b - xo - PSP.PT); return v }
+  const lamOf = (d) => { const m = Math.max(1e-6, ...d.map(Math.abs)); return d.map((v) => { const q = Math.abs(v) / m; return q < 0.05 ? q * q : Math.max(0.45, q * q) }) }
+  const ss5 = (a, b, x) => { const k = cl((x - a) / (b - a)); return k * k * k * (k * (6 * k - 15) + 10) }
+  const pullK = (t, a) => !PSP.PT || !(t > a) ? 0 : t < a + PSP.PT ? ss5(a, a + PSP.PT, t) : 1 - spL(t - a - PSP.PT)
+  const pullE = (t, w, d, lam, D0, D1, pre = 0, xo = XOUT) => { const o = [0, 0, 0, 0], sx = lam[0] + lam[2] || 1, sy = lam[1] + lam[3] || 1
+    for (const [a, b] of w.L) { const po = pullK(t, a + pre), pc = pullK(t, b + xo); if (!po && !pc) continue
+      d.forEach((v, i) => { const ax = i % 2; o[i] += PSP.PA * (lam[i] / (ax ? sy : sx)) * Math.sign(v) * (pc * D1[ax] - po * D0[ax]) }) }
+    return o }
+  const pull1 = (t, w, dm0, dm1, pre = 0, xo = XOUT) => { let v = 0; for (const [a, b] of w.L) v += PSP.PA * (pullK(t, b + xo) * dm1 - pullK(t, a + pre) * dm0); return v }
+  const knee = (e, d) => { const c = 0.08 * d; return c * Math.tanh(e / c) }
+  const SMX = 0.035, SV = 1400, DH = 1 / 240
+  const strB = (g, gp, gm, ax = 0.5) => { const v = g.map((_, i) => (gp[i] - gm[i]) / (2 * DH)), sx = Math.max(Math.abs(v[0]), Math.abs(v[2])), sy = Math.max(Math.abs(v[1]), Math.abs(v[3])), q = Math.hypot(sx, sy)
+    if (q < 1) return g
+    const s = SMX * Math.tanh(q / SV), c2 = (sx * sx - sy * sy) / (q * q), dW = (g[2] - g[0]) * s * c2, dH = -(g[3] - g[1]) * s * c2
+    const fx = Math.abs(v[0]) + Math.abs(v[2]), fy = Math.abs(v[1]) + Math.abs(v[3]), lx = fx > 1 ? Math.abs(v[0]) / fx : ax, ly = fy > 1 ? Math.abs(v[1]) / fy : 0.5
+    return [g[0] - dW * lx, g[1] - dH * ly, g[2] + dW * (1 - lx), g[3] + dH * (1 - ly)] }
+  const S2 = (v) => Math.round(v * 2) / 2
+  // toggles (mute, night, pause): the glyph's spring summed over the turns, from the state before the first
+  const Tg = (v) => ({ v0: v ? 1 : 0, v: !!v, L: [] })
+  const tgSet = (g, v, t) => { if (!!v === g.v) return false; g.v = !!v; g.L.push([t, v ? 1 : -1]); return true }
+  const tgAt = (g, t, f = spG) => { let v = g.v0; for (const [a, s] of g.L) v += s * f(t - a); return v }
+  const tgPrune = (g, t) => { if (g.L.length && g.L[g.L.length - 1][0] < t - 4) { g.v0 = g.v ? 1 : 0; g.L.length = 0 } }
+  const tgLast = (g) => g.L.length ? g.L[g.L.length - 1][0] : -1e9
+
+  // ---- the label style lbl9: ink metrics (canvas at 100×, letter-spacing .14em) and the baseline in its line box ----
+  const cv = document.createElement('canvas').getContext('2d'), T9C = {}
+  const t9 = (s) => { if (!T9C[s]) { cv.font = '900px Syncopate'; cv.letterSpacing = '126px'; const q = cv.measureText(s); T9C[s] = { l: -q.actualBoundingBoxLeft / 100, r: q.actualBoundingBoxRight / 100, a: q.actualBoundingBoxAscent / 100, d: q.actualBoundingBoxDescent / 100, w: q.width / 100 } } return T9C[s] }
+  let CAP9 = 6.3, BO9 = 7.6
+  const w9 = (s) => t9(s).r - t9(s).l
+
+  // ---- colours (Apple dark values, for status only) ----
+  const GREEN = '#30D158', BADGE_G = '#1E9B44', ORANGE = '#FF9230', INDIGO = '#7D8BFF', SEC = '#fff'
+  const HALO = 'rgba(0,0,0,.72)', HALO_R = 5
+  const N = { rest: 0.55, gain: 1.8, bgK: 0.7, in: 2.2, out: 3, white: 0.85, core: 0.3, wide: 0.45, t: [[1, 1], [2.5, 0.9], [6, 0.6]], r: [[1.5, 1], [4, 0.8], [9, 0.4]], sh: 0.35, shT: 1.8, shL: 140, hovIn: 6, hovR: 40 }
+  const T85C = PSP.PT + tAbove(spT, 0.85)
+
+  // ---- the icons' ink boxes round their centres, measured once on the real IC20 glyphs (as the mockup) ----
+  let INK = null
+  const measureInk = () => { const par = document.createElement('div'); par.style.cssText = 'position:fixed;left:-300px;top:-300px;width:100px;height:100px;pointer-events:none'; document.body.appendChild(par)
+    const m = (k, st, opt) => { const ic = k === 'dots' ? I.dots(par, opt) : I.icon(k, par, opt || {}); ic.at(50, 50); ic.set(st); return ic.ink() }
+    INK = { sound: m('sound', { t: 0.3 }), meter: m('sound', { play: 0, level: 1 }), themeD: m('theme', { night: 0 }), themeN: m('theme', { night: 1 }), search: m('search', {}), heart: m('heart', {}), bag: m('bag', { items: 1 }),
+      dots: m('dots', {}, { mode: 'cross', turn: 90 }), dotsX: m('dots', { open: 1 }, { mode: 'cross', turn: 90 }), pause: [-3.9, -4.7, 3.9, 4.7] }
+    par.remove() }
+  const iw = (k) => INK[k][2] - INK[k][0]
+  const BDH = 16, GB = I.BOX
+  const bw = (s) => Math.max(BDH, w9(s) + 9)
+
+  // ---- the layout (the mockup's build(), unchanged in every number): by the window's shape as the site's CSS — the phone
+  // layout up to 760 px wide, the tablet's sizes on a touch screen wider than that, the desk's with a fine pointer ----
+  const mqFine = matchMedia('(hover: hover) and (pointer: fine)'), mqCoarse = matchMedia('(pointer: coarse)')
+  let W = 0, HH = 0, PH = false, TB = false, TOUCH = false, HOV = true, CY = 0, M = 0, GXs = 16, LOGI = [0, 0, 0, 0], LC = 0, G = null, PRE = 0
+  const geo = () => {
+    W = innerWidth; HH = innerHeight; HOV = mqFine.matches; PH = W <= 760; TB = !PH && mqCoarse.matches; TOUCH = PH || TB; PRE = PH ? XCAP : 0
+    GXs = Math.min(28, Math.max(16, 0.016 * W)); const GY = Math.min(22, Math.max(12, 0.014 * W)); M = GXs; CY = GY + 11
+    LOGI = site.logo(); LC = (LOGI[0] + LOGI[1]) / 2
+    const D = TOUCH ? 36 : 40, R = D / 2, yT = CY - R, yB = CY + R
+    const MC = TOUCH ? 12 : 14, PT = TOUCH ? 44 : 40, GG = 10, GI = PH ? 15 : TB ? 18 : 20, LG = 8, IG = 12, MHL = 6, GAP = 8, RH = TOUCH ? 44 : 40, PHO = D - 8, BR = 18
+    const TD = 36, BD = PH ? 48 : 44, BGP = 12, BUP = PH ? 40 : 12, PHOm = TD - 8
+    const GRP = TOUCH ? 15 : 18, REL = TOUCH ? 12 : 14, LIN = 8, RC = PH ? 38 : TB ? 36 : 40, MR = RH / 2 + MHL, BP = 2 * BR + (TOUCH ? 24 : 28)
+    // the island: both end glyphs within 1 px of their end-cap centres with equal ink margins e, GI from the logo's ink
+    const wS = iw('sound'), wT = iw('themeD'), e = R - (wS + wT) / 4
+    const iX0 = LOGI[0] - GI - wS - e, iX1 = LOGI[1] + GI + wT + e
+    const sndP = [iX0 + e - INK.sound[0], CY], thmP = [iX1 - e - INK.themeD[2], CY]
+    // the left capsule: desk/tablet [⌕] IG [⠿] LG [MENU]; the phone's: the search circle
+    const lX0 = M, schP = [lX0 + (PH ? TD / 2 : R), CY]
+    const dotC = PH ? lX0 + R : schP[0] + INK.search[2] + IG - INK.dots[0], eL = PH ? R + INK.dots[0] : R + INK.search[0]
+    const labXk = (k) => dotC + mix(INK.dots[2], INK.dotsX[2], k) + LG, eLk = (k) => PH ? R + mix(INK.dots[0], INK.dotsX[0], k) : eL
+    const lWk = (s, k) => labXk(k) + w9(s) + eLk(k) - lX0, lW0 = lWk('MENU', 0), lW1 = lWk('CLOSE', 1)
+    const SRCH_W = 6 * 44
+    // the phone's foot: three circles BD, BGP apart, centred, BUP above the credit's ink; the credit in the middle of its
+    // line, «Scroll» at the left and «Drag» at the right on its centre line (the CSS does that: style.css, the phone's block)
+    const cr = site.credit(), crT = cr.iconTop + cr.iconH * (4.5 - 0.85) / 24
+    const bY1 = Math.floor((crT - BUP) * 2) / 2, bY0 = bY1 - BD, bCY = bY1 - BD / 2
+    const bXs = [W / 2 - BD - BGP, W / 2, W / 2 + BD + BGP]
+    const favP = PH ? [bXs[0], bCY] : null, menP0 = PH ? [bXs[1], bCY] : [dotC, CY]
+    // the right capsule: [bag¹] [heart³] [account], one pitch PTR apart; the phone: the account's circle (bag and heart at the foot)
+    const rX1 = W - M, phoP = [rX1 - (PH ? TD / 2 : R), CY], PTR = GB / 2 - 5 + bw('3') + GAP + PHO / 2
+    let bagP, savP
+    if (PH) bagP = [bXs[2], bCY]
+    else { savP = [phoP[0] - PTR, CY]; bagP = [savP[0] - PTR, CY] }
+    const rX0 = PH ? rX1 - TD : bagP[0] - R, rW0 = rX1 - rX0
+    const SWP = rX0 - BGP - lX0, TSR = PSP.PT + tAbove(spL, 1 - (iX0 - BGP - lX0 - TD) / (SWP - TD))
+    const TCAP = PH ? PSP.PT + tAbove(spT, Math.max(0.85, 1 - (iX0 - (lX0 + TD) - 12) / (iX0 - M), 1 - (rX0 - iX1 - 12) / (W - M - iX1))) : T85C
+    // the menu: GAP under the left capsule (the phone: GAP above the foot's group, as wide as it)
+    const ROWS = PH ? ['search', 'navW', 'navA', 'navI', 'legal'] : ['navW', 'navA', 'navI'], NAMES = { navW: 'WATCHES', navA: 'ARCHIVE', navI: 'INDEX', search: 'SEARCH' }
+    const maxL = Math.max(...ROWS.filter((k) => NAMES[k]).map((k) => w9(NAMES[k]))), LEG = 20, legW = w9('PRIVACY') + LEG + w9('TERMS')
+    const MW = PH ? Math.max(Math.ceil(16 + maxL + 20 + GB + 16), bXs[2] - bXs[0] + BD, Math.ceil(16 + legW + 16)) : Math.max(lW1, Math.ceil(16 + maxL + 20 + GB + 16))
+    const mHt = 2 * MHL + ROWS.length * RH, mX0 = PH ? W / 2 - MW / 2 : lX0, mY0 = PH ? bY0 - GAP - mHt : yB + GAP
+    const rowY = (i) => mY0 + MHL + RH * i + RH / 2, mLX = mX0 + 16, gcX = mX0 + MW - 16 - GB / 2
+    // the account's word: a small capsule GAP under the right capsule, on its right edge
+    const TTH = 24, TTW = w9('ACCOUNT') + 2 * 12, ttX1 = rX1, ttY0 = (PH ? CY + TD / 2 : yB) + GAP
+    // the search's results (the site's own addition, the menu's look): GAP under the search field, as wide as it
+    const sX0 = lX0, sW = PH ? SWP : SRCH_W, sY0 = (PH ? CY + TD / 2 : yB) + GAP
+    // the expanded island: margin MC on every side, the logo row kept on CY
+    const CW = PH ? W - 2 * M : 360, cX0 = LC - CW / 2, cX1 = LC + CW / 2, yFl = TOUCH ? 4 : 8
+    const cY0 = Math.max(LOGI[2] - MC, yFl), r1b = Math.max(LOGI[3], CY + INK.sound[3], CY + INK.themeD[3])
+    const r1a = CY + Math.min(INK.sound[1], INK.themeD[1], INK.themeN[1]), r1z = CY + Math.max(INK.sound[3], INK.themeD[3], INK.themeN[3])
+    const c6 = (() => { const tY = r1b + GRP + CAP9 / 2, sY = tY + CAP9 + LIN, sy = sY + CAP9 / 2 + GRP - INK.meter[1], by = sy + INK.meter[3] + REL + BR
+      const s0 = cX0 + MC - INK.meter[0], nR = cX1 - MC, nW = w9('100'), y1 = by + BR + MC, d1 = safeIn(y1 - cY0, RC, r1a - cY0, r1z - cY0, MC)
+      return { y0: cY0, y1, r: RC, d1, tY, sY, sy, s0, nR, sx0: s0 + INK.meter[2] + GG, sx1: nR - nW - GG, by, bx: [LC - BP, LC, LC + BP], wl: cX0 + d1 - INK.sound[0], mr: cX1 - d1 - INK.themeD[2] } })()
+    const act = (gk) => { const yy = r1b + GRP - INK[gk][1], y1 = yy + INK[gk][3] + MC, h = y1 - cY0, r = h / 2
+      const d = Math.max(safeIn(h, r, r1a - cY0, r1z - cY0, MC), safeIn(h, r, yy + INK[gk][1] - cY0, yy + INK[gk][3] - cY0, MC)), gx = cX0 + d - INK[gk][0]
+      return { y0: cY0, yy, y1, r, d, gx, tx: gx + INK[gk][2] + LG, sx: cX1 - d, wl: cX0 + d - INK.sound[0], mr: cX1 - d - INK.themeD[2] } }
+    const A6 = { theme: act('themeN'), bag: act('bag') }
+    const dIC = [cX0 - iX0, c6.y0 - yT, cX1 - iX1, c6.y1 - yB], dIN = [cX0 - iX0, A6.theme.y0 - yT, cX1 - iX1, A6.theme.y1 - yB], dIB = [cX0 - iX0, A6.bag.y0 - yT, cX1 - iX1, A6.bag.y1 - yB]
+    G = { D, R, yT, yB, MC, PT, GG, GI, LG, IG, MHL, GAP, RH, PHO, BR, TD, BD, BGP, BUP, PHOm, GRP, REL, LIN, RC, MR, BP, iX0, iX1, sndP, thmP, lX0, schP, dotC, labXk, lWk, lW0, lW1, SRCH_W,
+      crT, bY0, bY1, bCY, bXs, favP, menP0, legTop: cr.wordsTop, rX0, rX1, rW0, phoP, PTR, bagP, savP, SWP, TSR, TCAP, ROWS, NAMES, LEG, MW, mHt, mX0, mY0, rowY, mLX, gcX,
+      TTH, TTW, ttX1, ttY0, sX0, sW, sY0, CW, cX0, cX1, c6, A6, dIC, dIN, dIB, lmC: lamOf(dIC), lmN: lamOf(dIN), lmB: lamOf(dIB), DIs: [iX1 - iX0, D] }
+    return G }
+  // the least inset from a side edge for ink spanning ya..yb inside a w × h shape of radius r, so the ink keeps `need` from
+  // the edge, the corner arcs included
+  const safeIn = (h, r, ya, yb, need) => { r = Math.min(r, h / 2); let d = need
+    for (const v of [ya, h - yb]) if (v < r) { const q = (r - need) ** 2 - (r - v) ** 2; d = Math.max(d, q >= 0 ? r - Math.sqrt(q) : r) }
+    return d }
+  // a rounded rectangle with true circular corners (an exact pill at r = h/2), for the clip paths
+  const F2 = (v) => v.toFixed(2)
+  const sq = (x, y, w, h, r) => { const e = Math.max(0.01, Math.min(r, w / 2, h / 2)), A = `A${F2(e)} ${F2(e)} 0 0 1 `
+    return `M${F2(x + e)} ${F2(y)}H${F2(x + w - e)}${A}${F2(x + w)} ${F2(y + e)}V${F2(y + h - e)}${A}${F2(x + w - e)} ${F2(y + h)}H${F2(x + e)}${A}${F2(x)} ${F2(y + h - e)}V${F2(y + e)}${A}${F2(x + e)} ${F2(y)}Z` }
+
+  // =====================================================================================================================
+  // The DOM. #isl: fixed over the page (z 11, above the header), no pointer events but its hit areas. Four layers:
+  //   words and boxes (with the clip groups: the expanded island, the menu, the results, the tooltip), the icons (the same
+  //   groups), the badges, the hit areas. Every element is made once and written only when one of its values changed
+  // =====================================================================================================================
+  const root = document.createElement('div'); root.id = 'isl'
+  const mk = (cls, par = root, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; par.appendChild(e); return e }
+  const LW_ = mk('isl-layer isl-w'), LI_ = mk('isl-layer isl-i'), LB_ = mk('isl-layer isl-b'), LH_ = mk('isl-layer isl-h')
+  const grp = (par) => { const e = mk('isl-layer', par); e._clip = ''; return e }
+  const GW = { card: grp(LW_), menu: grp(LW_), res: grp(LW_), tip: grp(LW_) }, GIc = { card: grp(LI_), menu: grp(LI_) }
+  const setClip = (g, d) => { if (g._clip !== d) { g._clip = d; g.style.clipPath = d ? `path('${d}')` : '' } }
+  // a cache of the last value written per element and property
+  const put = (el, k, v) => { const c = el._c || (el._c = {}); if (c[k] !== v) { c[k] = v; el.style[k] = v } }
+  let FR = 0                                     // this frame's number: what was not drawn in it is hidden at its end
+  const POOL = new Map()
+  const used = (key, make) => { let o = POOL.get(key); if (!o) { o = make(); o.key = key; POOL.set(key, o) } o.fr = FR; if (o.hid) { o.hid = false; o.show() } return o }
+  const sweep = () => { for (const o of POOL.values()) if (o.fr !== FR && !o.hid) { o.hid = true; o.hide() } }
+  // the intro: each group comes in as the site's sound and theme buttons did (expo.out over 1.2 s, from 14 px above; the
+  // phone's foot from below), 0.1 s apart; GR is the group being drawn
+  let GR = { op: 1, dy: 0 }
+  // ---- a word in lbl9, whole, placed by its ink: al 'l' (ink-left at x), 'r' (ink-right), 'c' (ink-centre); yc the capitals'
+  // centre. Its letters are spans of their own (the neon's wave runs along them) ----
+  const NE = []                                   // what may glow this frame: { o, kind, col, op, box, glow }
+  const setLetters = (el, s) => { el.textContent = ''; el._L = []; for (const ch of s) { if (ch === ' ') { el.append(' '); continue } const sp = document.createElement('span'); sp.textContent = ch; el.appendChild(sp); el._L.push(sp) } }
+  const mkHide = (el) => ({ el, show() { el.style.display = '' }, hide() { el.style.display = 'none' } })
+  const word = (par, key, s, x, yc, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004 || !s) return null
+    const k = t9(s), left = Math.round((o.al === 'r' ? x - k.r : o.al === 'c' ? x - (k.l + k.r) / 2 : x - k.l) * 2) / 2, y = yc + GR.dy, top = S2(y + CAP9 / 2 - BO9)
+    const w = used(key, () => mkHide(mk('isl-l9', par, 'span')))
+    if (w.s !== s) { w.s = s; setLetters(w.el, s); w.nk = '' }
+    put(w.el, 'transform', `translate(${left}px,${top}px)`); put(w.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
+    const c = o.c || '#fff'; w.col = c
+    NE.push({ o: w, kind: 'text', col: c, op, box: [left + k.l, y - CAP9 / 2, left + k.r, y + CAP9 / 2], glow: o.glow })
+    return w }
+  // a word that changes in place: the old one leaves up (TXT.dout, power2.in), then the new one comes in from below
+  const swK = (t, T) => t < T + TXT.dout ? 0 : EXO((t - T - TXT.dout) / TXT.din)
+  const swap = (t, s0, s1, T) => { if (t < T) return { s: s0, dy: 0, op: 1, n: 0 }
+    if (t < T + TXT.dout) { const q = P2I((t - T) / TXT.dout); return { s: s0, dy: -TXT.up * q, op: 1 - q, n: 0 } }
+    const q = swK(t, T); return { s: s1, dy: TXT.rise * (1 - q), op: q, n: 1 } }
+  const wordSw = (par, key, t, s0, s1, x, yc, T, o = {}) => { const q = swap(t, s0, s1, T)
+    return word(par, key, q.s, x, yc + q.dy, { ...o, op: (o.op === undefined ? 1 : o.op) * q.op, c: q.n ? o.c1 || o.c : o.c0 || o.c }) }
+  // ---- a box (track, fill, knob, disc, highlight, caret): a = how opaque its own ground is (its halo is that strong) ----
+  const box = (par, key, x, y, w, h, st, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004 || w < 0.3 || h < 0.3) return null
+    const b = used(key, () => mkHide(mk('isl-box', par)))
+    put(b.el, 'transform', `translate(${S2(x)}px,${S2(y + GR.dy)}px)` + (o.sc && Math.abs(o.sc - 1) > 1e-4 ? ` scale(${o.sc.toFixed(4)})` : ''))
+    put(b.el, 'width', w.toFixed(2) + 'px'); put(b.el, 'height', h.toFixed(2) + 'px'); put(b.el, 'borderRadius', st.r); put(b.el, 'background', st.bg)
+    put(b.el, 'boxShadow', (st.bs ? st.bs + ',' : '') + `0 0 ${HALO_R}px rgba(0,0,0,${(0.72 * (st.a === undefined ? 1 : st.a)).toFixed(3)})`)
+    put(b.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
+    if (st.glow !== false) NE.push({ o: b, kind: 'box', col: st.bg, op, box: [x, y + GR.dy, x + w, y + GR.dy + h] })
+    return b }
+  // ---- the icons: persistent IC20 objects, set and moved only when their state or place changed ----
+  const ICO = {}
+  const pauseIcon = (par) => { const NS = 'http://www.w3.org/2000/svg', s = document.createElementNS(NS, 'svg'); s.setAttribute('width', 24); s.setAttribute('height', 24); s.setAttribute('viewBox', '-12 -12 24 24'); s.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none;color:#fff'; par.appendChild(s)
+    const g = document.createElementNS(NS, 'g'); g.setAttribute('fill', 'currentColor'); s.appendChild(g); g.innerHTML = '<rect x="-3.9" y="-4.7" width="2.6" height="9.4" rx="1.3"/><rect x="1.3" y="-4.7" width="2.6" height="9.4" rx="1.3"/>'
+    const me = { el: s, g, set() { return me }, color(c) { if (s.style.color !== c) s.style.color = c; return me }, at(x, y, op = 1, sc = 1) { s.style.left = (x - 12).toFixed(2) + 'px'; s.style.top = (y - 12).toFixed(2) + 'px'; s.style.opacity = op.toFixed(3); s.style.display = op < 0.004 ? 'none' : 'block'; g.setAttribute('transform', `scale(${sc.toFixed(4)})`); return me }, ink() { return [-3.9, -4.7, 3.9, 4.7] } }
+    return me }
+  // the badge's knockout (as iOS cuts a glyph round its badge): a capsule hole 1.1 px larger than the badge, in the glyph's box
+  const knock = (ic) => { const NS = 'http://www.w3.org/2000/svg', id = 'iskn' + Math.random().toString(36).slice(2, 8)
+    const mkk = document.createElementNS(NS, 'mask'); mkk.setAttribute('id', id); mkk.setAttribute('maskUnits', 'userSpaceOnUse'); for (const [a, v] of [['x', -40], ['y', -40], ['width', 80], ['height', 80]]) mkk.setAttribute(a, v)
+    mkk.innerHTML = `<rect x="-40" y="-40" width="80" height="80" fill="#fff"/><rect x="${GB / 2 - 5 - 1.1}" y="${-GB / 2 - 1.1}" width="${BDH + 2.2}" height="${BDH + 2.2}" rx="${BDH / 2 + 1.1}" fill="#000"/>`
+    const df = document.createElementNS(NS, 'defs'); df.appendChild(mkk); ic.el.insertBefore(df, ic.el.firstChild); ic.g.setAttribute('mask', `url(#${id})`); ic.hole = mkk.lastChild; ic.hw = ''; return ic }
+  const holeSet = (ic, w, vis) => { const k = `${w.toFixed(2)}|${vis.toFixed(3)}`; if (ic.hw === k) return; ic.hw = k; ic.hole.setAttribute('width', (w + 2.2).toFixed(2)); ic.hole.setAttribute('fill-opacity', cl(vis).toFixed(3)) }
+  const mkIcons = () => { const L = (kind, par, opt) => { const ic = kind === 'dots' ? I.dots(par, opt) : kind === 'pause' ? pauseIcon(par) : I.icon(kind, par, opt || {}); ic.el.style.display = 'none'; return ic }
+    const C = GIc.card, Mn = GIc.menu
+    const defs = { snd: ['sound', LI_], thm: ['theme', LI_], sch: ['search', LI_], dots: ['dots', LI_, { mode: 'cross', turn: 0 }], bag: ['bag', LI_], heart: ['heart', LI_], ring: ['ring', LI_, { r: (PH ? G.PHOm : G.PHO) / 2 + 1.5 }],
+      meter: ['sound', C], b0: ['sound', C], b1: ['pause', C], b2: ['theme', C], aT: ['theme', C], aB: ['bag', C], cur: ['dot', Mn, { d: 4 }], msch: ['search', Mn] }
+    for (const k in defs) { if (ICO[k]) { ICO[k].ic.el.remove(); POOL.delete('i:' + k) } const [kind, par, opt] = defs[k], ic = L(kind, par, opt); if (k === 'bag' || k === 'heart') knock(ic); ICO[k] = { ic, sk: '', ak: '' } } }
+  const stKey = (q) => { let s = ''; for (const k in q) { const v = q[k]; s += k + (typeof v === 'number' ? v.toFixed(4) : v === undefined ? '-' : v) + '|' } return s }
+  const P = (name, x, y, state, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004) return null
+    const I0 = ICO[name], ic = I0.ic, sc = o.sc === undefined ? 1 : o.sc, rot = o.rot || 0
+    used('i:' + name, () => ({ show() {}, hide() { ic.el.style.display = 'none'; I0.ak = '' } }))
+    const c = o.c || '#fff'; ic.color(c)
+    const sk = stKey(state); if (I0.sk !== sk) { I0.sk = sk; ic.set(state) }
+    const X = S2(x), Y = S2(y + GR.dy), ak = `${X}|${Y}|${op.toFixed(3)}|${sc.toFixed(4)}|${rot.toFixed(2)}`; if (I0.ak !== ak) { I0.ak = ak; ic.at(X, Y, op, sc, rot) }
+    NE.push({ o: I0, kind: 'icon', col: c, op, box: [X - 7, Y - 7, X + 7, Y + 7] })
+    return I0 }
+  // ---- an Apple badge: a capsule BDH high at a glyph's top right (its left edge 5 px inside the glyph box, its top on the
+  // box's top), the number in lbl9 rolling to the next from T ----
+  const badge = (key, gx, gy, s0, s1, T, t, bg, fg, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004) return null
+    const w = Math.max(bw(s0), bw(s1)), x0 = S2(gx) + GB / 2 - 5, y0 = S2(gy + GR.dy) - GB / 2, sc = o.sc === undefined ? 1 : o.sc
+    const b = used(key, () => { const el = mk('isl-badge', LB_), tx = mk('isl-l9', el, 'span'); return { ...mkHide(el), tx } })
+    put(b.el, 'transform', `translate(${x0}px,${y0}px)` + (Math.abs(sc - 1) > 1e-4 ? ` scale(${sc.toFixed(3)})` : '')); put(b.el, 'width', w + 'px'); put(b.el, 'background', bg); put(b.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
+    const q = swap(t, s0, s1, T), k = t9(q.s); if (b.s !== q.s) { b.s = q.s; setLetters(b.tx, q.s) }
+    put(b.tx, 'transform', `translate(${Math.round((w / 2 - (k.l + k.r) / 2) * 2) / 2}px,${S2(BDH / 2 + q.dy + CAP9 / 2 - BO9)}px)`); put(b.tx, 'opacity', q.op > 0.999 ? '' : q.op.toFixed(3)); put(b.tx, 'color', fg)
+    NE.push({ o: b, kind: 'box', col: bg, op, box: [x0, y0, x0 + w, y0 + BDH], glow: o.glow })
+    NE.push({ o: { el: b.tx, _c: b.tx._c, s: q.s }, kind: 'text', col: fg, op: op * q.op, box: [x0 + w / 2 - (k.r - k.l) / 2, y0 + BDH / 2 - CAP9 / 2, x0 + w / 2 + (k.r - k.l) / 2, y0 + BDH / 2 + CAP9 / 2], tx: b.tx })
+    return b }
+  // ---- the hit areas: a body (catches the press, so the page under it does not start a drag; the cursor treats it as a
+  // control) and the buttons on it (real buttons: keyboard, screen readers, the site's cursor) ----
+  let HITS = [], HITP = []
+  const hit = (key, x0, y0, x1, y1, r, label, o = {}) => { if ((o.op === undefined ? 1 : o.op) * GR.op < 0.5) return
+    const h = used('h:' + key, () => { const el = document.createElement(o.body ? 'div' : 'button'); el.className = o.body ? 'isl-body' : 'isl-hit'; el.dataset.k = key
+      if (!o.body) { el.type = 'button'; el.setAttribute('data-nodecode', '') } LH_.appendChild(el); return mkHide(el) })
+    const y = y0 + GR.dy; put(h.el, 'transform', `translate(${F2(x0)}px,${F2(y)}px)`); put(h.el, 'width', F2(x1 - x0) + 'px'); put(h.el, 'height', F2(y1 - y0) + 'px'); put(h.el, 'borderRadius', F2(r) + 'px')
+    if (label !== undefined && h.label !== label) { h.label = label; h.el.setAttribute('aria-label', label) }
+    for (const a of ['pressed', 'expanded']) if (o[a] !== undefined) { const v = String(!!o[a]); if (h[a] !== v) { h[a] = v; h.el.setAttribute('aria-' + a, v) } }
+    HITS.push([key, x0, y, x1, y1 - y0 + y, r]) }
+
+  // =====================================================================================================================
+  // The state: a window list per thing that opens, a toggle per thing that turns (times on the frame clock, seconds)
+  // =====================================================================================================================
+  const Sv = (v) => ({ v0: v, v, L: [] })                 // a value that moves to each new target on the lead spring
+  const svSet = (s, v, t) => { if (Math.abs(v - s.v) > 1e-6) { s.L.push([t, v - s.v]); s.v = v } }
+  const svAt = (s, t) => { let v = s.v0; for (const [a, d] of s.L) v += d * spL(t - a); return v }
+  const svPrune = (s, t) => { if (s.L.length && s.L[s.L.length - 1][0] < t - 4) { s.v0 = s.v; s.L.length = 0 } }
+  const S = { card: Wn(), N: Wn(), B: Wn(), menu: Wn(), srch: Wn(), res: Wn(), acct: Wn(), hov: Wn(), dhov: Wn(), heartH: Wn(), hiW: Wn(),
+    mute: Tg(true), night: Tg(false), pause: Tg(false), favG: Tg(false), visB: Tg(false), visF: Tg(false), hasQ: Tg(false), green: Tg(false),
+    hiY: Sv(0), resH: Sv(0), kicks: [], press: {}, drag: null, dragA: -1e9, dragB: -1e9, dragRel: -1e9, ovRel: 0, muteT: -1e9, leaveT: null,
+    bag: { T: -1e9, add: true, n0: 0, n: 0, green0: false, inBag: false }, fav: { T: -1e9, add: true, n0: 0, n: 0, on: false }, nSw: null, bSw: null, hover: {}, later: [], acctTouch: false }
+  const wIsOpen = (w, t) => { const l = w.L[w.L.length - 1]; return !!l && t < l[1] }
+  // open (or keep open) until `until`; a window whose words are still leaving (xo after its close) is taken back instead
+  const wOpenUntil = (w, t, until = Infinity, xo = XOUT) => { const l = w.L[w.L.length - 1]; if (l && t < l[1] + xo) { l[1] = until; return } w.L.push([t, until]) }
+  const wCloseAt = (w, t) => { const l = w.L[w.L.length - 1]; if (l && l[1] > t) l[1] = Math.max(t, l[0] + 1e-3) }
+  const kick = (t) => { let v = 0; for (const a of S.kicks) v += kickP(t - a); return v }
+  const TXT_OV = 26
+  const over = (t) => S.drag ? ss(0, TXT_OV, S.drag.x - G.c6.sx1) : S.ovRel * twang(t - S.dragRel)
+  const NH = 1.95, BH = () => PH ? 1.5 : 1.8, XM = () => XOn(PH ? 5 : 3), SSP = () => PH ? XCAP : XOn(1)
+  // the dots menu, phased: the grid turns first (a diamond half-way), a moment later the dots flow into ×; closing the reverse
+  const spR = (x) => sp(x, TAU * PSP.SR[0], PSP.SR[1])
+  const dotK = (w, t, pre = 0) => { let a = 0, b = 0; for (const [p, q] of w.L) { a += spR(t - p - pre) - spR(t - q - 0.09); b += spE(t - p - pre - 0.13) - spC(t - q) } return [Math.max(0, a), Math.max(0, b)] }
+  const popW = (w, t) => { let v = 0; for (const [a] of w.L) v += pop(t - a - PSP.PT); return v }
+  const blink = (t, a) => { const p = ((t - a) % 1.06 + 1.06) % 1.06; return 1 - ss(0.5, 0.58, p) + ss(0.98, 1.06, p) }
+  const ptr = { x: -1e4, y: -1e4, on: false, down: false, touch: false, upT: -1e9 }
+  const near = (p, r = 16) => HOV && ptr.on ? ss(0, 1, cl(1.6 - Math.hypot(ptr.x - p[0], ptr.y - p[1]) / r)) : 0
+  let query = '', showAll = false, results = [], sel = -1, blinkT0 = -1e9, introT = Infinity, lastT = 0, busyUntil = 0, dirty = true, SHP = [], tNow = 0
+
+  // ---- the shapes as functions of t (the mockup's islG, lwG, mhG, ttG, lwP), so their speed is a difference of two ----
+  const islG = (t) => { const g = G, ov = over(t)
+    const kq = winM(S.card, t, PRE, XC), nq = winM(S.N, t, PRE, XA), bq = winM(S.B, t, PRE, XA)
+    const kqE = winE(S.card, t, g.lmC, PRE, XC), nqE = winE(S.N, t, g.lmN, PRE, XA), bqE = winE(S.B, t, g.lmB, PRE, XA)
+    const k = Math.max(0, kq), aN = Math.max(0, nq), aB = Math.max(0, bq), a = aN + aB, wB = a > 1e-6 ? aB / a : 0, AT = g.A6.theme, AB = g.A6.bag
+    // (both at once only while one gives way to the other: the shape goes between them, never jumps)
+    const AA = wB <= 0 ? AT : wB >= 1 ? AB : { y0: mix(AT.y0, AB.y0, wB), y1: mix(AT.y1, AB.y1, wB), r: mix(AT.r, AB.r, wB), wl: mix(AT.wl, AB.wl, wB), mr: mix(AT.mr, AB.mr, wB) }
+    const hb = win(S.hov, t) * cl(1 - 3 * Math.max(k, a)), th = kick(t)
+    const kE = kqE.map((v) => Math.max(0, v)), aE = nqE.map((v, i) => Math.max(0, v) + Math.max(0, bqE[i]))
+    let x0 = g.iX0 - 2.5 * hb - 6 * th, x1 = g.iX1 + 2.5 * hb + 6 * th, y0 = g.yT - 1.5 * hb + 2 * th, y1 = g.yB + 1.5 * hb - 2 * th, r = g.R
+    if (a > 0.001 || Math.max(...aE) > 0.001) { x0 = mix(x0, g.cX0, aE[0]); x1 = mix(x1, g.cX1, aE[2]); y0 = mix(y0, AA.y0, aE[1]); y1 = mix(y1, AA.y1, aE[3]); r = mix(g.R, AA.r, cl(a)) }
+    x0 = mix(x0, g.cX0 - 4 * ov, kE[0]); x1 = mix(x1, g.cX1 + 8 * ov, kE[2]); y0 = mix(y0, g.c6.y0, kE[1]); y1 = mix(y1, g.c6.y1 - 2 * ov, kE[3]); r = mix(r, g.c6.r, cl(k))
+    const W0 = g.iX1 - g.iX0, pin = (q, dw, dh) => { const e = q.map((v) => Math.max(0, -v)); x0 += knee(e[0] * dw, W0) / 2; x1 -= knee(e[2] * dw, W0) / 2; y0 += knee(e[1] * dh, g.D) / 2; y1 -= knee(e[3] * dh, g.D) / 2 }
+    pin(kqE, g.cX1 - g.cX0 - W0, g.c6.y1 - g.c6.y0 - g.D); pin(nqE, g.cX1 - g.cX0 - W0, g.A6.theme.y1 - g.A6.theme.y0 - g.D); pin(bqE, g.cX1 - g.cX0 - W0, g.A6.bag.y1 - g.A6.bag.y0 - g.D)
+    for (const p of [pullE(t, S.card, g.dIC, g.lmC, g.DIs, [g.cX1 - g.cX0, g.c6.y1 - g.c6.y0], PRE, XC), pullE(t, S.N, g.dIN, g.lmN, g.DIs, [g.cX1 - g.cX0, g.A6.theme.y1 - g.A6.theme.y0], PRE, XA),
+      pullE(t, S.B, g.dIB, g.lmB, g.DIs, [g.cX1 - g.cX0, g.A6.bag.y1 - g.A6.bag.y0], PRE, XA)]) { x0 += p[0]; y0 += p[1]; x1 += p[2]; y1 += p[3] }
+    return { g: [x0, y0, x1, y1], r, k, a, aN, aB, AA, hb, th, ov } }
+  const lwG = (t) => { const g = G, xm = XM(), sp0 = SSP(), kM = winS(S.menu, t, 0, xm), kq = PH ? 0 : winQ(S.srch, t, sp0, XSR), kXc = cl(Math.max(kM, kq))
+    const lwl = mix(g.lWk('MENU', kXc), g.lWk('CLOSE', kXc), cl(kM)) + pull1(t, S.menu, g.lWk('MENU', 0), g.lWk('CLOSE', 1), 0, xm) + (PH ? 0 : pull1(t, S.srch, g.lWk('MENU', 0), g.SRCH_W, sp0, XSR))
+    return kq >= 0 ? lwl + (g.SRCH_W - lwl) * kq : lwl - knee(-kq * (g.SRCH_W - lwl), lwl) }
+  const mhG = (t) => G.mHt * mix(0.4, 1, winS(S.menu, t, 0, XM())) + 5 * popW(S.menu, t) + pull1(t, S.menu, 0.4 * G.mHt, G.mHt, 0, XM())
+  const rsG = (t) => { const h = svAt(S.resH, t); return h * mix(0.4, 1, winS(S.res, t, 0, XM())) + 5 * popW(S.res, t) + pull1(t, S.res, 0.4 * h, h, 0, XM()) }
+  const ttG = (t) => G.TTW * mix(0.6, 1, cl(winS(S.acct, t, 0.12, XT))) + pull1(t, S.acct, 0.6 * G.TTW, G.TTW, 0.12, XT)
+  const lwP = (t) => { const g = G, kq = winQ(S.srch, t, SSP(), XSR), lw = g.TD + pull1(t, S.srch, g.TD, g.SWP, SSP(), XSR)
+    return kq >= 0 ? lw + (g.SWP - g.TD) * kq : lw - knee(-kq * (g.SWP - g.TD), g.TD) }
+  // the glass bodies this frame (the GL passes refract the page through them): outline, opacity, how open (its tint)
+  const mat = (x, y, w, h, r, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004 || w < 2 || h < 2) return null
+    y += GR.dy; const X0 = S2(x), Y0 = S2(y), X1 = S2(x + w), Y1 = S2(y + h)
+    const s = { id: o.k, x0: X0, y0: Y0, x1: X1, y1: Y1, r: Math.min(r, (X1 - X0) / 2, (Y1 - Y0) / 2), op, tint: o.tint === undefined ? 0.6 : o.tint }
+    SHP.push(s); return s }
+  // what a clipped group holds fades in only once the shape has reached it (2 px outside → 6 px inside), the mockup's GUARD
+  let INB = null
+  const inG = (l, r, yt, yb) => !INB ? 1 : ss(-2, 6, Math.min(l - INB[0], INB[2] - r, yt - INB[1], INB[3] - yb))
+  const TX = (par, key, s, x, yc, c, o = {}) => { let op = (o.op === undefined ? 1 : o.op) * c.op
+    if (INB) { const w = w9(s), al = o.al || 'l', l = al === 'r' ? x - w : al === 'c' ? x - w / 2 : x; op *= inG(l, l + w, yc + c.dy - CAP9 / 2, yc + c.dy + CAP9 / 2) }
+    return word(par, key, s, x, yc + c.dy, { ...o, op }) }
+  const PC = (name, x, y, state, o = {}) => P(name, x, y, state, { ...o, op: (o.op === undefined ? 1 : o.op) * inG(x - 9, x + 9, y - 9, y + 9) })
+  const tapK = (key) => { const tt = S.press[key]; if (tt === undefined) return 0; const x = tNow - tt; return ss(-0.06, 0.02, x) * (1 - ss(0.1, 0.32, x)) }
+
+  // =====================================================================================================================
+  // The frame: the mockup's frame(t), the script replaced by the windows above
+  // =====================================================================================================================
+  const gi = (t, i, sgn = -1) => { const k = EXO((t - introT - 0.1 * i) / 1.2); return { op: k, dy: sgn * 14 * (1 - k) } }
+  const frame = (tIn) => {
+    const t = tIn === undefined ? performance.now() / 1000 : tIn, dt = cl(t - lastT, 0, 0.1); lastT = t; tNow = t
+    if (dirty || !G) relayout()
+    FR++; NE.length = 0; HITP = HITS; HITS = []; SHP = []
+    sync(t); hovers(t)
+    for (let i = S.later.length - 1; i >= 0; i--) if (t >= S.later[i][0]) { const f = S.later[i][1]; S.later.splice(i, 1); f(t) }
+    const g = G, { R, yT, yB, MC, GG, LG, MHL, RH, BR, c6, cX0, cX1, lX0, rX0, rX1, mX0, mY0, MW, MR } = g
+    const m = tgAt(S.mute, t), nS = tgAt(S.night, t), pz = tgAt(S.pause, t), lv = site.sound.vol(), muted = S.mute.v
+    const dk = ss(0, 0.15, t - S.dragA) * (1 - ss(0, 0.25, t - S.dragB)), fl = lv * (1 - cl(m)), xm = XM(), sp0 = SSP()
+    const IG = islG(t), k = IG.k, kc = cl(k), aN = IG.aN, aB = IG.aB, a = IG.a, ac = cl(a), AA = IG.AA, th = IG.th, ov = IG.ov
+    const cw = wLast(S.card), sO = cw[0] + PRE, cO = (i) => CO(t, sO, i, cw[1])
+    // the phone: the capsules step aside (XCAP) before the island grows over their places, back once it has left them 12 px
+    const away = (w, xo) => { let v = 0; for (const [p, q] of w.L) v = Math.max(v, eIn((t - p) / XCAP) * (1 - eOut((t - q - xo - g.TCAP) / DCAP))); return v }
+    const pOp = PH ? 1 - Math.max(away(S.card, XC), away(S.N, XA), away(S.B, XA)) : 1
+    // the phone: the island (and the logo on it) fades out before the search field stretches, back once the field has left it
+    let iOp = 1; if (PH) { let v = 0; for (const [p, q] of S.srch.L) v = Math.max(v, eIn((t - p) / XCAP) * (1 - eOut((t - q - XSR - g.TSR) / DCAP))); iOp = 1 - v }
+    site.logoOp(iOp)
+
+    // ================= the island =================
+    GR = gi(t, 1)
+    const [x0, y0, x1, y1] = strB(IG.g, islG(t + DH).g, islG(t - DH).g).map(S2), r = Math.min(IG.r, (x1 - x0) / 2, (y1 - y0) / 2)
+    const big = Math.max(kc, ac)
+    mat(x0, y0, x1 - x0, y1 - y0, r, { tint: mix(0.6, 0.74, big), op: iOp, k: 'isl' })
+    hit('isl', x0, y0, x1, y1, r, '', { body: 1, op: iOp })
+    let sx = g.sndP[0], mx = g.thmP[0]
+    if (a > 0.001) { sx = mix(sx, AA.wl, a); mx = mix(mx, AA.mr, a) }
+    sx = mix(sx, c6.wl, kc); mx = mix(mx, c6.mr, kc)
+    sx = Math.max(sx, x0 + g.sndP[0] - S2(g.iX0)); mx = Math.min(mx, x1 - (S2(g.iX1) - g.thmP[0]))   // the rim carries the glyphs
+    const hS = near(g.sndP) * (1 - kc), hT = near(g.thmP) * (1 - ac), dance = pz < 0.5 && cl(m) < 0.999
+    P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS }, { sc: 1 - 0.1 * tapK('snd'), op: iOp })
+    P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3) }, { sc: 1 - 0.1 * tapK('thm'), op: iOp })
+    if (big < 0.5) { hit('snd', x0, y0, LOGI[0] - 6, y1, r, 'Sound', { op: iOp, expanded: false }); hit('thm', LOGI[1] + 6, y0, x1, y1, r, S.night.v ? 'Light version' : 'Dark version', { op: iOp, pressed: S.night.v }) }
+    else { hit('snd', sx - 18, CY - 18, sx + 18, CY + 18, 18, 'Close sound', { op: iOp, expanded: true }); hit('thm', mx - 18, CY - 18, mx + 18, CY + 18, 18, S.night.v ? 'Light version' : 'Dark version', { op: iOp, pressed: S.night.v }) }
+
+    // ---- the Live Activity card: its rows follow the shape one after another, each whole ----
+    const cardOn = k > 0.02 || aN > 0.02 || aB > 0.02, CL = cardOn ? sq(x0, y0 + GR.dy, x1 - x0, y1 - y0, r) : ''
+    setClip(GW.card, CL); setClip(GIc.card, CL)
+    INB = [x0, y0 + GR.dy, x1, y1 + GR.dy]
+    const C = GW.card
+    if (k > 0.02) {
+      const c0 = cO(0), c1 = cO(1), c2 = cO(2), c3 = cO(3), c4 = cO(4), TM = S.muteT + T70
+      TX(C, 'c.title', 'AMBIENT · STUDIO', cX0 + MC, c6.tY, c0)
+      { const q = swap(t, muted ? 'SEIKO SOUNDSCAPE' : 'SOUND OFF', muted ? 'SOUND OFF' : 'SEIKO SOUNDSCAPE', TM)
+        TX(C, 'c.sub', q.s, cX0 + MC, c6.sY, { op: c1.op * q.op, dy: c1.dy + q.dy }, { c: q.s === 'SOUND OFF' ? ORANGE : SEC }) }
+      // the slider: a hairline track, a white fill and a white dot; under the finger they thicken; past the end the track
+      // stretches like a rubber band and thins, then springs back
+      const thk = mix(2.5, 4.5, dk) * (1 - 0.3 * ov), kd = mix(9, 12, dk) * (1 - 0.15 * ov), nS0 = String(Math.round(100 * lv)), rm = muted ? swK(t, TM) : 1 - swK(t, TM)
+      const tEnd = c6.nR - mix(w9(nS0), w9('0'), rm) - GG + 9 * ov, sx1 = c6.sx1 + 9 * ov, X = mix(c6.sx0 + 4.5, sx1 - 4.5, fl), ty = c6.sy + c3.dy
+      PC('meter', c6.s0, c6.sy + c2.dy, { play: 0, level: fl, mute: m }, { op: c2.op })
+      box(C, 'c.track', c6.sx0, ty - thk / 2, tEnd - c6.sx0, thk, { r: F2(thk) + 'px', bg: 'rgba(255,255,255,.24)', a: 0.24 }, { op: c3.op })
+      box(C, 'c.fill', c6.sx0, ty - thk / 2, Math.max(thk, X - c6.sx0), thk, { r: F2(thk) + 'px', bg: '#fff' }, { op: c3.op * (1 - 0.6 * m) })
+      box(C, 'c.knob', X - kd / 2, ty - kd / 2, kd, kd, { r: '50%', bg: '#fff', bs: '0 1px 4px rgba(0,0,0,.4)' }, { op: c3.op })
+      { const q = swap(t, muted ? nS0 : '0', muted ? '0' : nS0, TM); TX(C, 'c.num', q.s, c6.nR + 9 * ov, c6.sy, { op: c4.op * q.op, dy: c4.dy + q.dy }, { al: 'r' }) }
+      hit('sl', c6.sx0 - 14, c6.sy - 16, c6.nR + 4, c6.sy + 16, 16, `Volume ${muted ? 0 : nS0}%`, { op: c3.op })
+      // the round buttons: a hairline ring on a faint fill, white glyphs; an active toggle turns white with a black glyph
+      const btn = (i, name, on, state, label, pr) => { const c = cO(5 + i), x = c6.bx[i], y = c6.by + c.dy
+        box(C, 'c.btn' + i, x - BR, y - BR, 2 * BR, 2 * BR, { r: '50%', bg: on > 0.01 ? mixc('#2a2a2c', '#ffffff', on) : 'rgba(255,255,255,.1)', bs: `inset 0 0 0 1px rgba(255,255,255,${(0.22 * (1 - cl(on))).toFixed(3)})`, a: on > 0.01 ? 1 : 0.1 }, { op: c.op, sc: 1 - 0.08 * tapK(name) })
+        PC(name, x, y, state, { op: c.op, c: mixc('#ffffff', '#000000', on) })
+        hit(name, x - BR, y - BR, x + BR, y + BR, BR, label, { op: c.op, pressed: pr }) }
+      btn(0, 'b0', m, { t: cl(m) < 0.999 ? t : 0, mute: m }, 'Mute', muted)
+      btn(1, 'b1', pz, {}, 'Pause music', S.pause.v)
+      btn(2, 'b2', 0, { night: nS }, S.night.v ? 'Light version' : 'Dark version', S.night.v)
+    }
+    // ---- Night and Bag as their own activities: glyph, title, state, one flow ----
+    for (const [av, gk, w] of [[aN, 'theme', S.N], [aB, 'bag', S.B]]) {
+      if (av < 0.02) continue; const A = g.A6[gk], [wa, wb] = wLast(w), s0 = wa + PRE, gg = [0, 1, 2].map((i) => CO(t, s0, i, wb))
+      if (gk === 'theme') { const sw = S.nSw && S.nSw.T > wa ? S.nSw : null, on = S.night.v
+        PC('aT', A.gx, A.yy + gg[0].dy, { night: nS }, { c: mixc('#ffffff', INDIGO, cl(nS)), op: gg[0].op })
+        TX(C, 'a.title', 'NIGHT', A.tx, A.yy, gg[1])
+        const q = swap(t, sw ? (on ? 'OFF' : 'ON') : (on ? 'ON' : 'OFF'), on ? 'ON' : 'OFF', sw ? sw.T : -1e9)
+        TX(C, 'a.state', q.s, A.sx, A.yy, { op: gg[2].op * q.op, dy: gg[2].dy + q.dy }, { c: q.s === 'ON' ? INDIGO : '#fff', al: 'r' }) }
+      else { const sw = S.bSw && S.bSw.T > wa ? S.bSw : null, B = S.bag
+        PC('aB', A.gx, A.yy + gg[0].dy, B.add ? { items: 0, add: t - (s0 + T70 + DIN) } : { items: 0 }, { c: B.add ? GREEN : '#fff', op: gg[0].op })
+        const T = sw ? sw.T : -1e9, q1 = swap(t, sw ? sw.title : ttl(B.add, B.n), ttl(B.add, B.n), T), q2 = swap(t, sw ? sw.trail : (B.add ? '+1' : '−1'), B.add ? '+1' : '−1', T)
+        TX(C, 'a.title', q1.s, A.tx, A.yy, { op: gg[1].op * q1.op, dy: gg[1].dy + q1.dy })
+        TX(C, 'a.state', q2.s, A.sx, A.yy, { op: gg[2].op * q2.op, dy: gg[2].dy + q2.dy }, { c: q2.s === '+1' ? GREEN : '#fff', al: 'r' }) } }
+    INB = null
+
+    // ================= the phone's hints: they leave while the menu is up, back once it is nearly gone =================
+    if (PH) { const [ma, mb] = wLast(S.menu); let op = 1, dy = 0
+      if (t >= ma) { const Sx = mb + xm + T90C; if (t < Sx) { const q = P2I((t - ma) / TXT.dout); op = 1 - q; dy = -TXT.up * q } else { const q = EXO((t - Sx) / TXT.din); op = q; dy = TXT.rise * (1 - q) } }
+      site.hints(op, dy) } else site.hints(1, 0)
+    // «Privacy» «Terms» at the desk's foot (the phone has them in the menu): in with the site's words
+    { const lo = PH ? 0 : EXO((t - introT - 0.6) / TXT.din); site.legal(lo, TXT.rise * (1 - lo)) }
+
+    // ================= the left capsule; on the desk and the tablet it stretches into the search field =================
+    GR = gi(t, 0)
+    const swn = wLast(S.srch), sw0 = swn[0], sw1 = swn[1]
+    const kM = winS(S.menu, t, 0, xm), kMc = cl(kM), kS = PH ? 0 : winS(S.srch, t, sp0, XSR), kSc = cl(kS)
+    const qU = query.toUpperCase(), hq = cl(tgAt(S.hasQ, t, spE))
+    if (PH) phoneBars(t, pOp, kM, hq, qU)
+    else { const LW = lwG(t), lg = strB([lX0, yT, lX0 + LW, yB], [lX0, yT, lX0 + lwG(t + DH), yB], [lX0, yT, lX0 + lwG(t - DH), yB]).map(S2), lw = lg[2] - lg[0]
+      mat(lg[0], lg[1], lw, lg[3] - lg[1], (lg[3] - lg[1]) / 2, { op: pOp, k: 'L' })
+      hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp })
+      const dX = mix(g.dotC, lX0 + LW - R, kSc), pM = tapK('menu'), hD = HOV ? win(S.dhov, t) : ss(0, 0.2, t - (S.press.menu ?? -1e9)) * (1 - ss(0.3, 0.55, t - (S.press.menu ?? -1e9)))
+      const dkM = dotK(S.menu, t), dkS = dotK(S.srch, t, sp0), dRot = Math.max(dkM[0], dkS[0]), dOpen = Math.max(dkM[1], dkS[1])
+      P('dots', dX, CY, { t: hD * (1 - cl(dOpen)) > 0.002 ? t : 0, hover: hD, open: dOpen }, { sc: 1 - 0.1 * pM, op: pOp, rot: 90 * dRot })
+      const [ma, mb] = wLast(S.menu), mT1 = ma + T70, mX = g.labXk(kMc) + (dX - g.dotC)
+      let mO = pOp, mY = CY
+      if (t >= sw0) { const Sx = sw1 + XSR + T90C; if (t < Sx) { const q = P2I((t - sw0) / TXT.dout); mO *= 1 - q; mY -= TXT.up * q } else { const q = EXO((t - Sx) / TXT.din); mO *= q; mY += TXT.rise * (1 - q) } }
+      if (t >= mb) wordSw(LW_, 'l.menu', t, 'CLOSE', 'MENU', mX, mY, mb, { op: mO })
+      else if (t >= mT1) wordSw(LW_, 'l.menu', t, 'MENU', 'CLOSE', mX, mY, mT1, { op: mO })
+      else word(LW_, 'l.menu', 'MENU', mX, mY, { op: mO })
+      P('sch', g.schP[0], CY, { hover: near(g.schP) * (1 - kSc) + cl(ss(-0.2, 0.15, t - sw0) - ss(0.15, 0.4, t - sw0)) }, { sc: 1 - 0.1 * tapK('sch'), op: pOp })
+      const c = CO(t, sw0 + sp0, 0, sw1), c1 = CO(t, sw0 + sp0, 1, sw1), px = g.schP[0] + INK.search[2] + LG
+      searchText(LW_, px, CY, c, c1, hq, qU, sw0 + sp0)
+      const sOpen = wIsOpen(S.srch, t)
+      if (!sOpen) { hit('sch', lg[0], lg[1], g.schP[0] + 17, lg[3], (lg[3] - lg[1]) / 2, 'Search', { op: pOp, expanded: false }); hit('menu', g.schP[0] + 17, lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, wIsOpen(S.menu, t) ? 'Close menu' : 'Menu', { op: pOp, expanded: wIsOpen(S.menu, t) }) }
+      else { hit('menu', dX - 18, lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, 'Close search', { op: pOp }); placeInput(px - 4, lg[1], dX - 20, lg[3]) } }
+    if (!wIsOpen(S.srch, t)) placeInput()
+
+    // ================= the menu panel (its own motion, on the shapes' spring); the rows come in one flow =================
+    GR = { op: 1, dy: 0 }
+    if (kM > 0.02) { const mY1 = mY0 + g.mHt, mbx = (q) => PH ? [mX0, mY1 - mhG(q), mX0 + MW, mY1] : [mX0, mY0, mX0 + MW, mY0 + mhG(q)]
+      const mg = strB(mbx(t), mbx(t + DH), mbx(t - DH), 0).map(S2), po = cl(kM * 3), [ma, mb] = wLast(S.menu)
+      mat(mg[0], mg[1], mg[2] - mg[0], mg[3] - mg[1], MR, { op: po, tint: 0.7, k: 'P' })
+      const PL = sq(mg[0], mg[1], mg[2] - mg[0], mg[3] - mg[1], MR); setClip(GW.menu, PL); setClip(GIc.menu, PL)
+      hit('P', mg[0], mg[1], mg[2], mg[3], MR, '', { body: 1, op: po })
+      const Sx = ma + T70, hiO = (PH ? 0 : cl(win(S.hiW, t) / 0.9)) * kMc * po, hy = svAt(S.hiY, t)
+      box(GW.menu, 'm.hi', mX0 + MHL, hy - RH / 2, MW - 2 * MHL, RH, { r: (MR - MHL) + 'px', bg: 'rgba(255,255,255,.14)', a: 0.14 }, { op: hiO })
+      g.ROWS.forEach((key, i) => { const c = ROW(t, Sx, i, mb), y = g.rowY(i) + c.dy, o = c.op * ss(-2, 6, Math.min(y - 7 - mg[1], mg[3] - (y + 7)))
+        if (key === 'legal') { word(GW.menu, 'm.priv', 'PRIVACY', g.mLX, y, { c: SEC, op: o }); word(GW.menu, 'm.terms', 'TERMS', g.mLX + w9('PRIVACY') + g.LEG, y, { c: SEC, op: o }); return }
+        if (key === 'search') { P('msch', g.gcX, y, { hover: 0 }, { op: o }); word(GW.menu, 'm.r' + i, 'SEARCH', g.mLX, y, { c: SEC, op: o }) }
+        else { if (key === 'navW') P('cur', g.gcX, y, { k: 1 }, { op: o }); word(GW.menu, 'm.r' + i, g.NAMES[key], g.mLX, y, { op: o }) }
+        hit('row:' + key, mX0 + MHL, g.rowY(i) - RH / 2, mX0 + MW - MHL, g.rowY(i) + RH / 2, MR - MHL, key === 'search' ? 'Search' : g.NAMES[key][0] + g.NAMES[key].slice(1).toLowerCase(), { op: o }) }) }
+    // ================= the search's results (the menu's look), under the search field =================
+    const kR = winS(S.res, t, 0, xm)
+    if (kR > 0.02) { const top = g.sY0, rbx = (q) => [g.sX0, top, g.sX0 + g.sW, top + rsG(q)], rg = strB(rbx(t), rbx(t + DH), rbx(t - DH), 0).map(S2), po = cl(kR * 3), [ra, rb] = wLast(S.res)
+      mat(rg[0], rg[1], rg[2] - rg[0], rg[3] - rg[1], MR, { op: po, tint: 0.7, k: 'S' })
+      setClip(GW.res, sq(rg[0], rg[1], rg[2] - rg[0], rg[3] - rg[1], MR)); hit('S', rg[0], rg[1], rg[2], rg[3], MR, '', { body: 1, op: po })
+      const Sx = ra + T70, rowY = (i) => top + MHL + RH * i + RH / 2, hiO = cl(sel >= 0 ? 1 : 0) * cl(kR) * po
+      if (sel >= 0) box(GW.res, 's.hi', g.sX0 + MHL, rowY(sel) - RH / 2, g.sW - 2 * MHL, RH, { r: (MR - MHL) + 'px', bg: 'rgba(255,255,255,.14)', a: 0.14 }, { op: hiO })
+      const list = results.length ? results : [-1]
+      list.forEach((wi, i) => { const c = ROW(t, Sx, i, rb), y = rowY(i) + c.dy, o = c.op * ss(-2, 6, Math.min(y - 7 - rg[1], rg[3] - (y + 7)))
+        if (wi < 0) { word(GW.res, 's.r' + i, 'NO MATCHES', g.sX0 + 16, y, { c: SEC, op: o }); return }
+        const W_ = site.watches[wi]; word(GW.res, 's.r' + i, W_.title.toUpperCase(), g.sX0 + 16, y, { op: o }); word(GW.res, 's.n' + i, String(wi + 1).padStart(2, '0'), g.sX0 + g.sW - 16, y, { c: SEC, op: o, al: 'r' })
+        hit('res:' + wi, g.sX0 + MHL, rowY(i) - RH / 2, g.sX0 + g.sW - MHL, rowY(i) + RH / 2, MR - MHL, W_.title, { op: o }) }) }
+
+    // ================= the right capsule: bag + badge, heart + badge (desk, tablet), the account =================
+    GR = gi(t, 2)
+    const hA = win(S.acct, t)
+    if (!PH) { const pp = pop(t - S.bag.T), hB = near(g.bagP) * (t - S.bag.T > 1.2 ? 1 : 0)
+      mat(rX0 - 2.5 * pp, yT - pp, g.rW0 + 5 * pp, g.D + 2 * pp, R, { op: pOp, k: 'R' })
+      hit('R', rX0 - 2.5 * pp, yT - pp, rX1 + 2.5 * pp, yB + pp, R, '', { body: 1, op: pOp })
+      bagGlyph(t, g.bagP[0], CY, hB, pOp); heartGlyph(t, g.savP[0], CY, pOp)
+      box(LI_, 'pho', g.phoP[0] - g.PHO / 2, CY - g.PHO / 2, g.PHO, g.PHO, { r: '50%', bg: 'transparent', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: pOp, sc: 1 - 0.1 * cl(hA) })
+      P('ring', g.phoP[0], CY, { k: hA }, { op: pOp * cl(hA * 3) })
+      const hx0 = g.bagP[0] - g.PTR / 2, hx1 = g.bagP[0] + g.PTR / 2, hx2 = g.savP[0] + g.PTR / 2
+      hit('bag', rX0, yT, hx1, yB, R, bagLabel(), { op: pOp, pressed: S.bag.inBag }); hit('heart', hx1, yT, hx2, yB, 4, favLabel(), { op: pOp, pressed: S.fav.on }); hit('acct', hx2, yT, rX1, yB, R, 'Account', { op: pOp }) }
+    // the account's word: a small capsule under the right capsule (it follows the ring); the word once the capsule is 70 % there
+    const kt = cl(winS(S.acct, t, 0.12, XT))
+    if (kt > 0.02) { GR = { op: 1, dy: 0 }; const tq = (q) => [g.ttX1 - ttG(q), g.ttY0, g.ttX1, g.ttY0 + g.TTH], tgm = strB(tq(t), tq(t + DH), tq(t - DH)).map(S2), o = cl(kt * 4) * pOp, [aa, ab] = wLast(S.acct), c = CO(t, aa + 0.12, 0, ab), th2 = tgm[3] - tgm[1]
+      mat(tgm[0], tgm[1], tgm[2] - tgm[0], th2, th2 / 2, { op: o, tint: 0.7, k: 'T' }); setClip(GW.tip, sq(tgm[0], tgm[1], tgm[2] - tgm[0], th2, th2 / 2))
+      TX(GW.tip, 't.word', 'ACCOUNT', g.ttX1 - g.TTW / 2, g.ttY0 + g.TTH / 2, c, { al: 'c', op: pOp }) }
+    finish(t, dt); moving = movingAt(t)
+  }
+
+  // ---- the phone's own controls: top row [search ◯] · island · [account ◯]; at the foot [heart³] [⠿] [bag¹] ----
+  const phoneBars = (t, pOp, kM, hq, qU) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], sp0 = SSP(), y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
+    GR = gi(t, 0)
+    const lg = strB([g.lX0, y0, g.lX0 + lwP(t), y1], [g.lX0, y0, g.lX0 + lwP(t + DH), y1], [g.lX0, y0, g.lX0 + lwP(t - DH), y1]).map(S2)
+    mat(lg[0], lg[1], lg[2] - lg[0], lg[3] - lg[1], (lg[3] - lg[1]) / 2, { op: pOp, k: 'L' })
+    P('sch', g.schP[0], CY, { hover: cl(ss(-0.2, 0.15, t - sw0) - ss(0.15, 0.4, t - sw0)) }, { sc: 1 - 0.1 * tapK('sch'), op: pOp })
+    const c = CO(t, sw0 + sp0, 0, sw1), c1 = CO(t, sw0 + sp0, 1, sw1), px = g.schP[0] + INK.search[2] + g.LG
+    searchText(LW_, px, CY, c, c1, hq, qU, sw0 + sp0)
+    if (wIsOpen(S.srch, t)) { hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp }); hit('sch', lg[0], lg[1], lg[0] + g.TD, lg[3], g.TD / 2, 'Close search', { op: pOp }); placeInput(lg[0] + g.TD, lg[1], lg[2] - 8, lg[3]) }
+    else hit('sch', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, 'Search', { op: pOp })
+    GR = gi(t, 2)
+    const hA = win(S.acct, t)
+    mat(g.rX0, y0, g.TD, g.TD, g.TD / 2, { op: pOp, k: 'R' })
+    box(LI_, 'pho', g.phoP[0] - g.PHOm / 2, CY - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: 'transparent', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: pOp, sc: 1 - 0.1 * cl(hA) })
+    P('ring', g.phoP[0], CY, { k: hA }, { op: pOp * cl(hA * 3) })
+    hit('acct', g.rX0, y0, g.rX1, y1, g.TD / 2, 'Account', { op: pOp })
+    // the foot: each its own floating circle; a tap swells its circle a little (the +1 pop)
+    let pm = 0; for (const [p, q] of S.menu.L) pm += pop(t - p) + pop(t - q)
+    const pf = pop(t - S.fav.T), pb = pop(t - S.bag.T), B2 = g.BD / 2
+    ;[[g.bXs[0], pf, 'fav'], [g.bXs[1], pm, 'dots'], [g.bXs[2], pb, 'bag']].forEach(([x, q, nm], i) => { GR = gi(t, 3 + i, 1); const e = 1.5 * q
+      mat(x - B2 - e, g.bY0 - e, g.BD + 2 * e, g.BD + 2 * e, B2 + e, { k: nm }) })
+    GR = gi(t, 3, 1); heartGlyph(t, g.favP[0], g.bCY, 1); hit('heart', g.bXs[0] - B2, g.bY0, g.bXs[0] + B2, g.bY1, B2, favLabel(), { pressed: S.fav.on })
+    GR = gi(t, 4, 1)
+    const pt = S.press.menu ?? -1e9, hD = ss(0, 0.2, t - pt) * (1 - ss(0.3, 0.55, t - pt)), dkM = dotK(S.menu, t)
+    P('dots', g.menP0[0], g.bCY, { t: hD * (1 - cl(dkM[1])) > 0.002 ? t : 0, hover: hD, open: dkM[1] }, { sc: 1 - 0.1 * tapK('menu'), rot: 90 * dkM[0] })
+    hit('menu', g.bXs[1] - B2, g.bY0, g.bXs[1] + B2, g.bY1, B2, wIsOpen(S.menu, t) ? 'Close menu' : 'Menu', { expanded: wIsOpen(S.menu, t) })
+    GR = gi(t, 5, 1); bagGlyph(t, g.bagP[0], g.bCY, 0, 1); hit('bag', g.bXs[2] - B2, g.bY0, g.bXs[2] + B2, g.bY1, B2, bagLabel(), { pressed: S.bag.inBag })
+  }
+  // the search field's words: the caret (blue, blinking, after what is typed), the placeholder, the query
+  const searchText = (par, px, yc, c, c1, hq, qU, s0) => { const qw = qU ? t9(qU).r - t9(qU).l : 0, cx = qU ? px + qw + 2.5 : px - 3
+    box(par, 'l.caret', cx, yc - 7 + c.dy, 1.5, 14, { r: '1px', bg: '#0A84FF' }, { op: c.op * blink(tNow, Math.max(s0 + T70, blinkT0)) })
+    TX(par, 'l.ph', 'SEARCH WATCHES', px, yc, c1, { c: SEC, op: 1 - hq })
+    if (qU) TX(par, 'l.q', qU, px, yc, c1, { op: hq }) }
+  const inp = document.createElement('input'); inp.className = 'isl-in'; inp.type = 'text'; inp.setAttribute('inputmode', 'search'); inp.setAttribute('enterkeyhint', 'go'); inp.setAttribute('aria-label', 'Search watches')
+  inp.autocomplete = 'off'; inp.spellcheck = false; inp.maxLength = 16; inp.setAttribute('autocapitalize', 'characters'); LH_.appendChild(inp)
+  const placeInput = (x0, y0, x1, y1) => { if (x0 === undefined) { put(inp, 'transform', 'translate(-9999px,0)'); return }
+    put(inp, 'transform', `translate(${F2(x0)}px,${F2(y0)}px)`); put(inp, 'width', F2(Math.max(20, x1 - x0)) + 'px'); put(inp, 'height', F2(y1 - y0) + 'px') }
+  const ttl = (add, n) => add ? `ADDED · ${n} ITEM${n === 1 ? '' : 'S'}` : n ? `REMOVED · ${n} LEFT` : 'REMOVED · BAG EMPTY'
+  const bagLabel = () => `${S.bag.inBag ? 'Remove from bag' : 'Add to bag'} (${S.bag.n} in bag)`
+  const favLabel = () => `${S.fav.on ? 'Remove from favourites' : 'Add to favourites'} (${S.fav.n} saved)`
+  // the bag: +1 drops a dot into it (gone as it lands), the badge rolls and turns green; −1 rolls it back to white
+  const bagGlyph = (t, x, y, hB, op) => { const B = S.bag, kr = swK(t, B.T + 0.32), cp = cl(kr * 2), pt = S.press.bag ?? -1e9
+    const lift = TOUCH ? ss(0, 0.08, t - pt) * (1 - ss(0.12, 0.3, t - pt)) : 0, quiet = B.add && t - B.T > 0.1 && t - B.T < 1.2 ? 0 : 1
+    P('bag', x, y, { hover: Math.max(hB, lift) * quiet, items: 0, add: B.add && t - B.T < 1.5 ? t - B.T : undefined }, { sc: 1 - 0.1 * tapK('bag'), op })
+    const gr = S.green.v, g0 = B.green0, bg = mixc(g0 ? BADGE_G : '#ffffff', gr ? BADGE_G : '#ffffff', cp), fg = mixc(g0 ? '#ffffff' : '#000000', gr ? '#ffffff' : '#000000', cp)
+    const glB = gr ? (kr > 0 ? cl(1 - Math.exp(-2.2 * (t - B.T - 0.32 - TXT.dout))) : g0 ? 1 : 0) : g0 ? 1 - cp : 0
+    const vis = tgAt(S.visB, t), roll = B.n0 > 0 && B.n > 0, sA = roll ? String(B.n0) : String(B.n || B.n0), sB = roll ? String(B.n) : sA
+    holeSet(ICO.bag.ic, Math.max(bw(sA), bw(sB)), cl(vis) * op * GR.op)
+    badge('bdB', x, y, sA, sB, B.T + 0.32, t, bg, fg, { op: op * cl(vis), sc: (0.5 + 0.5 * vis) * (1 + 0.25 * Math.max(0, pop(t - B.T - 0.3))), glow: glB }) }
+  // the heart: one beat as it fills (IC20's hover 0 → 1 swells it once), and stays full while the watch is a favourite; its badge rolls
+  const heartGlyph = (t, x, y, op) => { const F = S.fav, fl = cl(tgAt(S.favG, t, spE)), hv = PH ? fl : Math.max(win(S.heartH, t), fl)
+    P('heart', x, y, { hover: hv, fill: hv }, { sc: 1 - 0.1 * tapK('heart'), op })
+    const vis = tgAt(S.visF, t), roll = F.n0 > 0 && F.n > 0, sA = roll ? String(F.n0) : String(F.n || F.n0), sB = roll ? String(F.n) : sA
+    holeSet(ICO.heart.ic, Math.max(bw(sA), bw(sB)), cl(vis) * op * GR.op)
+    badge('bdF', x, y, sA, sB, F.T + 0.32, t, '#ffffff', '#000', { op: op * cl(vis), sc: (0.5 + 0.5 * vis) * (1 + 0.25 * Math.max(0, pop(t - F.T - 0.3))) }) }
+
+  // =====================================================================================================================
+  // After the drawing: the glass bodies for the GL passes (with their water edge), the neon, and what was not drawn hides
+  // =====================================================================================================================
+  // the water edge: each body leans toward the pointer, one Gaussian bump (σ from BSG) at the pointer's nearest point of its
+  // outline, its height on the bodies' spring (F's lead and trail behind a 50 ms ramp, integrated here: the mockup's sum of
+  // step responses over the pointer's last 1.2 s is this same linear system); on touch only while the finger is down
+  const BA = 1.99 / (() => { let m = 0; for (let i = 0; i < 1500; i++) m = Math.max(m, spL(i / 1000)); return m })(), BOUT = 40, BIN = 16
+  const BST = new Map(); let bulgeBusy = false
+  const bumpOf = (s, dt) => { let b = BST.get(s.id); if (!b) { b = { u: 0, xL: 0, vL: 0, xT: 0, vT: 0, cx: s.x0, cy: s.y0 }; BST.set(s.id, b) }
+    const cx0 = b.cx, cy0 = b.cy
+    let tgt = 0
+    if (ptr.on && (!ptr.touch || ptr.down)) { const r = s.r, qx = cl(ptr.x, s.x0 + r, s.x1 - r), qy = cl(ptr.y, s.y0 + r, s.y1 - r), vx = ptr.x - qx, vy = ptr.y - qy, l = Math.hypot(vx, vy)
+      let nx, ny, d
+      if (l > 1e-6) { nx = qx + vx / l * r; ny = qy + vy / l * r; d = l - r }
+      else { const e = [ptr.x - s.x0, s.x1 - ptr.x, ptr.y - s.y0, s.y1 - ptr.y], mn = Math.min(...e); d = -mn; nx = mn === e[0] ? s.x0 : mn === e[1] ? s.x1 : ptr.x; ny = mn === e[2] ? s.y0 : mn === e[3] ? s.y1 : ptr.y }
+      tgt = BA * (d >= 0 ? 1 - ss(0, BOUT, d) : 1 - ss(0, BIN, -d)); if (tgt > 1e-3) { b.cx = nx; b.cy = ny } }
+    const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n, ku = 1 - Math.exp(-h / (PSP.RT / 2))
+    for (let i = 0; i < n; i++) { b.u += (tgt - b.u) * ku; b.vL += (PSP.L[0] * (b.u - b.xL) - PSP.L[1] * b.vL) * h; b.xL += b.vL * h; b.vT += (PSP.T[0] * (b.u - b.xT) - PSP.T[1] * b.vT) * h; b.xT += b.vT * h }
+    const A = cl((1 + PSP.KAP) * b.xL - PSP.KAP * b.xT, 0, 2)
+    // busy while the bump grows, settles or follows the pointer along the rim; a pointer resting near the glass is not motion
+    if (Math.abs(tgt - b.u) > 1e-3 || Math.abs(b.u - b.xL) > 1e-3 || Math.abs(b.u - b.xT) > 1e-3 || Math.abs(b.vL) > 0.01 || Math.abs(b.vT) > 0.01
+      || (A > 0.005 && Math.abs(b.cx - cx0) + Math.abs(b.cy - cy0) > 0.05)) bulgeBusy = true
+    return A > 0.03 ? { x: b.cx, y: b.cy, a: A, sigma: PSP.BSG / Math.SQRT2 } : null }
+  // the neon (g6b, the owner: «всё цветное — неоном, как курсор … на белых тоже, когда наводишь … переливается»): every
+  // coloured word, sign and badge glows in its own colour at rest (N.rest), brighter under the pointer; a white one glows white
+  // only while the pointer is near. Its level eases in at 2.2/s and out at 3/s; a slow wave runs along each line
+  const RGB = new Map()
+  const rgbOf = (c) => { let v = RGB.get(c); if (v !== undefined) return v
+    if (c[0] === '#') { let h = c.slice(1); if (h.length <= 4) h = h.replace(/./g, '$&$&')
+      v = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1); if (v.some(Number.isNaN)) v = null } else { const m = c.match(/[\d.]+/g); v = m && m.length >= 3 ? m.slice(0, 4).map(Number) : null; if (v && v.length === 3) v.push(1) }
+    if (RGB.size > 400) RGB.clear(); RGB.set(c, v); return v }
+  const unglow = (n, el) => { if (n.kind === 'text') { put(el, 'color', n.col); if (el._L) for (const sp of el._L) put(sp, 'textShadow', '') } else put(el, 'filter', '') }
+  const neon = (t, dt) => { const shim = (x) => 1 - N.sh + N.sh * (0.5 + 0.5 * Math.sin(TAU * (t / N.shT - x / N.shL))), live = ptr.on && (HOV || ptr.down || t - ptr.upT < 0.4)
+    for (const n of NE) { const el = n.kind === 'icon' ? n.o.ic.el : n.tx || n.o.el, cv = rgbOf(n.col)
+      if (!cv) { unglow(n, el); continue }
+      const [r, g, b, aC] = cv, mx = Math.max(r, g, b), mn = Math.min(r, g, b), cq = cl((mx - mn - 40) / 60), cK = cq * aC, wK = (1 - cq) * cl((mn - 170) / 60) * aC
+      if (cK < 0.01 && wK < 0.01) { el._nl = undefined; unglow(n, el); continue }
+      const base = N.rest * cK * (n.glow !== undefined ? n.glow : 1)
+      let nr = 0; if (live) { const B = n.box, dx = Math.max(B[0] - ptr.x, 0, ptr.x - B[2]), dy = Math.max(B[1] - ptr.y, 0, ptr.y - B[3]); nr = 1 - cl((Math.hypot(dx, dy) - N.hovIn) / (N.hovR - N.hovIn)) }
+      const tg = base + (1 - base) * nr; if (el._nl === undefined) el._nl = base
+      el._nl += (tg - el._nl) * (1 - Math.exp(-(tg > el._nl ? N.in : N.out) * dt)); const L = el._nl
+      if (L < 0.01) { unglow(n, el); continue }
+      if (tg !== el._nl || L > 0.01) bulgeBusy = bulgeBusy || Math.abs(tg - L) > 0.02
+      const isT = n.kind === 'text', fb = isT || n.kind === 'icon' ? 1 : 0.5, cf = cK / (cK + wK), gc = [r, g, b].map((v) => Math.round(255 + (v + (v * 255 / (mx || 1) - v) * fb - 255) * cf)).join(',')
+      const hv = base < 1 ? (L - base) / (1 - base) : 0, w = 1 + N.wide * hv, k0 = L * N.gain * (cK * (fb === 1 ? 1 : N.bgK) + wK * N.white), B = n.box
+      if (isT) { if (cK > 0.01) { const cw = (v) => Math.round(v + (255 - v) * N.core * L * cK); put(el, 'color', aC < 1 ? `rgba(${cw(r)},${cw(g)},${cw(b)},${aC})` : `rgb(${cw(r)},${cw(g)},${cw(b)})`) } else put(el, 'color', n.col)
+        const Ls = el._L || [], nL = Ls.length || 1
+        Ls.forEach((sp, i) => { const k = k0 * shim(B[0] + (i + 0.5) * (B[2] - B[0]) / nL)
+          put(sp, 'textShadow', N.t.map(([rr, aa]) => `0 0 ${(rr * w).toFixed(2)}px rgba(${gc},${Math.min(1, aa * k).toFixed(3)})`).join(',') + `,0 0 ${HALO_R}px ${HALO}`) }) }
+      else { const k = k0 * shim((B[0] + B[2]) / 2); put(el, 'filter', N.r.map(([rr, aa]) => `drop-shadow(0 0 ${(rr * w).toFixed(2)}px rgba(${gc},${Math.min(1, aa * k).toFixed(3)}))`).join(' ')) } } }
+  let OUT = []
+  const finish = (t, dt) => { const g = G, w0 = Math.max(g.lW0, g.lW1); bulgeBusy = false
+    OUT = SHP.map((s) => { let k = cl((s.tint - 0.6) / 0.1); if (s.id === 'L') k = Math.max(k, cl((s.x1 - s.x0 - w0) / (264 - w0)))
+      return { id: s.id, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, r: s.r, op: s.op, bevel: mix(14, 40, k), pull: mix(18, 34, k), bump: s.op > 0.5 ? bumpOf(s, dt) : null } })
+    neon(t, dt); sweep()
+    if (!S.drag && S.leaveT !== null && t - S.leaveT > 1.2) closeCard(t)
+    for (const w of [S.card, S.N, S.B, S.menu, S.srch, S.res, S.acct, S.hov, S.dhov, S.heartH, S.hiW]) wPrune(w, t)
+    for (const q of [S.mute, S.night, S.pause, S.favG, S.visB, S.visF, S.hasQ, S.green]) tgPrune(q, t)
+    svPrune(S.hiY, t); svPrune(S.resH, t); while (S.kicks.length && S.kicks[0] < t - 4) S.kicks.shift() }
+
+  // =====================================================================================================================
+  // The site's state into the toggles; the pointer into the hover windows
+  // =====================================================================================================================
+  const now = () => performance.now() / 1000
+  const bump = (t, d = 3) => { busyUntil = Math.max(busyUntil, t + d) }
+  const known = new Set(site.watches.map((w) => w.slug))
+  const load = (k) => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return new Set(Array.isArray(a) ? a.filter((s) => known.has(s)) : []) } catch (e) { return new Set() } }
+  const save = (k, set) => { try { localStorage.setItem(k, JSON.stringify([...set])) } catch (e) {} }
+  const bagSet = load('vladyone-bag'), favSet = load('vladyone-fav')
+  S.bag.n0 = S.bag.n = bagSet.size; S.fav.n0 = S.fav.n = favSet.size; S.visB = Tg(bagSet.size > 0); S.visF = Tg(favSet.size > 0)
+  let synced = false, curI = -2
+  const sync = (t) => { const muted = !site.sound.on(), night = !!site.night.get(), paused = !!site.sound.paused()
+    if (!synced) { synced = true; S.mute = Tg(muted); S.night = Tg(night); S.pause = Tg(paused) }
+    else { if (tgSet(S.mute, muted, t)) { S.muteT = t; bump(t) } if (tgSet(S.night, night, t)) bump(t); if (tgSet(S.pause, paused, t)) bump(t) }
+    const ci = site.current(); if (ci !== curI) { curI = ci; const sl = ci >= 0 ? site.watches[ci].slug : null
+      S.favG = Tg(!!sl && favSet.has(sl)); S.fav.on = S.favG.v; S.bag.inBag = !!sl && bagSet.has(sl) } }
+  // which hit is under the pointer (last frame's list, topmost first)
+  const hitAt = (x, y) => { for (let i = HITP.length - 1; i >= 0; i--) { const [k, x0, y0, x1, y1, r] = HITP[i]; if (x < x0 || x > x1 || y < y0 || y > y1) continue
+      const rr = Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2), qx = cl(x, x0 + rr, x1 - rr), qy = cl(y, y0 + rr, y1 - rr); if ((x - qx) ** 2 + (y - qy) ** 2 <= rr * rr + 1e-6) return k }
+    return null }
+  // a hover window: opened while the pointer is over its thing (taken back if it was still closing), closed once it leaves
+  const hoverW = (w, on, t, xo = XOUT) => { const l = w.L[w.L.length - 1], inf = !!l && l[1] === Infinity
+    if (on && !inf) { wOpenUntil(w, t, Infinity, xo); bump(t); return } if (!on && inf) { wCloseAt(w, t); bump(t) } }
+  const ISLK = new Set(['isl', 'snd', 'thm', 'sl', 'b0', 'b1', 'b2'])
+  let hk = null
+  const hovers = (t) => { const k = HOV && ptr.on ? hitAt(ptr.x, ptr.y) : null; hk = k
+    if (HOV) { const calm = !wIsOpen(S.card, t) && !wIsOpen(S.N, t) && !wIsOpen(S.B, t)
+      hoverW(S.hov, calm && (k === 'isl' || k === 'snd' || k === 'thm'), t); hoverW(S.dhov, k === 'menu' && !wIsOpen(S.srch, t), t)
+      hoverW(S.heartH, k === 'heart', t); hoverW(S.acct, k === 'acct', t, XT) }
+    // the menu's highlight slides to the row under the pointer (desk); it comes in where it is, not from the last row
+    if (!PH && k && k.startsWith('row:')) { const y = G.rowY(G.ROWS.indexOf(k.slice(4))); if (win(S.hiW, t) < 0.05) S.hiY = Sv(y); else svSet(S.hiY, y, t); hoverW(S.hiW, true, t) }
+    else hoverW(S.hiW, false, t)
+    if (HOV && k && k.startsWith('res:')) { const i = results.indexOf(+k.slice(4)); if (i >= 0 && i !== sel) { sel = i; bump(t) } }
+    // the desk's card closes once the pointer has been away from it for 1.2 s (armed once the pointer has been on it)
+    if (HOV && wIsOpen(S.card, t) && !S.drag) { if (k && ISLK.has(k)) { S.leaveArm = true; S.leaveT = null } else if (S.leaveArm && S.leaveT === null) S.leaveT = t } else S.leaveT = null }
+
+  // ---- the layout, again whenever the window, the pointer kind or the fonts change ----
+  const measureBO = () => { const e = mk('isl-l9', root, 'span'); e.style.cssText = 'transform:none;left:-999px;top:0'; e.innerHTML = 'H<i style="display:inline-block;width:1px;height:0;vertical-align:baseline"></i>'
+    const v = e.lastChild.getBoundingClientRect().top - e.getBoundingClientRect().top; e.remove(); return v > 0 ? v : 7.6 }
+  const relayout = () => { dirty = false; const a = t9('H').a; if (a > 0) CAP9 = a; BO9 = measureBO(); if (!INK) measureInk()
+    const wasPH = PH, had = !!G; geo(); if (!had || wasPH !== PH) mkIcons(); if (query || showAll) updateResults(now(), true); bump(now(), 1) }
+  addEventListener('resize', () => { dirty = true }, { passive: true, signal: SIG })
+  for (const q of [mqFine, mqCoarse]) q.addEventListener && q.addEventListener('change', () => { dirty = true }, { signal: SIG })
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { for (const k in T9C) delete T9C[k]; dirty = true })
+
+  // =====================================================================================================================
+  // What the controls do
+  // =====================================================================================================================
+  const closeSearch = (t) => { wCloseAt(S.srch, t); wCloseAt(S.res, t); showAll = false; sel = -1; if (document.activeElement === inp) inp.blur() }
+  const closeAll = (t) => { let any = false
+    for (const w of [S.card, S.menu, S.acct]) if (wIsOpen(w, t)) { wCloseAt(w, t); any = true }
+    if (wIsOpen(S.srch, t)) { closeSearch(t); any = true }
+    if (S.later.some((l) => l[2])) { S.later = S.later.filter((l) => !l[2]); any = true }
+    S.leaveT = null; if (any) bump(t); return any }
+  const openCard = (t) => { closeAll(t); wCloseAt(S.N, t); wCloseAt(S.B, t); wOpenUntil(S.card, t, Infinity, XC); S.leaveT = null; S.leaveArm = false; bump(t) }
+  const closeCard = (t) => { wCloseAt(S.card, t); S.leaveT = null; bump(t) }
+  // the night: the glyph turns at once; from the island's own sign the island kicks and shows NIGHT · ON for NH s (a second
+  // tap while it shows swaps the word and keeps it up); from the card's button only the glyph
+  const doTheme = (t, inCard) => { const v = !site.night.get(); site.night.set(v); tgSet(S.night, v, t); bump(t)
+    if (inCard) return
+    S.kicks.push(t)
+    if (wIsOpen(S.N, t)) S.nSw = { T: t }
+    else { closeAll(t); wCloseAt(S.B, t) }
+    wOpenUntil(S.N, t, t + NH, XA); bump(t + NH) }
+  // the bag and the heart: the watch on the screen goes in or out (kept on this device only); the bag shows its activity
+  const doBag = (t) => { const ci = site.current(); if (ci < 0) return; const sl = site.watches[ci].slug, B = S.bag, was = bagSet.has(sl), n0 = bagSet.size
+    if (was) bagSet.delete(sl); else bagSet.add(sl); save('vladyone-bag', bagSet)
+    const open = wIsOpen(S.B, t); if (open) S.bSw = { T: t, title: ttl(B.add, B.n), trail: B.add ? '+1' : '−1' }
+    B.green0 = S.green.v; B.T = t; B.add = !was; B.n0 = n0; B.n = bagSet.size; B.inBag = !was; tgSet(S.green, !was, t)
+    tgSet(S.visB, B.n > 0, t + (B.n > 0 ? 0.3 : 0.1))
+    const go = (tt) => { wOpenUntil(S.B, tt, tt + BH(), XA); bump(tt + BH()) }
+    if (open) go(t)
+    else { const card = wIsOpen(S.card, t); wCloseAt(S.N, t); closeAll(t); if (card) S.later.push([t + XC, go, 1]); else go(t) }
+    bump(t) }
+  const doFav = (t) => { const ci = site.current(); if (ci < 0) return; const sl = site.watches[ci].slug, F = S.fav, was = favSet.has(sl), n0 = favSet.size
+    if (was) favSet.delete(sl); else favSet.add(sl); save('vladyone-fav', favSet)
+    F.T = t; F.add = !was; F.n0 = n0; F.n = favSet.size; F.on = !was; tgSet(S.favG, !was, t); tgSet(S.visF, F.n > 0, t + (F.n > 0 ? 0.3 : 0.1)); bump(t) }
+  // the search: the field opens (after `delay`, once a menu has left), the results come under it as one types; INDEX opens
+  // it with the six listed
+  const updateResults = (t, jump) => { const q = query.trim().toUpperCase(), all = site.watches.map((_, i) => i)
+    results = q ? all.filter((i) => site.watches[i].title.toUpperCase().includes(q) || site.watches[i].slug.toUpperCase().includes(q.replace(/\s+/g, '-'))) : showAll ? all : []
+    if (sel >= results.length) sel = results.length - 1
+    if (q || showAll) { const h = 2 * G.MHL + Math.max(1, results.length) * G.RH; if (jump || win(S.res, t) < 0.05) S.resH = Sv(h); else svSet(S.resH, h, t); wOpenUntil(S.res, t, Infinity, XM()) }
+    else wCloseAt(S.res, t)
+    bump(t) }
+  const openSearch = (t, all, delay = 0, focus = true) => { wCloseAt(S.menu, t); wCloseAt(S.acct, t)
+    query = ''; inp.value = ''; tgSet(S.hasQ, false, t); showAll = !!all; sel = -1
+    wOpenUntil(S.srch, t + delay, Infinity, XSR); blinkT0 = t + delay
+    if (focus) { const g = G, x0 = PH ? g.lX0 + g.TD : g.schP[0] + INK.search[2] + g.LG - 4, x1 = PH ? g.lX0 + g.SWP - 8 : g.lX0 + g.SRCH_W - g.R - 20
+      placeInput(x0, CY - g.TD / 2, x1, CY + g.TD / 2); try { inp.focus({ preventScroll: true }) } catch (e) { inp.focus() } }
+    if (all) { S.later.push([t + delay, (tt) => updateResults(tt, true), 1]) }
+    bump(t + delay) }
+  const volAt = (x) => cl((x - (G.c6.sx0 + 4.5)) / (G.c6.sx1 - G.c6.sx0 - 9))
+  const act = (key, t) => {
+    if (key === 'snd') { if (wIsOpen(S.card, t)) closeCard(t); else { if (!site.sound.on()) site.sound.set(true); openCard(t) } }
+    else if (key === 'thm') doTheme(t, wIsOpen(S.card, t))
+    else if (key === 'b0') site.sound.set(!site.sound.on())
+    else if (key === 'b1') site.sound.setPaused(!site.sound.paused())
+    else if (key === 'b2') doTheme(t, true)
+    else if (key === 'sch') { if (wIsOpen(S.srch, t)) closeSearch(t); else openSearch(t, false) }
+    else if (key === 'menu') { if (wIsOpen(S.srch, t)) closeSearch(t); else if (wIsOpen(S.menu, t)) wCloseAt(S.menu, t); else { closeAll(t); wOpenUntil(S.menu, t, Infinity, XM()) } }
+    else if (key === 'row:navW' || key === 'row:navA') { closeAll(t); site.home() }
+    else if (key === 'row:navI') openSearch(t, true, XM(), !PH)
+    else if (key === 'row:search') openSearch(t, false, XM(), true)
+    else if (key.startsWith('res:')) { closeAll(t); site.go(+key.slice(4)) }
+    else if (key === 'bag') doBag(t)
+    else if (key === 'heart') doFav(t)
+    else if (key === 'acct') { if (!HOV) wOpenUntil(S.acct, t, t + 1.2, XT) }   // the desk shows it on hover
+    else if (key === 'isl' && !wIsOpen(S.card, t) && !wIsOpen(S.N, t) && !wIsOpen(S.B, t)) site.home()   // the logo under the island
+    bump(t) }
+  // ---- the input over the field: its text is drawn by the words above (it stays transparent); the page never sees its keys ----
+  inp.addEventListener('input', () => { const t = now(); query = inp.value.slice(0, 16); blinkT0 = t; tgSet(S.hasQ, query.length > 0, t); showAll = showAll && !query; updateResults(t) })
+  inp.addEventListener('keydown', (e) => { e.stopPropagation(); const t = now(), n = results.length
+    if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) { e.preventDefault(); sel = e.key === 'ArrowDown' ? (sel + 1) % n : sel <= 0 ? n - 1 : sel - 1; bump(t) }
+    else if (e.key === 'Enter') { e.preventDefault(); const wi = results[sel >= 0 ? sel : 0]; if (wi !== undefined) { closeAll(t); site.go(wi) } }
+    else if (e.key === 'Escape') { e.preventDefault(); closeAll(t) } })
+  inp.addEventListener('keyup', (e) => e.stopPropagation())
+  // ---- the pointer ----
+  const onPtr = (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.touch = e.pointerType !== 'mouse'
+    for (const s of OUT) if (ptr.x > s.x0 - 60 && ptr.x < s.x1 + 60 && ptr.y > s.y0 - 60 && ptr.y < s.y1 + 60) { bump(now(), 1); break } }
+  const endDrag = (t) => { if (!S.drag) return; S.ovRel = ss(0, TXT_OV, S.drag.x - G.c6.sx1); S.dragRel = t; S.dragB = t; S.drag = null; bump(t) }
+  addEventListener('pointermove', (e) => { onPtr(e); if (S.drag && e.pointerId === S.drag.id) { S.drag.x = e.clientX; site.sound.setVol(volAt(e.clientX)) } }, { passive: true, signal: SIG })
+  addEventListener('pointerdown', (e) => { onPtr(e); ptr.down = true; const t = now(), el = e.target && e.target.closest ? e.target : null
+    if (!el || !el.closest('#isl')) { closeAll(t); return }
+    const h = el.closest('.isl-hit, .isl-body'); if (!h) return
+    S.press[h.dataset.k] = t; bump(t)
+    if (h.dataset.k === 'sl') { S.drag = { x: e.clientX, id: e.pointerId }; S.dragA = t; try { h.setPointerCapture(e.pointerId) } catch (er) {}
+      if (!site.sound.on()) site.sound.set(true); site.sound.setVol(volAt(e.clientX)) } }, { passive: true, capture: true, signal: SIG })
+  const up = (e) => { ptr.down = false; ptr.upT = now(); if (S.drag && e.pointerId === S.drag.id) endDrag(now()) }
+  addEventListener('pointerup', up, { passive: true, capture: true, signal: SIG }); addEventListener('pointercancel', up, { passive: true, capture: true, signal: SIG })
+  document.addEventListener('pointerout', (e) => { if (!e.relatedTarget && e.pointerType === 'mouse') ptr.on = false }, { passive: true, signal: SIG })
+  addEventListener('blur', () => { ptr.on = false; ptr.down = false; endDrag(now()) }, { signal: SIG })
+  LH_.addEventListener('click', (e) => { const h = e.target.closest && e.target.closest('.isl-hit, .isl-body'); if (h) act(h.dataset.k, now()) })
+  // the volume by keys on the slider; Escape closes what is open (before the page's own Escape)
+  LH_.addEventListener('keydown', (e) => { const h = e.target.closest && e.target.closest('.isl-hit'); if (!h || h.dataset.k !== 'sl') return
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 0.05 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -0.05 : 0
+    if (d) { e.preventDefault(); e.stopPropagation(); if (!site.sound.on()) site.sound.set(true); site.sound.setVol(cl(site.sound.vol() + d)); bump(now()) } })
+  addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; const t = now(); if (closeAll(t) || wIsOpen(S.N, t) || wIsOpen(S.B, t)) { wCloseAt(S.N, t); wCloseAt(S.B, t); e.stopPropagation(); e.preventDefault() } }, { capture: true, signal: SIG })
+
+  // ---- busy: the page keeps its full frame rate while anything here moves (the shapes settle within ~3 s of their last event) ----
+  const WINS = [S.card, S.N, S.B, S.menu, S.srch, S.res, S.acct, S.hov, S.dhov, S.heartH, S.hiW]
+  let moving = true
+  const movingAt = (t) => { if (t < busyUntil || S.drag || bulgeBusy || S.later.length || (introT < Infinity && t - introT < 3)) return true
+    const rc = (x) => x > t - 3
+    for (const w of WINS) { const l = w.L[w.L.length - 1]; if (l && (rc(l[0]) || (l[1] !== Infinity && rc(l[1])))) return true }
+    for (const q of [S.mute, S.night, S.pause, S.favG, S.visB, S.visF, S.hasQ]) if (rc(tgLast(q))) return true
+    return rc(S.bag.T) || rc(S.fav.T) || rc(S.muteT) || (S.kicks.length > 0 && rc(S.kicks[S.kicks.length - 1])) }
+
+  document.body.appendChild(root)
+  return {
+    root,
+    frame: (t) => { frame(t) },
+    intro: (delay = 0) => { introT = now() + delay; bump(introT, 3) },
+    relayout: () => { dirty = true },
+    // the site's way out when something here throws: the listeners and the elements go, the site's old buttons come back
+    destroy: () => { AC.abort(); root.remove() },
+    get busy() { return moving },
+    // something of the islands stands open (the card, a notice, the menu, the search, the account): the beta's HUD
+    // steps out of their way
+    get open() { const t = tNow; return wIsOpen(S.card, t) || wIsOpen(S.N, t) || wIsOpen(S.B, t) || wIsOpen(S.menu, t) || wIsOpen(S.srch, t) || wIsOpen(S.res, t) || wIsOpen(S.acct, t) },
+    get shapes() { return OUT },
+    get ptr() { return ptr },
+  }
+}
+window.ISLANDS = ISLANDS
+// the site takes the islands only with all three scripts in (an old browser that fails one keeps the old buttons), and
+// not with ?isl=0 on the address (the beta's switch: the site as it was, its shaders included)
+window.ISL_OK = !!(window.GLASSGL && window.IC20) && (() => { try { return new URLSearchParams(location.search).get('isl') !== '0' } catch (e) { return true } })()
+</script>
 <script type="module">(function () {
   const t = document.createElement("link").relList;
   if (t && t.supports && t.supports("modulepreload")) return;
@@ -27252,7 +28564,7 @@ class nH {
   pdown = (t) => {
     !this.enabled ||
       t.button !== 0 ||
-      t.target.closest("a, button, #ui") ||
+      t.target.closest("a, button, #ui, #isl") ||
       ((this.down = !0),
       (this.moved = !1),
       (this.startX = this.lastX = t.clientX),
@@ -29455,7 +30767,7 @@ const UH = 0.5,
             (Zh = e.pointerType === "touch"),
             (ds = e.clientX),
             (Wr = e.clientY),
-            !e.target?.closest?.(".sound, .theme"))
+            !e.target?.closest?.(".sound, .theme, #isl"))
           ) {
             if (e.pointerType === "touch") {
               (zu = e.clientX), (Zb = e.clientY);
@@ -29742,6 +31054,7 @@ void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
   WH = `
 precision highp float;
 varying vec2 vUv;
+${globalThis.ISL_OK ? "#define ISL\nuniform vec2 uIslView;\n" + GLASSGL.wallChunk : ""}
 ${ux}
 uniform float uWallSplit;
 uniform float uTime;
@@ -29866,6 +31179,14 @@ float blob(vec2 p, vec2 c, float r) {
 ${U3}
 void main() {
   vec2 uv = throughLoupe(throughWater(vUv, waterSlope(vUv), 1.0));
+  #ifdef ISL
+  {
+    vec2 iP = vec2(vUv.x, 1.0 - vUv.y) * uIslView;
+    vec4 iFr; float iW;
+    vec2 iQ = islWarp(iP, iFr, iW);
+    uv += vec2(iQ.x - iP.x, iP.y - iQ.y) / uIslView * iW;
+  }
+  #endif
   vec2 p = vec2(uv.x * uAspect, uv.y);
   float t = uTime * 0.045 + uDrift;
   vec2 wallP = p - vec2(uLean.x, -uLean.y) * 0.012;
@@ -30051,6 +31372,7 @@ class LH {
       (this.u.uLeaves.value = n),
       (this.ripple = new j3(this.renderer)),
       Object.assign(this.u, this.ripple.uniforms);
+    globalThis.ISL_OK && Object.assign(this.u, GLASSGL.threeUniforms(), { uIslView: { value: new Float32Array([1, 1]) } });
     const i = new rn({ vertexShader: VH, fragmentShader: WH, uniforms: this.u, depthTest: !1, defines: { OCTAVES: In.octaves } });
     this.scene.add(new re(new Gi(2, 2), i)), this.resize();
   }
@@ -38089,7 +39411,7 @@ const c7 = new X(),
   Ds = new Map(),
   Ed = new WeakMap(),
   wx = () => typeof matchMedia == "function" && matchMedia("(prefers-reduced-motion: reduce)").matches,
-  Wm = '.roll-mask, svg, [data-nodecode], [aria-hidden="true"]',
+  Wm = '.roll-mask, svg, [data-nodecode], [aria-hidden="true"], #isl *',
   mP = (A) => (A.textContent ?? "").replace(/\s/g, "").length,
   h7 = 600,
   Px = (A) => {
@@ -38922,6 +40244,7 @@ vec4 wordAt(sampler2D t, vec4 rect, vec2 part, vec4 icon, vec2 frame, float k, v
   return texture2D(t, at) * k;
 }
 varying vec2 vUv;
+${globalThis.ISL_OK ? "#define ISL\nuniform vec2 uIslView;\n" + GLASSGL.chunk : ""}
 uniform sampler2D tSharp;
 uniform sampler2D tSceneHalf;
 uniform sampler2D tSoft;
@@ -39028,6 +40351,16 @@ void main() {
   vec2 wSlope = waterSlope(vUv);
   float overWatch = uWaterWatch < 1.0 && uWaterOn > 0.5 ? smoothstep(0.05, 0.6, textureLod(tSceneHalf, vUv * uRegion, 3.0).a) : 0.0;
   vec2 vq = throughLoupe(throughWater(vUv, wSlope, mix(1.0, uWaterWatch, overWatch)));
+  vec2 vq0 = vq;
+  #ifdef ISL
+  vec4 iOv = vec4(0.0);
+  if (uStill < 0.5) {
+    vec2 iP = vec2(vUv.x, 1.0 - vUv.y) * uIslView, iQ;
+    vec4 iFr; float iW;
+    iOv = islGlass(iP, iQ, iFr, iW);
+    vq += vec2(iQ.x - iP.x, iP.y - iQ.y) / uIslView * iW;
+  }
+  #endif
   vec2 at = vq * uRegion;
   vec4 soft = texture2D(tSoft, vq * uSoftRegion);
   vec4 mid = textureLod(tSharp, at, 0.0);
@@ -39208,7 +40541,10 @@ void main() {
   else gl_FragColor.rgb += star * vD * max(1.0 - gl_FragColor.rgb, 0.0);
   vec2 wLit = waterLight(wSlope);
   wLit.x *= vD * (1.0 - sk.a);
-  vec2 vt = vq;
+  #ifdef ISL
+  gl_FragColor = iOv + (1.0 - iOv.a) * gl_FragColor;
+  #endif
+  vec2 vt = vq0;
   vec4 words = wordAt(tText0, uTextRect[0], uTextPart[0], uTextIcon[0], uTextFrame[0], uTextK.x, vt)
              + wordAt(tText1, uTextRect[1], uTextPart[1], uTextIcon[1], uTextFrame[1], uTextK.y, vt)
              + wordAt(tText2, uTextRect[2], uTextPart[2], uTextIcon[2], uTextFrame[2], uTextK.z, vt)
@@ -39400,6 +40736,7 @@ class q7 {
       (this.finish.uniforms.uMoveBy = { value: Array.from({ length: yo }, () => new Ct()) }),
       (this.finish.uniforms.uMoveTurn = { value: Array.from({ length: yo }, () => new Ct()) }),
       (this.finish.uniforms.uMoveOn = { value: 0 }),
+      globalThis.ISL_OK && Object.assign(this.finish.uniforms, GLASSGL.threeUniforms(), { uIslView: { value: new Float32Array([1, 1]) } }),
       (this.quad.frustumCulled = !1);
   }
   focus = 12;
@@ -45341,6 +46678,39 @@ class IC {
   }
   stilling = 0;
   stored = !1;
+  volNode = null;
+  level = (() => {
+    try {
+      const v = parseFloat(localStorage.getItem("vladyone-volume") ?? "");
+      return v >= 0 && v <= 1 ? v : 1;
+    } catch {
+      return 1;
+    }
+  })();
+  levelSave = 0;
+  setLevel(t) {
+    (t = Math.min(1, Math.max(0, +t || 0))), (this.level = t), clearTimeout(this.levelSave);
+    this.levelSave = setTimeout(() => {
+      try {
+        localStorage.setItem("vladyone-volume", this.level.toFixed(3));
+      } catch {}
+    }, 400);
+    const e = this.ctx;
+    if (e && this.volNode) {
+      const n = this.volNode.gain;
+      n.cancelScheduledValues(e.currentTime), n.setTargetAtTime(t * t, e.currentTime, 0.03);
+    }
+  }
+  paused = !1;
+  setPaused(t) {
+    this.paused = !!t;
+    const e = this.ctx;
+    if (e && this.music) {
+      const n = this.music.gain,
+        i = e.currentTime;
+      n.cancelScheduledValues(i), n.setValueAtTime(n.value, i), n.setTargetAtTime(t ? 0 : RC, i, 0.25);
+    }
+  }
   make() {
     if (this.ctx) return !0;
     const t = window.AudioContext ?? window.webkitAudioContext;
@@ -45352,7 +46722,9 @@ class IC {
       (n.ratio.value = 4),
       (n.attack.value = 0.003),
       (n.release.value = 0.25),
-      this.master.connect(n).connect(e.destination);
+      (this.volNode = e.createGain()),
+      (this.volNode.gain.value = this.level * this.level),
+      this.master.connect(this.volNode).connect(n).connect(e.destination);
     const i = e.createConvolver();
     HC(e, 2.4).then((a) => (i.buffer = a));
     const s = e.createGain();
@@ -46052,7 +47424,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V49.99", () => ni.report()) : null;
+  Os = ni ? new CC("V50", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -46191,6 +47563,113 @@ let nf = !1,
   qi = !1,
   nd = null,
   Bh = !1;
+// V50: the islands (islands.js, glass-gl.js, icons.js before this module). Their words are elements over the page; their
+// glass is drawn by the wall and the finish pass from the outlines handed over each drawn frame (__islFrame).
+let Isl = null;
+const __islU = globalThis.ISL_OK ? GLASSGL.alloc() : null,
+  __islPut = (u, U, dpr, w, h) => {
+    u.uIsl.value.set(U.uIsl), u.uIslP.value.set(U.uIslP), u.uIslB.value.set(U.uIslB), u.uIslQ.value.set(U.uIslQ);
+    (u.uIslN.value = U.uIslN), u.uIslBox.value.set(U.uIslBox), u.uIslPtr.value.set(U.uIslPtr), (u.uIslDpr.value = dpr);
+    (u.uIslView.value[0] = w), (u.uIslView.value[1] = h);
+  },
+  __islFrame = () => {
+    // a breath holds the 3D and with it the glass the finish pass draws: the words and the wall's refraction hold too
+    if (!Isl || performance.now() < __br.until) return;
+    try {
+      Isl.frame();
+      const p = Isl.ptr;
+      GLASSGL.pack(Isl.shapes, { ptr: p.on && (!p.touch || p.down) ? p : null, out: __islU, dpr: 1 });
+      __islPut(Q.lens.finish.uniforms, __islU, Q.renderer.getPixelRatio() * (Q.lens.finishShare || 1), Q.view.vw, Q.view.vh);
+      __islPut(Hn.u, __islU, Hn.renderer.getPixelRatio(), Hn.size.w, Hn.size.h);
+      // the beta's HUD and settings button: out of the way while an island stands open (the HUD keeps counting)
+      const o = Isl.open;
+      if (o !== __islHud) {
+        __islHud = o;
+        const b = document.querySelector(".isl-set");
+        ni && (ni.canvas.style.visibility = o ? "hidden" : ""), b && (b.style.visibility = o ? "hidden" : "");
+      }
+    } catch (A) {
+      __islOff(A);
+    }
+  },
+  // the islands off: their glass out of both passes, their elements and listeners gone, the old buttons back
+  __islOff = (A) => {
+    console.error("islands", A);
+    const i = Isl;
+    Isl = null;
+    try {
+      i?.destroy();
+    } catch {}
+    for (const u of [Q.lens.finish.uniforms, Hn.u]) u.uIslN && (u.uIslN.value = 0);
+    document.querySelector("#isl")?.remove(), document.querySelector(".isl-legal")?.remove(), document.documentElement.classList.remove("has-isl");
+    const ui = document.getElementById("ui"),
+      h = document.querySelector(".hints");
+    ui && (ui.style.opacity = ""), h && ((h.style.opacity = ""), (h.style.transform = ""));
+    ni && ((ni.canvas.style.visibility = ""), (ni.canvas.style.top = "44px"));
+    const sb = document.querySelector(".isl-set");
+    sb && (sb.style.visibility = "");
+    _t.to([".sound", ".theme"], { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, ease: "expo.out", force3D: !0 });
+  };
+let __islHud = !1;
+if (globalThis.ISL_OK)
+  try {
+    const ui = document.getElementById("ui"),
+      logo = ui.querySelector(".logo"),
+      hints = document.querySelector(".hints"),
+      legal = document.createElement("p"),
+      at = { logo: -1, hOp: -1, hDy: NaN, lOp: -1, lDy: NaN };
+    (legal.className = "isl-legal"), (legal.innerHTML = "<span>Privacy</span><span>Terms</span>"), document.body.append(legal);
+    const box = (el) => {
+        const r = el.getBoundingClientRect();
+        return [r.left, r.top, r.width, r.height];
+      },
+      site = {
+        sound: {
+          on: () => vn.wanted,
+          set: (v) => vn.set(!!v),
+          vol: () => vn.level,
+          setVol: (v) => vn.setLevel(v),
+          paused: () => vn.paused,
+          setPaused: (v) => vn.setPaused(!!v),
+        },
+        night: { get: () => wo.night, set: (v) => wo.set(!!v) },
+        watches: tn.map((w) => ({ slug: w.slug, title: w.title })),
+        current: () => (eA.page === "watch" ? eA.i : st ? st.active : -1),
+        go: (i) => ic.go({ page: "watch", i }),
+        home: () => ic.go({ page: "home" }),
+        // the wordmark's ink as laid out (the header's own intro moves .logo by a transform; offsets leave it out)
+        logo: () => {
+          const [x, y] = box(ui),
+            l = x + logo.offsetLeft,
+            t = y + logo.offsetTop;
+          return [l + 0.6, l + logo.offsetWidth - 0.6, t, t + logo.offsetHeight];
+        },
+        credit: () => {
+          const i = box(document.querySelector(".concept-icon")),
+            w = box(document.querySelector(".concept-words"));
+          return { iconTop: i[1], iconH: i[3], wordsTop: w[1] };
+        },
+        // the header's opacity, not .logo's (its intro tween owns that); 1 gives the style back
+        logoOp: (o) => {
+          (o = o >= 0.999 ? 1 : Math.round(o * 1e3) / 1e3), o !== at.logo && ((at.logo = o), (ui.style.opacity = o === 1 ? "" : String(o)));
+        },
+        hints: (o, dy) => {
+          (o = o >= 0.999 ? 1 : Math.round(o * 1e3) / 1e3), (dy = Math.round(dy * 100) / 100);
+          o !== at.hOp && ((at.hOp = o), (hints.style.opacity = o === 1 ? "" : String(o)));
+          dy !== at.hDy && ((at.hDy = dy), (hints.style.transform = dy ? `translateY(${dy}px)` : ""));
+        },
+        legal: (o, dy) => {
+          (o = o >= 0.999 ? 1 : Math.round(o * 1e3) / 1e3), (dy = Math.round(dy * 100) / 100);
+          o !== at.lOp && ((at.lOp = o), (legal.style.opacity = String(o)));
+          dy !== at.lDy && ((at.lDy = dy), (legal.style.transform = dy ? `translateY(${dy}px)` : ""));
+        },
+      };
+    (Isl = ISLANDS(site)), document.documentElement.classList.add("has-isl");
+    // the beta's HUD under the row (44 → 60)
+    ni && (ni.canvas.style.top = "60px");
+  } catch (A) {
+    __islOff(A);
+  }
 const t2 = new dt(0.905, 0.905, 0.905),
   Oh = new dt(),
   e2 = new N(),
@@ -46821,7 +48300,7 @@ const D4 = 400,
     Math.abs(A.velocity) < 0.02 &&
     Math.abs(A.pos - Math.round(A.pos)) < 0.03,
   j4 = (A, t) => {
-    if (!qP(A) || A.feeding || (ne && A.hovered >= 0) || Gt.running) return Ox();
+    if (!qP(A) || A.feeding || (ne && A.hovered >= 0) || Gt.running || Isl?.busy) return Ox();
     (Ye.quiet += t), !(Ye.quiet < I4 || (Ye.next -= t) > 0) && ((Ye.next = 0.5), (Ye.on = !U4()));
   },
   z4 = () => tt.on || Ye.on,
@@ -46884,7 +48363,8 @@ const G4 = () => {
       B4(s, i),
       O4(s, i),
       c4(),
-      G4();
+      G4(),
+      __islFrame();
     let o = Ve / 1e3;
     if (n === !0) he.paid += Ve;
     else {
@@ -47701,10 +49181,12 @@ const Dx = async (A) => {
       });
       {
         const g = document.createElement("button");
-        (g.textContent = "⚙ Настройки"),
+        (g.className = "isl-set"),
+          (g.title = "Настройки"),
+          (g.textContent = Isl && innerWidth < 400 ? "⚙" : "⚙ Настройки"),
           g.setAttribute(
             "style",
-            "position:fixed;left:14px;bottom:14px;z-index:9999;font:12px system-ui,sans-serif;color:#111;background:rgba(240,238,232,.88);border:0;border-radius:18px;padding:9px 14px;cursor:pointer;backdrop-filter:blur(6px)",
+            `position:fixed;${Isl ? "right:14px;top:60px" : "left:14px;bottom:14px"};z-index:9999;font:12px system-ui,sans-serif;color:#111;background:rgba(240,238,232,.88);border:0;border-radius:18px;padding:9px 14px;cursor:pointer;backdrop-filter:blur(6px)`,
           ),
           (g.onclick = () => {
             h(), g.remove();
@@ -47740,11 +49222,13 @@ const Dx = async (A) => {
       { "--hin": c, autoAlpha: 0 },
       { "--hin": "0px", autoAlpha: 1, duration: 1.2, delay: 0.85, stagger: 0.14, ease: "expo.out" },
     ),
-      _t.fromTo(
-        [".sound", ".theme"],
-        { y: -14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 1.2, delay: 0.25, stagger: 0.1, ease: "expo.out", force3D: !0 },
-      );
+      Isl
+        ? Isl.intro(0.25)
+        : _t.fromTo(
+            [".sound", ".theme"],
+            { y: -14, opacity: 0 },
+            { y: 0, opacity: 1, duration: 1.2, delay: 0.25, stagger: 0.1, ease: "expo.out", force3D: !0 },
+          );
     const l = y3();
     if (l.page === "watch") (i.opening = 0), (i.intro = 1), (eA = { page: "home" }), (i.mode = "home"), await Dx(l);
     else {
