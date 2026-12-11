@@ -780,24 +780,27 @@ const ISLANDS = (site) => {
   let keptTyping = false, W = 0, HH = 0, GSC = 1, BOX_X = 4, BOX_Y = 9, PH = false, TB = false, TOUCH = false, HOV = true, CY = 0, M = 0, GXs = 16, LOGI = [0, 0, 0, 0], LC = 0, G = null, PRE = 0
   const geo = (mode = 0) => { const was = PH, wasFB = !!G && G.MODE === 1
     W = innerWidth; HH = innerHeight; HOV = mqFine.matches; PH = W <= 760 && mode !== 1; TB = !PH && mqCoarse.matches; TOUCH = PH || TB; PRE = PH ? XCAP : 0
-    // (the phone's top row 36 → 42 → 39, the owner: «эти островки чуть сделать и кнопки чуть сделать побольше, которые сверху»,
-    // then «сильно большими сделал, надо их чуть-чуть уменьшить»: half way back;
+    // (the phone's top row 36 → 42 → 39 → 43, the owner: «эти островки чуть сделать и кнопки чуть сделать побольше, которые
+    // сверху», then «сильно большими сделал, надо их чуть-чуть уменьшить», then «верхние островки кружочки … на 43»;
     // the row, and the logo on its centre line, come down by half the growth (DY, the site's CSS reads --isl-dy), so the
     // row keeps its gap to the window's top; the logo itself keeps its size)
-    const D = PH ? 39 : TOUCH ? 36 : 40, R = D / 2, DY = PH ? (D - 36) / 2 : 0
+    const D = PH ? 43 : TOUCH ? 36 : 40, R = D / 2, DY = PH ? (D - 36) / 2 : 0
     GXs = Math.min(28, Math.max(16, 0.016 * W)); const GY = Math.min(22, Math.max(12, 0.014 * W)); M = GXs; CY = GY + 11 + DY
     if (DY) document.documentElement.style.setProperty('--isl-dy', DY + 'px'); else document.documentElement.style.removeProperty('--isl-dy')
     LOGI = site.logo(); LC = (LOGI[0] + LOGI[1]) / 2
     const yT = CY - R, yB = CY + R
     const MC = TOUCH ? 12 : 14, PT = TOUCH ? 44 : 40, GG = 10, GI = PH ? 15 : TB ? 18 : 20, LG = 8, IG = 12, MHL = 6, GAP = 8, RH = TOUCH ? 44 : 40, PHO = D - 8, BR = 18
-    // (the phone's foot circles 48 → 56 → 52, the owner: «кнопки можно больше сделать … вот эти 3 кнопки внизу … чуть больше»;
-    // their gaps grow with them, a quarter of a circle, FGP; the row's bottom stays where it was)
-    const TD = PH ? D : 36, BD = PH ? 52 : 44, BGP = 12, FGP = PH ? BD / 4 : BGP, BUP = PH ? 40 : 12, PHOm = TD - 8
+    // (the phone's foot circles 48 → 56 → 52 → 55 («а нижние 55»), the owner: «кнопки можно больше сделать … вот эти 3 кнопки внизу … чуть больше»;
+    // their gaps grow with them, a quarter of a circle, FGP, on the half pixel; the row's bottom stays where it was)
+    // (on the half pixel: 55 / 4 = 13.75 put the outer circles' edges on 146.25 and 283.75, just where the half-pixel grid
+    // rounds up or down, and the tap's spring, a millionth of a pixel either side of its end, moved them half a pixel to
+    // and fro: tests/isl-rest.cjs, «12 rest frames differ»)
+    const TD = PH ? D : 36, BD = PH ? 55 : 44, BGP = 12, FGP = PH ? H2(BD / 4) : BGP, BUP = PH ? 40 : 12, PHOm = TD - 8
     const GRP = TOUCH ? 15 : 18, REL = TOUCH ? 12 : 14, LIN = 8, RC = PH ? 38 : TB ? 36 : 40, MR = RH / 2 + MHL, BP = 2 * BR + (TOUCH ? 24 : 28)
     // the island: both end glyphs within 1 px of their end-cap centres with equal ink margins e, GI from the logo's ink
-    // (the phone's signs a twentieth larger with their circles (a tenth, then half way back), the owner: «только за мобильную версию … кнопки, значки … чуть-чуть»;
+    // (the phone's signs a tenth larger with their circles (a tenth, a twentieth, a tenth again with the 43 / 55 circles), the owner: «только за мобильную версию … кнопки, значки … чуть-чуть»;
     // the badges keep their size and sit on the larger glyph box's corner: BOX_X, BOX_Y from its centre, on the half pixel)
-    GSC = PH ? 1.05 : 1; BOX_X = H2(GB * GSC / 2 - 5); BOX_Y = H2(GB * GSC / 2)
+    GSC = PH ? 1.1 : 1; BOX_X = H2(GB * GSC / 2 - 5); BOX_Y = H2(GB * GSC / 2)
     const wS = iw('sound') * GSC, wT = iw('themeD') * GSC, e = R - (wS + wT) / 4
     const iX0 = LOGI[0] - GI - wS - e, iX1 = LOGI[1] + GI + wT + e
     const sndP = [iX0 + e - INK.sound[0] * GSC, CY], thmP = [iX1 - e - INK.themeD[2] * GSC, CY]
@@ -47582,7 +47585,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.3", () => ni.report()) : null;
+  Os = ni ? new CC("V50.4", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
