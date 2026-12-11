@@ -214,6 +214,8 @@ window.IC20 = (() => {
         return [Math.min(...xs) - p, Math.min(...ys) - p, Math.max(...xs) + p, Math.max(...ys) + p] } }
     return me }
   const solid = { fill: 'currentColor', stroke: 'none' }
+  // an attribute written only when its value changes (the sound's bars are set every frame while they dance)
+  const setA = (e, k, v) => { const c = e._a || (e._a = {}); if (c[k] !== v) { c[k] = v; e.setAttribute(k, v) } }
 
   const KINDS = {
     // ---- sound: • ▮ ▮ • ----
@@ -223,7 +225,7 @@ window.IC20 = (() => {
           if (play > 0.5) { const a = 0.5 + 0.5 * Math.sin(t * (5.6 + 1.7 * i) + i * 2.1), c = 0.62 + 0.38 * Math.sin(t * 2.3 + i * 1.3); h = mix(w + 1.2, HI[i], a * c) + 1.4 * hv * Math.sin(t * 9 - i * 1.2) }
           else h = mix(w, HI[i], ss(i / N - 0.02, (i + 0.8) / N, q.level === undefined ? 1 : q.level))
           h = Math.max(w, mix(h, w, m)); const x = (i - (N - 1) / 2) * (P + 0.3 * hv)
-          b.setAttribute('x', f(x - w / 2)); b.setAttribute('y', f(-h / 2)); b.setAttribute('height', f(h)) }); return me } },
+          setA(b, 'x', f(x - w / 2)); setA(b, 'y', f(-h / 2)); setA(b, 'height', f(h)) }); return me } },
     // ---- theme O (round 20): sun with dot rays ↔ crescent ----
     themeO(me) { const RO = 6.3, RI = 5.3, OFF = 2.9, D = OFF * Math.SQRT2, A0 = -45
       const phi = Math.acos((RO * RO + D * D - RI * RI) / (2 * RO * D)) / RAD, psi = Math.acos((RI * RI + D * D - RO * RO) / (2 * RI * D)) / RAD
@@ -629,8 +631,8 @@ vec4 islOver(vec2 p) { vec2 q; vec4 fr; float w; return islGlass(p, q, fr, w); }
 //     its speed; the words of a shape follow the latest window only (they come in whole once the shape is 70 % there)
 //   · the glass bodies are not elements: their outlines go to WebGL each frame (the wall and the finish pass refract
 //     the page through them, the finish pass draws their rim and light), so the page never pays for backdrop filters
-//   · the words, signs and badges are persistent elements, written only where a value changed; while nothing moves and
-//     the pointer is away, a frame costs a few comparisons
+//   · the words, signs and badges are persistent elements, written only where a value changed; while nothing moves (the
+//     rest) the frame is not worked out again: only the dancing signs and the neon's wave are drawn
 // =====================================================================================================================
 const ISLANDS = (site) => {
   const I = window.IC20
@@ -831,6 +833,7 @@ const ISLANDS = (site) => {
   // ---- a word in lbl9, whole, placed by its ink: al 'l' (ink-left at x), 'r' (ink-right), 'c' (ink-centre); yc the capitals'
   // centre. Its letters are spans of their own (the neon's wave runs along them) ----
   const NE = []                                   // what may glow this frame: { o, kind, col, op, box, glow }
+  const DANCE = []                                // the signs drawn on the clock this frame: [icon, state]
   const setLetters = (el, s) => { el.textContent = ''; el._L = []; for (const ch of s) { if (ch === ' ') { el.append(' '); continue } const sp = document.createElement('span'); sp.textContent = ch; el.appendChild(sp); el._L.push(sp) } }
   const mkHide = (el) => ({ el, show() { el.style.display = '' }, hide() { el.style.display = 'none' } })
   const word = (par, key, s, x, yc, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004 || !s) return null
@@ -880,6 +883,7 @@ const ISLANDS = (site) => {
     used('i:' + name, () => ({ show() {}, hide() { ic.el.style.display = 'none'; I0.ak = '' } }))
     const c = o.c || '#fff'; ic.color(c)
     const sk = stKey(state); if (I0.sk !== sk) { I0.sk = sk; ic.set(state) }
+    if (state.t) DANCE.push([I0, state])               // a sign on the clock (the sound's bars, the dots' wave): the rest redraws it
     const X = S2(x), Y = S2(y + GR.dy), ak = `${X}|${Y}|${op.toFixed(3)}|${sc.toFixed(4)}|${rot.toFixed(2)}`; if (I0.ak !== ak) { I0.ak = ak; ic.at(X, Y, op, sc, rot) }
     NE.push({ o: I0, kind: 'icon', col: c, op, box: [X - 7, Y - 7, X + 7, Y + 7] })
     return I0 }
@@ -976,10 +980,34 @@ const ISLANDS = (site) => {
   // The frame: the mockup's frame(t), the script replaced by the windows above
   // =====================================================================================================================
   const gi = (t, i, sgn = -1) => { const k = EXO((t - introT - 0.1 * i) / 1.2); return { op: k, dy: sgn * 14 * (1 - k) } }
+  // ---- the rest: once nothing here moves (movingAt), the caret is not up, no card waits to close, and nothing the frame
+  // reads has changed (the pointer, the site's sound, night and watch, the search), the frame would draw the last one again
+  // but for what runs on the clock for ever: the dancing signs (DANCE) and the neon's wave. Only those are drawn then, by
+  // the same code; the glass's outlines stay as they are (frame() says false: nothing new for the GL passes).
+  // With globalThis.__islRestCheck = [] set before the scripts (the tests): each rest frame is followed by the whole frame at
+  // the same time, and any difference in the elements, the outlines or the site's header is pushed there ----
+  let RK = '', perp = false
+  // a pointer more than FAR px from every body changes nothing here (the glass's light 140 px, the bulge and the glow
+  // 40 px, the hits are inside the bodies): a finger turning the watches in the middle of the page leaves the row at rest
+  const FAR = 160, far = () => OUT.every((s) => ptr.x < s.x0 - FAR || ptr.x > s.x1 + FAR || ptr.y < s.y0 - FAR || ptr.y > s.y1 + FAR)
+  const restKey = (t) => `${far() ? 'far' : `${ptr.x}|${ptr.y}|${t - ptr.upT < 0.4}`}|${ptr.on}|${ptr.down}|${ptr.touch}|${site.sound.on()}|${site.sound.paused()}|${site.sound.vol()}|${!!site.night.get()}|${site.current()}|${query}|${showAll}|${sel}|${results.length}`
+  const rest = (t, dt) => { for (const [I0, st] of DANCE) { const q = { ...st, t }, sk = stKey(q); if (I0.sk !== sk) { I0.sk = sk; I0.ic.set(q) } }
+    neon(t, dt); moving = false }
+  const CHK = Array.isArray(globalThis.__islRestCheck) ? globalThis.__islRestCheck : null, SITEV = {}
+  if (CHK) { CHK.rest = 0; CHK.full = 0; for (const k of ['logoOp', 'hints', 'legal']) { const f = site[k]; site[k] = (...a) => { SITEV[k] = a.map((v) => Math.round(v * 1e3)).join(','); return f(...a) } } }
+  // (the outlines to 1/1000 px: a spring 3 s after its last event is still a few 1e-6 px from its end, far under what the
+  // GPU's floats and the pixels can show)
+  const snap = () => root.outerHTML + '\n' + JSON.stringify(OUT, (k, v) => typeof v === 'number' ? Math.round(v * 1e3) / 1e3 : v) + '\n' + JSON.stringify(SITEV)
   const frame = (tIn) => {
     const t = tIn === undefined ? performance.now() / 1000 : tIn, dt = cl(t - lastT, 0, 0.1); lastT = t; tNow = t
+    if (G && !dirty && !perp && S.leaveT === null && !movingAt(t) && restKey(t) === RK) {
+      rest(t, dt); if (!CHK) return false
+      CHK.rest++; const a = snap(); full(t, 0); const b = snap(); if (a !== b) CHK.push({ t, a, b }); return true }
+    if (CHK) CHK.full++
+    full(t, dt); return true }
+  const full = (t, dt) => {
     if (dirty || !G) relayout()
-    FR++; NE.length = 0; HITP = HITS; HITS = []; SHP = []
+    FR++; NE.length = 0; DANCE.length = 0; perp = false; HITP = HITS; HITS = []; SHP = []
     sync(t); hovers(t)
     for (let i = S.later.length - 1; i >= 0; i--) if (t >= S.later[i][0]) { const f = S.later[i][1]; S.later.splice(i, 1); f(t) }
     const g = G, { R, yT, yB, MC, GG, LG, MHL, RH, BR, c6, cX0, cX1, lX0, rX0, rX1, mX0, mY0, MW, MR } = g
@@ -1130,7 +1158,7 @@ const ISLANDS = (site) => {
     if (kt > 0.02) { GR = { op: 1, dy: 0 }; const tq = (q) => [g.ttX1 - ttG(q), g.ttY0, g.ttX1, g.ttY0 + g.TTH], tgm = strB(tq(t), tq(t + DH), tq(t - DH)).map(S2), o = cl(kt * 4) * pOp, [aa, ab] = wLast(S.acct), c = CO(t, aa + 0.12, 0, ab), th2 = tgm[3] - tgm[1]
       mat(tgm[0], tgm[1], tgm[2] - tgm[0], th2, th2 / 2, { op: o, tint: 0.7, k: 'T' }); setClip(GW.tip, sq(tgm[0], tgm[1], tgm[2] - tgm[0], th2, th2 / 2))
       TX(GW.tip, 't.word', 'ACCOUNT', g.ttX1 - g.TTW / 2, g.ttY0 + g.TTH / 2, c, { al: 'c', op: pOp }) }
-    finish(t, dt); moving = movingAt(t)
+    finish(t, dt); moving = movingAt(t); RK = restKey(t)
   }
 
   // ---- the phone's own controls: top row [search ◯] · island · [account ◯]; at the foot [heart³] [⠿] [bag¹] ----
@@ -1163,6 +1191,7 @@ const ISLANDS = (site) => {
   }
   // the search field's words: the caret (blue, blinking, after what is typed), the placeholder, the query
   const searchText = (par, px, yc, c, c1, hq, qU, s0) => { const qw = qU ? t9(qU).r - t9(qU).l : 0, cx = qU ? px + qw + 2.5 : px - 3
+    if (c.op * GR.op >= 0.004) perp = true            // the caret blinks for as long as the field is open: no rest
     box(par, 'l.caret', cx, yc - 7 + c.dy, 1.5, 14, { r: '1px', bg: '#0A84FF' }, { op: c.op * blink(tNow, Math.max(s0 + T70, blinkT0)) })
     TX(par, 'l.ph', 'SEARCH WATCHES', px, yc, c1, { c: SEC, op: 1 - hq })
     if (qU) TX(par, 'l.q', qU, px, yc, c1, { op: hq }) }
@@ -1400,7 +1429,8 @@ const ISLANDS = (site) => {
   document.body.appendChild(root)
   return {
     root,
-    frame: (t) => { frame(t) },
+    // true when this frame drew anew (the outlines for the GL passes may have changed), false at rest
+    frame: (t) => frame(t),
     intro: (delay = 0) => { introT = now() + delay; bump(introT, 3) },
     relayout: () => { dirty = true },
     // the site's way out when something here throws: the listeners and the elements go, the site's old buttons come back
@@ -47424,7 +47454,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50", () => ni.report()) : null;
+  Os = ni ? new CC("V50.1", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -47576,9 +47606,11 @@ const __islU = globalThis.ISL_OK ? GLASSGL.alloc() : null,
     // a breath holds the 3D and with it the glass the finish pass draws: the words and the wall's refraction hold too
     if (!Isl || performance.now() < __br.until) return;
     try {
-      Isl.frame();
-      const p = Isl.ptr;
-      GLASSGL.pack(Isl.shapes, { ptr: p.on && (!p.touch || p.down) ? p : null, out: __islU, dpr: 1 });
+      // at rest (false) the outlines and the pointer are the last frame's: the packed glass stands as it is
+      if (Isl.frame()) {
+        const p = Isl.ptr;
+        GLASSGL.pack(Isl.shapes, { ptr: p.on && (!p.touch || p.down) ? p : null, out: __islU, dpr: 1 });
+      }
       __islPut(Q.lens.finish.uniforms, __islU, Q.renderer.getPixelRatio() * (Q.lens.finishShare || 1), Q.view.vw, Q.view.vh);
       __islPut(Hn.u, __islU, Hn.renderer.getPixelRatio(), Hn.size.w, Hn.size.h);
       // the beta's HUD and settings button: out of the way while an island stands open (the HUD keeps counting)
