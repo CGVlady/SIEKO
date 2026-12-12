@@ -47966,7 +47966,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.8", () => ni.report()) : null;
+  Os = ni ? new CC("V50.9", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -48921,8 +48921,8 @@ let c2 = performance.now();
 // two drawn frames: their outlines anew, then the wall and the finish pass drawn again from what the last drawn frame
 // left (the 3D, its blur and its glints are not drawn again). Only while they move or bend, and only once between two
 // drawn frames. The drawn frames are watched: if 3 of the last 30 drawn while this runs came a beat late (a gap of
-// 2.5-4.5 beats at every 2: a stall of the page, longer, is no cost of this), it stops for the visit and says so in the
-// journal. 30, not fewer: the sharpness regulator steps down from about 4 late in 30 drawn frames two seconds running,
+// 2.5-4.5 beats at every 2: a stall of the page, longer, is no cost of this), it pauses and compares (V50.9, below).
+// 30, not fewer: the sharpness regulator steps down from about 4 late in 30 drawn frames two seconds running,
 // so late frames spread thin (one in 8) must stop this first, not cost the picture its sharpness. Not where the
 // regulator reads a GPU timer and believes it (Chrome on a Mac, some Android phones; not Safari): the work drawn between
 // would be read into the next drawn frame's GPU time there (a Mac's timer counts the queue too) and step the sharpness
@@ -48932,16 +48932,27 @@ let c2 = performance.now();
 // drawn between from a lens whose targets are new (a resize), drawn over (the bare frame) or whose finish pass a
 // snapshot has set (the watch page's cards): `drawn` is off until the next render(). ?isl60=0 on the address leaves it off. The report's note "isl60": frames drawn this way, the drawn frames
 // counted and how many came late.
-const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext && Vt.gpuBelieved, mid: -1, n: 2, used: !1, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN },
+// V50.9 (the iPhone's visit of 12.12 20:39): 3 late in 30 is this phone's own lot, with or without the islands at 60 —
+// at every 2 the page's own judge found a second with more than 1 in 10 late every 1.5-3 s in each visit of V50.5-V50.6
+// (17-35 such seconds a visit), none in the 44 s this ran, 9 in the 28 s after it stopped at the first 3 of 30 (a fast
+// spin). So 3 of 30 no longer stops it: it pauses (nothing drawn between, as before V50.8) for the next 60 drawn frames
+// it would have drawn between, and counts their late ones the same way. If they came late at least half as often
+// without it as with it (the 30 that paused it were picked for being late, so not "as often"), the lateness is the
+// phone's own: it goes on, the count from nought. Fewer: this is its cost, off for the visit. The journal says which
+// (the first 4 pauses and what came of them, then only the note's count, so the journal keeps room for the rest).
+const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext && Vt.gpuBelieved, mid: -1, n: 2, used: !1, would: !1, chk: null, checks: 0, kept: 0, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN },
   __i60Note = (now) => {
     const t = performance.now();
     (now || t - __i60.noted > 1e3) &&
       ((__i60.noted = t),
-      Os?.note("isl60", `${__i60.frames} frames ${__i60.frames ? (__i60.ms / __i60.frames).toFixed(1) : 0} ms, drawn ${__i60.main} late ${__i60.late}${__i60.off ? ", off" : ""}`));
+      Os?.note(
+        "isl60",
+        `${__i60.frames} frames ${__i60.frames ? (__i60.ms / __i60.frames).toFixed(1) : 0} ms, drawn ${__i60.main} late ${__i60.late}${__i60.checks ? `, paused ${__i60.checks} kept ${__i60.kept}` : ""}${__i60.chk ? ", pausing" : ""}${__i60.off ? ", off" : ""}`,
+      ));
   },
   __i60Stop = (why) => {
     if (!__i60.on) return;
-    (__i60.on = !1), (__i60.off = !0), Io(`islands 60: off for this visit, ${why}`), __i60Note(!0);
+    (__i60.on = !1), (__i60.off = !0), (__i60.chk = null), (__i60.would = !1), Io(`islands 60: off for this visit, ${why}`), __i60Note(!0);
   },
   __isl60 = (A) => {
     if (!__i60.on || !Isl || !st || typeof A != "number" || Gt.running || !Gt.scene || !Gt.lens || document.hidden) return;
@@ -48950,6 +48961,8 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
     if (n % 2 || n * Qe.beat < 25 || __i60.mid === Qe.drawn || d < (n / 2 - 0.5) * Qe.beat || d >= (n - 0.5) * Qe.beat) return;
     if (performance.now() < __br.until || !Isl.live || __i60.gpu() || !Q.lens.drawn) return;
     __i60.mid = Qe.drawn;
+    // paused to compare: nothing drawn here (the islands move on the drawn frames alone), the next drawn frame counted
+    if (__i60.chk) return void ((__i60.would = !0), (__i60.n = n));
     const t0 = performance.now();
     try {
       if (!Isl.frame()) return;
@@ -48981,6 +48994,21 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
     // for late frames starts from 3 late in 120 drawn frames, which the window of 30 below does not see)
     __i60.on && __i60.last > 0 && performance.now() - __i60.last < 2e3 && Vt.scale < __i60.scale - 1e-3 && __i60Stop(`the sharpness stepped down (${Vt.why}) while it ran`);
     __i60.scale = Vt.scale;
+    const c = __i60.chk;
+    if (c) {
+      // paused: the drawn frames it would have drawn before, judged the same way
+      if (!__i60.would) return;
+      __i60.would = !1;
+      const n = __i60.n;
+      c.n++, s > (n + 0.5) * Qe.beat && s < (2 * n + 0.5) * Qe.beat && c.m++;
+      if (c.n < 60) return;
+      __i60.chk = null;
+      2 * c.m * c.of >= c.k * c.n
+        ? (__i60.kept++, (__i60.win.length = 0), __i60.checks <= 4 && Io(`islands 60: on again, without it ${c.m} of ${c.n} late too (with it ${c.k} of ${c.of}): the phone's own`))
+        : __i60Stop(`late ${c.k} of ${c.of} with it, ${c.m} of ${c.n} without`);
+      __i60Note(!0);
+      return;
+    }
     if (!__i60.used) return;
     __i60.used = !1;
     const n = __i60.n,
@@ -48989,7 +49017,9 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
     __i60.main++, late && __i60.late++, w.push(late ? 1 : 0), w.length > 30 && w.shift();
     let k = 0;
     for (const x of w) k += x;
-    k >= 3 && __i60Stop(`drawn frames late ${k} of the last ${w.length}`);
+    k >= 3 &&
+      __i60.on &&
+      ((__i60.chk = { k, of: w.length, n: 0, m: 0 }), (__i60.would = !1), ++__i60.checks <= 4 && Io(`islands 60: paused to compare, drawn frames late ${k} of the last ${w.length}`));
     __i60Note(!1);
   };
 const C4 = (A, t, e, n) => {
