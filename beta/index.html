@@ -278,16 +278,17 @@ window.IC20 = (() => {
     // … все часы … возврат на главную», «поминималистичнее», «перерисовывалась линия»): the handle is taken back into the
     // ring, the ring comes to the middle as a watch's case, its strap grows out of it above and below, and the other
     // watches of the home page's row roll out of its sides as two dots (• ⌚ •); 1 → 0 draws the lens again.
-    // hover with back: the neighbours lean out
+    // hover with back: the neighbours lean out. fold 0 → 1 (V50.7): the same fold and back once, the search opening (its own
+    // input: a pointer resting on the sign and the opening's fold, summed into one hover, jumped as the fold ended)
     search(me) { const C0 = -1.25, R = 4.7, e = C0 + R * Math.SQRT1_2 + 0.15, L = (6.1 - e) * Math.SQRT2
       const WR = 3.6, SX = 1.9, SY0 = Math.sqrt(WR * WR - SX * SX), SY1 = 6.6, SL = SY1 - SY0, DX = 7.2, DR = 0.95
       const ring = E('circle', { cx: C0, cy: C0, r: R }, me.g), hnd = E('path', { d: `M6.1 6.1L${f(e)} ${f(e)}`, 'stroke-dasharray': `${f(L)} 40` }, me.g)
       const st = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([x, y]) => E('path', { d: `M${f(SX * x)} ${f(SY0 * y)}V${f(SY1 * y)}` }, me.g))
       const nb = [-1, 1].map(() => E('circle', solid, me.g))
-      me.set = (q = {}) => { const k = q.back || 0, hv = bump(q.hover || 0), b = k > 0.001 ? 0 : hv
+      me.set = (q = {}) => { const k = q.back || 0, hv = Math.max(bump(q.hover || 0), bump(q.fold || 0)), b = hv * (1 - ss(0, 0.05, k))
         const fo = ss(0, 0.35, k), a = ss(0.1, 0.6, k), kS = ss(0.45, 0.9, k), kD = ss(0.55, 1, k)
         // (the handle leaves towards the ring: its dash slides along to the inner end; a zero dash with round ends is a dot)
-        hnd.setAttribute('stroke-dasharray', `${f(L * (1 - b))} 40`); hnd.setAttribute('stroke-dashoffset', f(-L * fo)); hnd.setAttribute('opacity', fo > 0.98 ? 0 : 1)
+        hnd.setAttribute('stroke-dasharray', `${f(L * (1 - b))} 40`); hnd.setAttribute('stroke-dashoffset', f(-L * fo)); hnd.setAttribute('opacity', f(1 - ss(0.86, 1, fo)))
         ring.setAttribute('cx', f(mix(C0, 0, a))); ring.setAttribute('cy', f(mix(C0, 0, a))); ring.setAttribute('r', f(mix(R * (1 + 0.05 * b), WR, a)))
         for (const p of st) { p.setAttribute('stroke-dasharray', `${f(SL * kS)} 40`); p.setAttribute('opacity', kS < 0.01 ? 0 : 1) }
         nb.forEach((c, i) => { c.setAttribute('cx', f((i ? 1 : -1) * (mix(WR, DX, kD) + 0.8 * hv * kD))); c.setAttribute('r', f(DR * kD)); c.setAttribute('opacity', kD < 0.01 ? 0 : 1) })
@@ -304,7 +305,7 @@ window.IC20 = (() => {
         const land = 0.3, Y = 3.1, r0 = 1.3
         let d = '', sq = 0
         if (a >= 0) { const fall = cl(a / land), y = mix(-15, Y, fall * fall)
-          const r1 = r0 * (1 - ss(land, land + 0.13, a))   // the dot is gone 0.13 s after it lands: nothing stays inside the bag (bag + dot reads as a padlock)
+          const r1 = r0 * ss(0, 0.08, a) * (1 - ss(land, land + 0.13, a))   // the dot is gone 0.13 s after it lands: nothing stays inside the bag (bag + dot reads as a padlock)
           sq = a > land ? Math.exp(-9 * (a - land)) * Math.cos(26 * (a - land)) : 0
           if (it) d += cap(0, Y, 0, Y, r0 * (1 + 0.42 * Math.exp(-7 * Math.max(0, a - land)) * (a > land ? 1 : 0)))
           if (r1 > 0.05) { d += cap(0, y - 4.4 * (1 - fall) * fall, 0, y, r1); if (it) d += neck([0, y], r1, [0, Y], r0, 3) }
@@ -797,16 +798,27 @@ const ISLANDS = (site) => {
       for (let i = 0; i < 8; i++) { const e = B(x1, x2, u) - x, d = dB(x1, x2, u); if (Math.abs(e) < 1e-7 || Math.abs(d) < 1e-6) break; u = cl(u - e / d) }
       if (Math.abs(B(x1, x2, u) - x) > 1e-5) { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { u = (lo + hi) / 2; if (B(x1, x2, u) < x) lo = u; else hi = u } }
       return B(y1, y2, u) } }
-  const GA = bez(0.2, 0, 0.25, 1), EO = bez(0.5, 0, 0.2, 1), MO = 0.9, MCL = 0.8, LO = 0.08, LCL = 0.04
-  const oX = (x) => x / (0.82 * MO), cX = (x) => (x - 0.06 * MCL) / (0.86 * MCL)
+  const GA = bez(0.2, 0, 0.25, 1), EO = bez(0.5, 0, 0.2, 1), MO = 1.1, MCL = 0.8, LO = 0.12, LCL = 0.04
+  // (V50.7, the owner: «быстро как-то открывается и без натяжной тетивы»: an opening takes MO 1.1 s (was 0.9) and starts
+  // DL later, while its sides are drawn in like a bowstring (PL below); the middles lead the corners LO 0.12 (was 0.08),
+  // so the released sides fly out bowed)
+  const DL = 0.07
+  const oX = (x) => (x - DL) / (0.82 * MO), cX = (x) => (x - 0.06 * MCL) / (0.86 * MCL)
   // one opening x s ago: its middles (M) and its corners (C); one closing the same
   const oM = (x) => GA(oX(x) / (1 - LO)), oC = (x) => GA((oX(x) - LO) / (1 - LO))
   const cC = (x) => EO(cX(x) / (1 - LCL)), cM = (x) => EO((cX(x) - LCL) / (1 - LCL))
   // the landing's jelly (the portfolio's, R107: «бока ещё немного колышутся» after the landing): x s after it starts the
   // sides sag in, spring back out and settle, −(x/JP)·e^(1 − x/JP)·sin 2π·JF·x; it starts from rest (no kick: the
   // portfolio's own e^(−5t)·sin 16t over its 0.2 s is a 13 Hz shiver, fine for its 1 % breath, a jump at our sizes)
-  const JF = 3.5, JP = 0.1
+  const JF = 2.8, JP = 0.1
+  // (V50.7: the draw before the release: x s after an opening its sides sag in, sin² over TPL, PLK of the jelly's unit;
+  // the release (the middles leading) carries them out past straight, and the landing twangs: the jelly slower (JF 2.8,
+  // was 3.5) and deeper (JK 0.02, was 0.012))
+  const TPL = 0.26, PLK = 0.9
+  const PL = (x) => x > 0 && x < TPL ? -PLK * Math.sin(Math.PI * x / TPL) ** 2 : 0
   const Yg = (x) => x > 0 && x < 1 ? -(x / JP) * Math.exp(1 - x / JP) * Math.sin(TAU * JF * x) : 0
+  // (the intro keeps V50.6's wobble, 3.5 Hz: the owner saw it in that video)
+  const YgI = (x) => x > 0 && x < 1 ? -(x / JP) * Math.exp(1 - x / JP) * Math.sin(TAU * 3.5 * x) : 0
   const P3O = (x) => 1 - (1 - cl(x)) ** 3, P2O = (x) => 1 - (1 - cl(x)) ** 2
 
   // ---- one choreography for every transition: the shape moves first; its words follow once it is most of the way there
@@ -814,7 +826,8 @@ const ISLANDS = (site) => {
   // the first at once, the i-th (i > 0) TXT.lead + i·TXT.st later (the portfolio's 110 ms + 55 ms·i); closing, the words
   // leave first (TXT.dout, power2.in)
   // while the shape starts its way back. A word that changes in place leaves up, then the new one comes in ----
-  const T70 = 0.45 * MO, T90C = tReach(cC, 0.9)
+  // (TSW: a word swapped in place, nothing opening (the card's SOUND OFF after a mute), keeps V50.6's 0.405 s)
+  const T70 = DL + 0.45 * MO, T90C = tReach(cC, 0.9), TSW = 0.405
   const XOUT = 0, DIN = 0.2
   const P2I = (x) => cl(x) ** 2
   const TXT = PSP.TXT, XOn = (n) => 0.5 * TXT.ost * (n - 1), stI = (i) => i > 0 ? TXT.lead + TXT.st * i : 0
@@ -863,10 +876,10 @@ const ISLANDS = (site) => {
   // from its middles' first move and goes with their last)
   const wMid = (w, t, pre = 0, xo = XOUT) => { MID = true; const v = Math.abs(winQ(w, t, pre, xo)); MID = false; return v }
   // the jelly after the openings that landed (not closed before), from 0.78 of MO (the portfolio's); JK of a side's length
-  const jel = (w, t, pre = 0) => { let v = 0; for (const [a, b] of w.L) if (b > a + pre + 0.78 * MO) v += Yg(t - a - pre - 0.78 * MO); return v }
+  const jel = (w, t, pre = 0) => { let v = 0; for (const [a, b] of w.L) { v += PL(t - a - pre); if (b > a + pre + DL + 0.78 * MO) v += Yg(t - a - pre - DL - 0.78 * MO) } return v }
   // the bend of the box f(t) gives (x0 y0 x1 y1): its middles' box less its corners' (left, top, right, bottom; + out),
   // and the jelly j along each side
-  const JK = 0.012
+  const JK = 0.02
   const bend = (f, t, j = 0) => { const c = f(t); MID = true; const m = f(t); MID = false
     const jw = JK * j * (c[2] - c[0]), jh = JK * j * (c[3] - c[1])
     return [c[0] - m[0] + jh, c[1] - m[1] + jw, m[2] - c[2] + jh, m[3] - c[3] + jw] }
@@ -1175,7 +1188,8 @@ const ISLANDS = (site) => {
     if (!S.drag && Math.abs(RS.p) < 0.01 && Math.abs(RS.v) < 0.05) { RS.p = 0; RS.v = 0 }
     RS.t = t; RS.busy = !!S.drag || RS.p !== 0 || RS.v !== 0 }
   const rub = (t) => RS.p + RS.v * (t - RS.t)
-  const NH = 1.95, BH = () => PH ? 1.5 : 1.8, XM = () => XOn(PH ? 5 : 3), SSP = () => PH ? 0 : XOn(1)
+  // (the notices stand T70 − TSW longer than in V50.6 (0.16 s): their words come that much later, and keep their time)
+  const NH = 1.95 + T70 - TSW, BH = () => (PH ? 1.5 : 1.8) + T70 - TSW, XM = () => XOn(PH ? 5 : 3), SSP = () => PH ? 0 : XOn(1)
   // the dots menu, phased: the grid turns first (a diamond half-way), a moment later the dots flow into ×; closing the reverse
   const spR = (x) => sp(x, TAU * PSP.SR[0], PSP.SR[1])
   const dotK = (w, t, pre = 0) => { let a = 0, b = 0; for (const [p, q] of w.L) { a += spR(t - p - pre) - spR(t - q - 0.09); b += spE(t - p - pre - 0.13) - spC(t - q) } return [Math.max(0, a), Math.max(0, b)] }
@@ -1220,7 +1234,12 @@ const ISLANDS = (site) => {
       // V50.6 video, kept)
       bw = bw ? bw.map((v, i) => (v + gb[i]) * GR.sc) : gb.map((v) => v * GR.sc) }
     if (GR.sc !== 1) { const xa = GX(x), ya = GY(y); w *= GR.sc; h *= GR.sc; r *= GR.sc; x = xa; y = ya }
-    y += GR.dy; const X0 = S2(x), Y0 = S2(y), X1 = S2(x + w), Y1 = S2(y + h)
+    y += GR.dy
+    if (GR.sb) { const d = GR.sb, a = Math.abs(d), nx = (GR.away ? 1 : -1) * SBN * a
+      y -= GR.sd; if (GR.top) h += d; else { y += d; h -= d }
+      x += nx; w -= 2 * nx
+      if (GR.away) { const add = [0, 0, 0, 0]; add[GR.top ? 3 : 1] = SBB * a; bw = bw ? bw.map((v, i) => v + add[i]) : add } }
+    const X0 = S2(x), Y0 = S2(y), X1 = S2(x + w), Y1 = S2(y + h)
     const s = { id: o.k, x0: X0, y0: Y0, x1: X1, y1: Y1, r: Math.min(r, (X1 - X0) / 2, (Y1 - Y0) / 2), op, tint: o.tint === undefined ? 0.6 : o.tint, mk: o.mk || 0, gid: o.gid || 0, bow: null }
     if (bw) { const L = [Y1 - Y0, X1 - X0, Y1 - Y0, X1 - X0], b = bw.map((v, i) => { const c = BOWK * L[i]; return c > 0.01 ? c * Math.tanh(v / c) : 0 })
       if (Math.abs(b[0]) + Math.abs(b[1]) + Math.abs(b[2]) + Math.abs(b[3]) > 0.02) s.bow = b }
@@ -1232,7 +1251,10 @@ const ISLANDS = (site) => {
     if (INB) { const w = w9(s), al = o.al || 'l', l = al === 'r' ? x - w : al === 'c' ? x - w / 2 : x; op *= inG(l, l + w, yc + c.dy - CAP9 / 2, yc + c.dy + CAP9 / 2) }
     return word(par, key, s, x, yc + c.dy, { ...o, op }) }
   const PC = (name, x, y, state, o = {}) => P(name, x, y, state, { ...o, op: (o.op === undefined ? 1 : o.op) * inG(x - 9, x + 9, y - 9, y + 9) })
-  const tapK = (key) => { const tt = S.press[key]; if (tt === undefined) return 0; const x = tNow - tt; return ss(-0.06, 0.02, x) * (1 - ss(0.1, 0.32, x)) }
+  // (V50.7, the owner: «чтобы все плавно переходило, даже иконки»: the press starts at the touch and takes 70 ms (it began
+  // 60 ms before it, so its first frame was 84 % of the way: a sign shrank in one frame), the search's fold the same)
+  const tapK = (key) => { const tt = S.press[key]; if (tt === undefined) return 0; const x = tNow - tt; return ss(0, 0.07, x) * (1 - ss(0.12, 0.36, x)) }
+  const schFold = (x) => x > 0 && x < 0.5 ? ss(0, 0.5, x) : 0
 
   // =====================================================================================================================
   // The frame: the mockup's frame(t), the script replaced by the windows above
@@ -1242,9 +1264,44 @@ const ISLANDS = (site) => {
   // the middles of its sides IL of the way later (the cushion), and from half its way its sides wobble (the jelly, JKI of
   // a side's length))
   const IL = 0.05, JKI = 0.02
-  const gi = (t, i, sgn = -1, cx = 0, cy = 0) => { const x = (t - introT - 0.1 * i) / 0.95
+  // ---- V50.7 the scroll's bowstring (round 22's sketch, the owner: «когда скроллится оно вверх или вниз, оно деформируется
+  // … как тетива натягивается»; Fable's numbers): each group hangs from its own screen edge (the top row from the top, the
+  // phone's foot from the bottom); its free edge follows the page's motion on a spring (SBF Hz, damping SBZ): the pull is
+  // −SBM·tanh(v / SBV) for the page's speed v px/s, so a hard flick bends no further than SBM px. Pulled away from its edge
+  // a group stretches (narrower by SBN of the bend a side, its free side bowed out SBB of it), pushed toward it it
+  // squashes (half the bend, wider); the middle of the screen bends most (1 − 0.6 u², u its centre across the window). The
+  // foot's words and signs go with the middle of their glass (half the bend), never resized; the top row's stay where they
+  // are, on the line of the SEIKO wordmark, which the site draws (the glass hangs from the top). Nothing pulls while an
+  // island stands open (the spring goes back to rest). The page's speed is taken over the real time between frames (not
+  // the clamped dt, nor the held clock below). A jump of the page is no speed: a new page or watch, or the site's own
+  // scroll to the top at once (site.scrollJumps counts those), forgets the speed and skips that frame and the next; a new
+  // layout, or a step faster than any hand (SBJ px/s), only skips its frame, so a stalled frame mid-fling keeps the speed.
+  // A pull under SBD px is none (a slow drift of the page keeps the islands at rest) ----
+  const SBM = 9, SBV = 1600, SBF = 1.6, SBZ = 0.45, SBN = 0.1, SBB = 0.45, SBQ = 0.5, SBD = 0.2, SBJ = 2.5e4
+  const SB = { s: 0, v: 0, y: NaN, vf: 0, T: 0, jf: 0, busy: false, key: '' }
+  const sbStep = (dt, real) => { const y = site.scrollY ? +site.scrollY() || 0 : 0
+    const key = `${site.page ? site.page() : ''}|${site.current ? site.current() : ''}|${site.scrollJumps ? site.scrollJumps() : 0}`
+    const dy = y - SB.y, nk = key !== SB.key
+    const skip = nk || SB.jf > 0 || dirty || !(real > 0) || SB.y !== SB.y || Math.abs(dy) > SBJ * Math.max(real, 1 / 60)
+    SB.key = key; SB.y = y
+    if (nk) { SB.vf = 0; SB.jf = 2 }
+    if (!(dt > 0)) return
+    if (SB.jf > 0) SB.jf--
+    if (!skip) { SB.vf += (dy / real - SB.vf) * (1 - Math.exp(-real / 0.05)); if (Math.abs(SB.vf) < 0.5) SB.vf = 0 }
+    const open = wIsOpen(S.card, tNow) || wIsOpen(S.N, tNow) || wIsOpen(S.B, tNow) || wIsOpen(S.menu, tNow) || wIsOpen(S.srch, tNow) || wIsOpen(S.res, tNow) || wIsOpen(S.acct, tNow)
+    let T = open ? 0 : -SBM * Math.tanh(SB.vf / SBV); if (Math.abs(T) < SBD) T = 0
+    SB.T = T
+    const w = TAU * SBF, n = Math.max(1, Math.ceil(dt / 0.004)), h = Math.min(dt, 0.1) / n
+    for (let k = 0; k < n; k++) { SB.v += (w * w * (T - SB.s) - 2 * SBZ * w * SB.v) * h; SB.s += SB.v * h }
+    if (Math.abs(SB.s) < 0.02 && Math.abs(SB.v) < 0.2 && T === 0) { SB.s = 0; SB.v = 0 }
+    SB.busy = SB.s !== 0 || T !== 0 }
+  const sbG = (gr, sgn, cx) => { if (!SB.s) return gr
+    const u = cl((cx - W / 2) / (W / 2), -1, 1), S0 = SB.s * (1 - 0.6 * u * u), top = sgn < 0, away = top ? S0 > 0 : S0 < 0, d = away ? S0 : SBQ * S0
+    const c = top ? 0 : d / 2; gr.dy += c; gr.sd = c; gr.sb = d; gr.top = top; gr.away = away; return gr }
+  const gi = (t, i, sgn = -1, cx = 0, cy = 0) => sbG(gi0(t, i, sgn, cx, cy), sgn, cx)
+  const gi0 = (t, i, sgn = -1, cx = 0, cy = 0) => { const x = (t - introT - 0.1 * i) / 0.95
     if (x >= 1.6) return { op: 1, dy: 0, sc: 1, scM: 1, j: 0, cx, cy }
-    return { op: P3O(x), dy: 0, sc: 0.5 + 0.5 * P3O((x - IL) / (1 - IL)), scM: 0.5 + 0.5 * P3O(x / (1 - IL)), j: Yg((x - 0.5) * 0.95), cx, cy } }
+    return { op: P3O(x), dy: 0, sc: 0.5 + 0.5 * P3O((x - IL) / (1 - IL)), scM: 0.5 + 0.5 * P3O(x / (1 - IL)), j: YgI((x - 0.5) * 0.95), cx, cy } }
   // ---- the rest: once nothing here moves (movingAt), the caret is not up, no card waits to close, and nothing the frame
   // reads has changed (the pointer, the site's sound, night and watch, the search), the frame would draw the last one again
   // but for what runs on the clock for ever: the dancing signs (DANCE) and the neon's wave. Only those are drawn then, by
@@ -1257,14 +1314,37 @@ const ISLANDS = (site) => {
   const FAR = 160, far = () => OUT.every((s) => ptr.x < s.x0 - FAR || ptr.x > s.x1 + FAR || ptr.y < s.y0 - FAR || ptr.y > s.y1 + FAR)
   const restKey = (t) => `${far() ? 'far' : `${ptr.x}|${ptr.y}|${t - ptr.upT < 0.4}`}|${ptr.on}|${ptr.down}|${ptr.touch}|${site.sound.on()}|${site.sound.paused()}|${site.sound.vol()}|${!!site.night.get()}|${site.current()}|${onWatch()}|${query}|${showAll}|${sel}|${results.length}`
   const rest = (t, dt) => { for (const [I0, st] of DANCE) { const q = { ...st, t }, sk = stKey(q); if (I0.sk !== sk) { I0.sk = sk; I0.ic.set(q) } }
-    neon(t, dt); moving = false }
+    neon(t, dt); busyW = false }
   const CHK = Array.isArray(globalThis.__islRestCheck) ? globalThis.__islRestCheck : null, SITEV = {}
   if (CHK) { CHK.rest = 0; CHK.full = 0; for (const k of ['logoOp', 'hints', 'legal']) { const f = site[k]; site[k] = (...a) => { SITEV[k] = a.map((v) => Math.round(v * 1e3)).join(','); return f(...a) } } }
   // (the outlines to 1/1000 px: a spring 3 s after its last event is still a few 1e-6 px from its end, far under what the
   // GPU's floats and the pixels can show)
   const snap = () => root.outerHTML + '\n' + JSON.stringify(OUT, (k, v) => typeof v === 'number' ? Math.round(v * 1e3) / 1e3 : v) + '\n' + JSON.stringify(SITEV)
+  // ---- V50.7 a lone stall held, not jumped: iOS stops the page for ~0.25 s once, as the keyboard first comes up (the
+  // owner's reports: 5 of 10 V50 visits, always with the search's keyboard). Every motion here is a function of the clock,
+  // so the frame after such a stall jumped a quarter of a second along. When frames had been coming steadily (30 in a row
+  // under 0.1 s, on average under 0.06 s: the phone's rest draws 20 a second) and one gap of 0.15 … 0.6 s comes, over 4
+  // frames' worth, the clock here (and with it the events' times, now()) leaves that gap out but for one frame's worth: the
+  // islands stand still through the stall and go on from where they were. Only when something here moves at the time
+  // held to (movingW: the touch that opened the search counts; the scroll's bowstring does not), so a still moment, or the
+  // beta's breath, which holds this frame 300 ms at rest on purpose, is no stall; less than SHL left out is none. Longer
+  // gaps (a hidden tab) go on as before; a time handed in (the tests' own clocks) is used as it is ----
+  const SHL = 0.12
+  let OFF = 0
+  const STL = { n: 0, avg: 0, held: 0, ms: 0, ev: -Infinity, ex: 0 }
+  const clock = (ev = false) => { let c = performance.now() / 1000 - OFF; const gap = c - lastT
+    // (the frame's clock, not an event's: the stall comes after the touch that brings the keyboard. The step kept is one
+    // frame's, or up to the last event since the last frame if that is later; the rest of the gap, over SHL, is held)
+    if (!ev && lastT > 0 && STL.n >= 30 && STL.avg < 0.06 && gap > Math.max(0.15, 4 * STL.avg) && gap < 0.6) {
+      const keep = Math.max(STL.avg, STL.ev - lastT), ex = gap - keep
+      if (ex > SHL && movingW(c - ex)) { OFF += ex; c -= ex; STL.ex += ex; STL.n = 0; STL.held++; STL.ms = Math.round(ex * 1e3) } }
+    if (ev) STL.ev = c
+    return c }
   const frame = (tIn) => {
-    const t = tIn === undefined ? performance.now() / 1000 : tIn, dt = cl(t - lastT, 0, 0.1); lastT = t; tNow = t
+    const t = tIn === undefined ? clock() : tIn, gap = t - lastT, dt = cl(gap, 0, 0.1); lastT = t; tNow = t
+    if (tIn === undefined) { if (gap > 0 && gap < 0.1) { STL.avg = STL.n ? STL.avg * 0.9 + gap * 0.1 : gap; STL.n++ } else STL.n = 0 }
+    const real = gap + STL.ex; STL.ex = 0
+    sbStep(dt, real)
     if (G && !dirty && !perp && !fine && S.leaveT === null && !movingAt(t) && restKey(t) === RK) {
       rest(t, dt); if (!CHK) return false
       CHK.rest++; const a = snap(); full(t, 0); const b = snap(); if (a !== b) CHK.push({ t, a, b }); return true }
@@ -1272,7 +1352,7 @@ const ISLANDS = (site) => {
     full(t, dt); return true }
   const full = (t, dt) => {
     if (dirty || !G) relayout()
-    SG = (mv && movingCore(t)) || S.drag || RS.busy ? 8 : 2; fine = SG === 8; RAW = 0; NC = 0
+    SG = (mv && (movingCore(t) || SB.busy)) || S.drag || RS.busy ? 8 : 2; fine = SG === 8; RAW = 0; NC = 0
     FR++; NE.length = 0; DANCE.length = 0; perp = false; HITP = HITS; HITS = []; SHP = []
     sync(t); hovers(t)
     for (let i = S.later.length - 1; i >= 0; i--) if (t >= S.later[i][0]) { const f = S.later[i][1]; S.later.splice(i, 1); f(t) }
@@ -1291,7 +1371,8 @@ const ISLANDS = (site) => {
     let [x0, y0, x1, y1] = strB(IG.g, islG(t + DH).g, islG(t - DH).g).map(S2)
     const big = Math.max(kc, ac)
     // (its bend: the card's or a notice's cushion on the way, their landing's jelly, the rubber's bowstring)
-    const iBow = big > 0.001 || IG.k + IG.a > 0.001 || wMid(S.card, t, PRE, XC) + wMid(S.N, t, PRE, XA) + wMid(S.B, t, PRE, XA) > 0.001 ? bend((q) => islG(q).g, t, jel(S.card, t, PRE) + jel(S.N, t, PRE) + jel(S.B, t, PRE)) : null
+    const jI = jel(S.card, t, PRE) + jel(S.N, t, PRE) + jel(S.B, t, PRE)
+    const iBow = big > 0.001 || IG.k + IG.a > 0.001 || Math.abs(jI) > 1e-4 || wMid(S.card, t, PRE, XC) + wMid(S.N, t, PRE, XA) + wMid(S.B, t, PRE, XA) > 0.001 ? bend((q) => islG(q).g, t, jI) : null
     if (iBow && RS.busy) { const v = RS.v * kc * RUBL; iBow[2] += (IG.P > 0 ? 1 : 0.15) * v; iBow[0] -= (IG.P < 0 ? 1 : 0.15) * v }
     // ---- V50.6 the liquid on the phone's top row (one body, gid 1): the card's edge, reaching a circle, joins it (the neck)
     // and draws it in (mL, mR: the circle shrinks into the card on its own spring, its sign goes with it), and gives it back
@@ -1340,7 +1421,7 @@ const ISLANDS = (site) => {
     INB = [x0, y0 + GR.dy, x1, y1 + GR.dy]
     const C = GW.card
     if (k > 0.02) {
-      const c0 = cO(0), c1 = cO(1), c2 = cO(2), c3 = cO(3), c4 = cO(4), TM = S.muteT + T70
+      const c0 = cO(0), c1 = cO(1), c2 = cO(2), c3 = cO(3), c4 = cO(4), TM = S.muteT + TSW
       TX(C, 'c.title', 'AMBIENT · STUDIO', cX0 + MC, c6.tY, c0)
       { const q = swap(t, muted ? 'SEIKO SOUNDSCAPE' : 'SOUND OFF', muted ? 'SOUND OFF' : 'SEIKO SOUNDSCAPE', TM)
         TX(C, 'c.sub', q.s, cX0 + MC, c6.sY, { op: c1.op * q.op, dy: c1.dy + q.dy }, { c: q.s === 'SOUND OFF' ? ORANGE : SEC }) }
@@ -1423,7 +1504,7 @@ const ISLANDS = (site) => {
       if (t >= mb) wordSw(LW_, 'l.menu', t, 'CLOSE', 'MENU', mX, mY, mb, { op: mO })
       else if (t >= mT1) wordSw(LW_, 'l.menu', t, 'MENU', 'CLOSE', mX, mY, mT1, { op: mO })
       else wordSw(LW_, 'l.menu', t, 'CLOSE', 'MENU', mX, mY, wPrev(S.menu)[1], { op: mO })
-      P('sch', g.schP[0], CY, { hover: near(g.schP) * (1 - kSc) + cl(ss(-0.2, 0.15, t - sw0) - ss(0.15, 0.4, t - sw0)), back: backK(t) }, { sc: 1 - 0.1 * tapK('sch'), op: pOp })
+      P('sch', g.schP[0], CY, { hover: near(g.schP) * (1 - kSc), fold: schFold(t - sw0), back: backK(t) }, { sc: 1 - 0.1 * tapK('sch'), op: pOp })
       const sP = wPrev(S.srch), c = both(CO(t, sw0 + sp0, 0, sw1), CO(t, sP[0] + sp0, 0, sP[1])), c1 = both(CO(t, sw0 + sp0, 1, sw1), CO(t, sP[0] + sp0, 1, sP[1])), px = g.schP[0] + INK.search[2] + LG
       searchText(LW_, px, CY, c, c1, hq, qU, sw0 + sp0)
       const sOpen = wIsOpen(S.srch, t)
@@ -1474,7 +1555,7 @@ const ISLANDS = (site) => {
       const tgm = tG, o = 1, [aa, ab] = wLast(S.acct), ap = wPrev(S.acct), c = both(CO(t, aa + 0.12, 0, ab), CO(t, ap[0] + 0.12, 0, ap[1])), th2 = tgm[3] - tgm[1]
       mat(tgm[0], tgm[1], tgm[2] - tgm[0], th2, Math.min(th2, tgm[2] - tgm[0]) / 2, { op: o, tint: mix(0.6, 0.7, ss(0, 0.3, sT)), k: 'T', gid: gT, mk: kTq, bow: tBw }); setClip(GW.tip, sq(tgm[0], tgm[1], tgm[2] - tgm[0], th2, Math.min(th2, tgm[2] - tgm[0]) / 2))
       TX(GW.tip, 't.word', 'ACCOUNT', g.ttX1 - g.TTW / 2, g.ttY0 + g.TTH / 2, c, { al: 'c', op: pOp }) }
-    finish(t, dt); moving = movingAt(t); RK = restKey(t)
+    finish(t, dt); busyW = movingW(t); RK = restKey(t)
   }
 
   // ---- the phone's own controls: top row [search ◯] · island · [account ◯]; at the foot [heart³] [⠿] [bag¹] ----
@@ -1490,7 +1571,7 @@ const ISLANDS = (site) => {
     // Before, a search opened in the second the drop was settling stayed a circle, then jumped to the field)
     const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2, dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
     if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t, jel(S.srch, t, sp0)) })
-    P('sch', dL.cx, dL.cy, { hover: cl(ss(-0.2, 0.15, t - sw0) - ss(0.15, 0.4, t - sw0)), back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * dL.sc, op: pOp * dL.so })
+    P('sch', dL.cx, dL.cy, { fold: schFold(t - sw0), back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * dL.sc, op: pOp * dL.so })
     const sP = wPrev(S.srch), c = both(CO(t, sw0 + sp0, 0, sw1), CO(t, sP[0] + sp0, 0, sP[1])), c1 = both(CO(t, sw0 + sp0, 1, sw1), CO(t, sP[0] + sp0, 1, sP[1])), px = g.schP[0] + INK.search[2] + g.LG
     searchText(LW_, px, CY, c, c1, hq, qU, sw0 + sp0)
     if (wIsOpen(S.srch, t)) { hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp }); hit('sch', lg[0], lg[1], lg[0] + g.TD, lg[3], g.TD / 2, 'Close search', { op: pOp, expanded: true }); placeInput(lg[0] + g.TD, lg[1], lg[2] - 8, lg[3]) }
@@ -1658,7 +1739,7 @@ const ISLANDS = (site) => {
   // =====================================================================================================================
   // The site's state into the toggles; the pointer into the hover windows
   // =====================================================================================================================
-  const now = () => performance.now() / 1000
+  const now = () => clock(true)
   const bump = (t, d = 3) => { busyUntil = Math.max(busyUntil, t + d) }
   const known = new Set(site.watches.map((w) => w.slug))
   const load = (k) => { try { const a = JSON.parse(localStorage.getItem(k) || '[]'); return new Set(Array.isArray(a) ? a.filter((s) => known.has(s)) : []) } catch (e) { return new Set() } }
@@ -1807,8 +1888,12 @@ const ISLANDS = (site) => {
 
   // ---- busy: the page keeps its full frame rate while anything here moves (the shapes settle within ~3 s of their last event) ----
   const WINS = [S.card, S.N, S.B, S.menu, S.srch, S.res, S.acct, S.hov, S.dhov, S.heartH, S.hiW]
-  let moving = true
-  const movingAt = (t) => bulgeBusy || liqBusy || movingCore(t)
+  let busyW = true
+  // (V50.7: the scroll's bowstring keeps the islands drawing but is not "busy" for the site: the page's own regulator and
+  // its breaths go on as in V50.6 while the page scrolls; movingW, without it, also gates the stall hold. Only once the page
+  // has stopped and the glass still swings back (`bent`) does the site wait with a breath, which would hold it bent)
+  const movingW = (t) => bulgeBusy || liqBusy || movingCore(t)
+  const movingAt = (t) => SB.busy || movingW(t)
   const movingCore = (t) => { if (t < busyUntil || S.drag || RS.busy || S.later.length || (introT < Infinity && t - introT < 3)) return true
     const rc = (x) => x > t - 3
     for (const w of WINS) { const l = w.L[w.L.length - 1]; if (l && (rc(l[0]) || (l[1] !== Infinity && rc(l[1])))) return true }
@@ -1824,11 +1909,21 @@ const ISLANDS = (site) => {
     relayout: () => { dirty = true },
     // the site's way out when something here throws: the listeners and the elements go, the site's old buttons come back
     destroy: () => { AC.abort(); root.remove(); FROST?.remove() },
-    get busy() { return moving },
+    get busy() { return busyW },
+    // the page has stopped but the glass still swings back from the scroll's pull (its swing over 0.3 px, ≤ ~1.3 s): no
+    // breath now, it would hold it bent
+    get bent() { return SB.T === 0 && Math.hypot(SB.s, SB.v / (TAU * SBF)) > 0.3 },
     // something of the islands stands open (the card, a notice, the menu, the search, the account): the beta's HUD
     // steps out of their way
     get open() { const t = tNow; return wIsOpen(S.card, t) || wIsOpen(S.N, t) || wIsOpen(S.B, t) || wIsOpen(S.menu, t) || wIsOpen(S.srch, t) || wIsOpen(S.res, t) || wIsOpen(S.acct, t) },
+    // the same, one bit each (card, heart's notice, bag's notice, menu, search, results, account): the beta's report
+    // names which island was open when a frame came late (0 exactly when `open` is false)
+    get which() { const t = tNow; return (wIsOpen(S.card, t) ? 1 : 0) | (wIsOpen(S.N, t) ? 2 : 0) | (wIsOpen(S.B, t) ? 4 : 0) | (wIsOpen(S.menu, t) ? 8 : 0)
+      | (wIsOpen(S.srch, t) ? 16 : 0) | (wIsOpen(S.res, t) ? 32 : 0) | (wIsOpen(S.acct, t) ? 64 : 0) },
     get shapes() { return OUT },
+    // (V50.7: how many lone stalls the clock held, and the last one's ms: the beta's journal names them)
+    get held() { return STL.held },
+    get heldMs() { return STL.ms },
     get ptr() { return ptr },
   }
 }
@@ -47847,7 +47942,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.6", () => ni.report()) : null;
+  Os = ni ? new CC("V50.7", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -48009,9 +48104,17 @@ const __islU = globalThis.ISL_OK ? GLASSGL.alloc() : null,
       __islPut(Q.lens.finish.uniforms, __islU, Q.renderer.getPixelRatio() * (Q.lens.finishShare || 1), Q.view.vw, Q.view.vh);
       __islPut(Hn.u, __islU, Hn.renderer.getPixelRatio(), Hn.size.w, Hn.size.h);
       // the beta's HUD and settings button: out of the way while an island stands open (the HUD keeps counting)
-      const o = Isl.open;
+      // (V50.7: the journal names the islands, also when one gives way to another while open: menu → search)
+      const o = Isl.open, wm = Isl.which;
+      // (V50.7: a lone stall the islands' clock held, not jumped: its length, in the journal)
+      if (Isl.held !== __islHeld) (__islHeld = Isl.held), Io(`islands: held a stall of ${Isl.heldMs} ms`);
+      if (wm !== __islWhich) {
+        const was = __islWhich;
+        __islWhich = wm;
+        Io(wm ? `islands: ${was ? "now" : "open"} ${__islNames.filter((_, i) => wm & (1 << i)).join("+")}` : "islands: closed");
+      }
       if (o !== __islHud) {
-        __islHud = o, Io(`islands: ${o ? "open" : "closed"}`);
+        __islHud = o;
         const b = document.querySelector(".isl-set");
         ni && (ni.canvas.style.visibility = o ? "hidden" : ""), b && (b.style.visibility = o ? "hidden" : "");
       }
@@ -48037,7 +48140,10 @@ const __islU = globalThis.ISL_OK ? GLASSGL.alloc() : null,
     sb && (sb.style.visibility = "");
     _t.to([".sound", ".theme"], { y: 0, opacity: 1, duration: 1.2, stagger: 0.1, ease: "expo.out", force3D: !0 });
   };
-let __islHud = !1;
+let __islHud = !1,
+  __islWhich = 0,
+  __islHeld = 0;
+const __islNames = ["card", "fav", "bag", "menu", "search", "results", "account"];
 if (globalThis.ISL_OK)
   try {
     // (V50.6: the report says when the frost under the glass was left out for a test)
@@ -48067,6 +48173,9 @@ if (globalThis.ISL_OK)
         go: (i) => ic.go({ page: "watch", i }),
         home: () => ic.go({ page: "home" }),
         page: () => eA.page,
+        // (V50.7: the scroll at this frame's start, for the islands' bowstring)
+        scrollY: () => __islY,
+        scrollJumps: () => __islJump,
         // the wordmark's ink as laid out (the header's own intro moves .logo by a transform; offsets leave it out)
         logo: () => {
           const [x, y] = box(ui),
@@ -48095,6 +48204,28 @@ if (globalThis.ISL_OK)
         },
       };
     (Isl = ISLANDS(site)), document.documentElement.classList.add("has-isl");
+    // (V50.7, the report only) a single ~230 ms frame with 2–3 ms of script came in 4 of 9 iPhone visits of V50.x, each a
+    // visit where the search's keyboard came up 1–3 s later, and in none of 50 before the islands: the journal now says
+    // when the search field takes and loses the focus and when a finger was held (iOS's own long-press work: callout,
+    // selection), at most 30 lines of these
+    {
+      const inp = document.querySelector(".isl-in");
+      let n = 0,
+        down = -1,
+        dx = 0,
+        dy = 0;
+      const note = (s) => n < 30 && (n++, Io(s));
+      inp && (inp.addEventListener("focus", () => note("search field: focus")), inp.addEventListener("blur", () => note("search field: blur")));
+      addEventListener("pointerdown", (e) => void (e.pointerType !== "mouse" && ((down = performance.now()), (dx = e.clientX), (dy = e.clientY))), { passive: !0, capture: !0 });
+      // a finger held still (a drag of the carousel or the volume moves it: not listed; iOS cancels a held one without a place)
+      const up = (e) => {
+        if (down < 0 || e.pointerType === "mouse") return;
+        const s = (performance.now() - down) / 1e3,
+          c = e.type === "pointercancel";
+        (down = -1), s >= 0.45 && (c || Math.hypot(e.clientX - dx, e.clientY - dy) < 12) && note(`touch held ${s.toFixed(2)} s${c ? " (cancelled)" : ""}`);
+      };
+      addEventListener("pointerup", up, { passive: !0, capture: !0 }), addEventListener("pointercancel", up, { passive: !0, capture: !0 });
+    }
     // the beta's HUD under the row (44 → 60)
     ni && (ni.canvas.style.top = "60px");
   } catch (A) {
@@ -48521,7 +48652,8 @@ const N4 = 2e3,
       const still = !!st && qP(st),
         w = t - __br.pending;
       // (V50.3: never while the islands move: the breath holds their glass, and a panel stopped halfway is the stop seen)
-      if (!Isl?.busy && (still || w >= 1e3 || (w >= 500 && __br.run >= __br.runAt))) {
+      // (V50.7: nor while the page stands still and the islands' glass swings back from the scroll's pull: `bent`)
+      if (!Isl?.busy && !Isl?.bent && (still || w >= 1e3 || (w >= 500 && __br.run >= __br.runAt))) {
         const d = __br.fails ? 600 : 300;
         __br.done++,
           Object.assign(__br, { until: t + d, end: t + d, next: t + d + 8e3, stuck: 0, told: 0, pending: 0, quick: 0 }),
@@ -48745,6 +48877,10 @@ const D4 = 400,
   };
 let fg = !0;
 const pg = { y: 0 };
+// (V50.7: the page's scroll as it stood at the start of this frame, before anything here wrote: the islands' bowstring
+// reads it, so their read forces no layout)
+let __islY = 0,
+  __islJump = 0;
 // (V50.3, the owner: «плавно появляться, плавно выходить, плавно пропадать … без микростопов»: what the watch's page
 // reveals by the scroll follows the page between drawn frames too. The phone's own scroll moves the page at the
 // screen's rate, while those words and pictures moved only on drawn frames, 30 a second (20 at rest), so they stepped
@@ -48757,6 +48893,7 @@ const __tickScrub = () => {
 };
 let c2 = performance.now();
 const C4 = (A, t, e, n) => {
+    __islY = __sy();
     if (((fg = P4(n) && !b4(n)), !fg)) {
       __tickScrub(), l2();
       return;
@@ -49490,7 +49627,8 @@ const Dx = async (A) => {
   ZP = async () => {
     if (!oe) return;
     const A = oe;
-    (nf = !1), await A.unmount(), lA.scrollTo(0, { immediate: !0, force: !0 }), (oe = null);
+    // (V50.7: the islands' bowstring takes this jump to the top for no scroll)
+    (nf = !1), await A.unmount(), lA.scrollTo(0, { immediate: !0, force: !0 }), __islJump++, (__islY = __sy()), (oe = null);
   },
   cG = de === "phone" ? [2600, 2200, 1500] : [2100, 1700, 1e3],
   lG = async () => {
