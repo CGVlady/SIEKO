@@ -1277,14 +1277,17 @@ const ISLANDS = (site) => {
   // scroll to the top at once (site.scrollJumps counts those), forgets the speed and skips that frame and the next; a new
   // layout, or a step faster than any hand (SBJ px/s), only skips its frame, so a stalled frame mid-fling keeps the speed.
   // A pull under SBD px is none (a slow drift of the page keeps the islands at rest) ----
-  const SBM = 9, SBV = 1600, SBF = 1.6, SBZ = 0.45, SBN = 0.1, SBB = 0.45, SBQ = 0.5, SBD = 0.2, SBJ = 2.5e4
-  const SB = { s: 0, v: 0, y: NaN, vf: 0, T: 0, jf: 0, busy: false, key: '' }
+  const SBK = 0.045, SBM = 9, SBV = 1600, SBF = 1.6, SBZ = 0.45, SBN = 0.1, SBB = 0.45, SBQ = 0.5, SBD = 0.2, SBJ = 2.5e4
+  const SB = { s: 0, v: 0, y: NaN, vf: 0, T: 0, jf: 0, jt: 0, busy: false, key: '' }
   const sbStep = (dt, real) => { const y = site.scrollY ? +site.scrollY() || 0 : 0
     const key = `${site.page ? site.page() : ''}|${site.current ? site.current() : ''}|${site.scrollJumps ? site.scrollJumps() : 0}`
     const dy = y - SB.y, nk = key !== SB.key
-    const skip = nk || SB.jf > 0 || dirty || !(real > 0) || SB.y !== SB.y || Math.abs(dy) > SBJ * Math.max(real, 1 / 60)
+    // (V50.8) after a jump: the frame after it, and up to SBK s of real time (with the islands drawn between the drawn
+    // frames the frame after is a beat between, and the drawn one after that is skipped too, as at 30 a second)
+    if (!nk && dt > 0 && real > 0 && SB.jt > 0) SB.jt -= real
+    const skip = nk || SB.jf > 0 || SB.jt > 0 || dirty || !(real > 0) || SB.y !== SB.y || Math.abs(dy) > SBJ * Math.max(real, 1 / 60)
     SB.key = key; SB.y = y
-    if (nk) { SB.vf = 0; SB.jf = 2 }
+    if (nk) { SB.vf = 0; SB.jf = 2; SB.jt = SBK }
     if (!(dt > 0)) return
     if (SB.jf > 0) SB.jf--
     if (!skip) { SB.vf += (dy / real - SB.vf) * (1 - Math.exp(-real / 0.05)); if (Math.abs(SB.vf) < 0.5) SB.vf = 0 }
@@ -1910,6 +1913,8 @@ const ISLANDS = (site) => {
     // the site's way out when something here throws: the listeners and the elements go, the site's old buttons come back
     destroy: () => { AC.abort(); root.remove(); FROST?.remove() },
     get busy() { return busyW },
+    // something here moves or bends now: the site may draw the islands between its drawn frames (V50.8)
+    get live() { return busyW || SB.busy },
     // the page has stopped but the glass still swings back from the scroll's pull (its swing over 0.3 px, ≤ ~1.3 s): no
     // breath now, it would hold it bent
     get bent() { return SB.T === 0 && Math.hypot(SB.s, SB.v / (TAU * SBF)) > 0.3 },
@@ -41491,7 +41496,10 @@ class q7 {
       (o.uStill.value = 0),
       (dr.value.x = u),
       (this.hover.w = h),
-      (this.loupe.w = d);
+      (this.loupe.w = d),
+      // (V50.8) the snapshot leaves the haze, vignette, glints, glow and sharpening of the finish pass as it set them
+      // (the next render() sets them anew): the islands are not drawn again from it between two drawn frames
+      (this.drawn = !1);
     const f = this.stillOut;
     return new Promise((m) => {
       const g = new Uint8Array(n * i * 4);
@@ -41564,7 +41572,8 @@ class q7 {
   }
   resize() {
     const t = this.renderer.getDrawingBufferSize(new X()).multiplyScalar(this.base).round();
-    t.set(Math.max(1, t.x), Math.max(1, t.y)),
+    (this.drawn = !1), // (V50.8) the targets below are new and empty: nothing is drawn again from them
+      t.set(Math.max(1, t.x), Math.max(1, t.y)),
       this.scene.setSize(t.x, t.y),
       this.half.setSize(Math.max(1, Math.floor(t.x / 2)), Math.max(1, Math.floor(t.y / 2))),
       this.soft.setSize(Math.max(1, Math.round(t.x / this.div)), Math.max(1, Math.round(t.y / this.div))),
@@ -41628,6 +41637,8 @@ class q7 {
   }
   render(t, e, n, i) {
     const s = this.renderer;
+    // (V50.8: the camera and time the finish pass last drew with, for finishAgain)
+    (this.lastCam = e), (this.lastTime = n), (this.drawn = !0);
     (this.focus = Oe(this.pull, this.focusTo, 3.4, 0.95, i)), this.ripple.step(i);
     const o = Ui.clamp(this.scale * this.fast, 0.5, 1),
       r = Math.max(1, Math.round(this.scene.width * o)),
@@ -41726,6 +41737,19 @@ class q7 {
       v && s.setViewport(this.view),
       this.mark?.("dust"),
       this.over?.(s, e, n, this.finish.uniforms.uRegion.value);
+  }
+  // V50.8: the last frame's finish pass again (and its dust and portal), from the targets the scene, the blur and the
+  // glints left: only what changed in its uniforms since (the islands' glass) changes on the screen. The 3D is not drawn
+  finishAgain() {
+    if (!this.drawn) return !1;
+    const s = this.renderer;
+    (this.quad.material = this.finish), s.setRenderTarget(null);
+    const v = this.finishShare < 1;
+    v && (s.getViewport(this.view), s.setViewport(0, 0, this.view.z * this.finishShare, this.view.w * this.finishShare)),
+      s.render(this.quad, this.cam),
+      v && s.setViewport(this.view),
+      this.over?.(s, this.lastCam, this.lastTime, this.finish.uniforms.uRegion.value);
+    return !0;
   }
 }
 const wa = (A, t, e, n = 16777215) => {
@@ -43042,7 +43066,7 @@ class zj {
     this.waterFrame(t), this.lens.render(this.scene, this.camera, t, e);
   }
   renderBare(t = 0) {
-    this.waterFrame(t);
+    (this.lens.drawn = !1), this.waterFrame(t); // (V50.8) the lens's scene target is drawn over here
     const e = this.renderer,
       n = this.lens.target;
     (this.bareQuad ??= new re(
@@ -47942,7 +47966,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.7", () => ni.report()) : null;
+  Os = ni ? new CC("V50.8", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -48892,10 +48916,86 @@ const __tickScrub = () => {
   y !== __scrubY && ((__scrubY = y), oe.measure(y), m4.setTime(Date.now()), oe.scrub(y, oe.ctx.view.vh, m4));
 };
 let c2 = performance.now();
+// V50.8 (the owner, 12.12: «если на 60 будет лучше, то делай. Главное, чтобы по производительности было тоже все в
+// порядке»): at 30 a second (every other beat at 60 Hz, every 4th at 120 Hz) the islands also move on the beat between
+// two drawn frames: their outlines anew, then the wall and the finish pass drawn again from what the last drawn frame
+// left (the 3D, its blur and its glints are not drawn again). Only while they move or bend, and only once between two
+// drawn frames. The drawn frames are watched: if 3 of the last 30 drawn while this runs came a beat late (a gap of
+// 2.5-4.5 beats at every 2: a stall of the page, longer, is no cost of this), it stops for the visit and says so in the
+// journal. 30, not fewer: the sharpness regulator steps down from about 4 late in 30 drawn frames two seconds running,
+// so late frames spread thin (one in 8) must stop this first, not cost the picture its sharpness. Not where the
+// regulator reads a GPU timer and believes it (Chrome on a Mac, some Android phones; not Safari): the work drawn between
+// would be read into the next drawn frame's GPU time there (a Mac's timer counts the queue too) and step the sharpness
+// down ("card over") before any frame came late. And it stops for the visit if the sharpness steps down at all within
+// 2 s of a beat drawn between (the regulator's 7 % trial for late frames starts from 3 late in 120, too thin for the
+// window): at most one step of the regulator's own, which it takes back by itself, is ever spent on this. Nothing is
+// drawn between from a lens whose targets are new (a resize), drawn over (the bare frame) or whose finish pass a
+// snapshot has set (the watch page's cards): `drawn` is off until the next render(). ?isl60=0 on the address leaves it off. The report's note "isl60": frames drawn this way, the drawn frames
+// counted and how many came late.
+const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext && Vt.gpuBelieved, mid: -1, n: 2, used: !1, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN },
+  __i60Note = (now) => {
+    const t = performance.now();
+    (now || t - __i60.noted > 1e3) &&
+      ((__i60.noted = t),
+      Os?.note("isl60", `${__i60.frames} frames ${__i60.frames ? (__i60.ms / __i60.frames).toFixed(1) : 0} ms, drawn ${__i60.main} late ${__i60.late}${__i60.off ? ", off" : ""}`));
+  },
+  __i60Stop = (why) => {
+    if (!__i60.on) return;
+    (__i60.on = !1), (__i60.off = !0), Io(`islands 60: off for this visit, ${why}`), __i60Note(!0);
+  },
+  __isl60 = (A) => {
+    if (!__i60.on || !Isl || !st || typeof A != "number" || Gt.running || !Gt.scene || !Gt.lens || document.hidden) return;
+    const n = br(),
+      d = A - Qe.drawn;
+    if (n % 2 || n * Qe.beat < 25 || __i60.mid === Qe.drawn || d < (n / 2 - 0.5) * Qe.beat || d >= (n - 0.5) * Qe.beat) return;
+    if (performance.now() < __br.until || !Isl.live || __i60.gpu() || !Q.lens.drawn) return;
+    __i60.mid = Qe.drawn;
+    const t0 = performance.now();
+    try {
+      if (!Isl.frame()) return;
+      const p = Isl.ptr;
+      GLASSGL.pack(Isl.shapes, { ptr: p.on && (!p.touch || p.down) ? p : null, out: __islU, dpr: 1 });
+    } catch (e) {
+      __islOff(e);
+      return;
+    }
+    // the drawing alone: a failure here stops the islands' beats between, not the islands
+    try {
+      __islPut(Q.lens.finish.uniforms, __islU, Q.renderer.getPixelRatio() * (Q.lens.finishShare || 1), Q.view.vw, Q.view.vh);
+      __islPut(Hn.u, __islU, Hn.renderer.getPixelRatio(), Hn.size.w, Hn.size.h);
+      Gt.backdrop && Hn.renderer.render(Hn.scene, Hn.cam);
+      Q.lens.finishAgain();
+    } catch (e) {
+      __i60Stop(`it threw: ${String((e && e.message) || e).slice(0, 80)}`);
+      return;
+    }
+    const t1 = performance.now();
+    (__i60.frames++, (__i60.used = !0), (__i60.n = n), (__i60.last = t1), (__i60.ms += t1 - t0));
+    __i60.told || ((__i60.told = !0), Io("islands 60: on, between the drawn frames"));
+  },
+  // a drawn frame, s ms after the one before (f: the rAF stamp, true for a stall's fill, which is no gap): counted when
+  // the islands drew between the two, judged by the rhythm they drew under
+  __i60Main = (s, f) => {
+    if (f === !0) return;
+    // the sharpness stepped down within 2 s of a beat drawn between: stop, whatever the gaps say (the regulator's trial
+    // for late frames starts from 3 late in 120 drawn frames, which the window of 30 below does not see)
+    __i60.on && __i60.last > 0 && performance.now() - __i60.last < 2e3 && Vt.scale < __i60.scale - 1e-3 && __i60Stop(`the sharpness stepped down (${Vt.why}) while it ran`);
+    __i60.scale = Vt.scale;
+    if (!__i60.used) return;
+    __i60.used = !1;
+    const n = __i60.n,
+      late = s > (n + 0.5) * Qe.beat && s < (2 * n + 0.5) * Qe.beat,
+      w = __i60.win;
+    __i60.main++, late && __i60.late++, w.push(late ? 1 : 0), w.length > 30 && w.shift();
+    let k = 0;
+    for (const x of w) k += x;
+    k >= 3 && __i60Stop(`drawn frames late ${k} of the last ${w.length}`);
+    __i60Note(!1);
+  };
 const C4 = (A, t, e, n) => {
     __islY = __sy();
     if (((fg = P4(n) && !b4(n)), !fg)) {
-      __tickScrub(), l2();
+      __tickScrub(), l2(), __isl60(n);
       return;
     }
     lA.raf(A * 1e3), (pg.y = lA.isScrolling === "smooth" ? lA.scroll : __sy()), oe && nf && Gt.page && oe.measure(pg.y);
@@ -48939,6 +49039,7 @@ const G4 = () => {
     const i = performance.now(),
       s = (Qe.every > 1 || z4()) && n !== !0 ? i - Qe.prev : t;
     (Qe.prev = i),
+      __i60Main(s, n),
       ni?.begin(),
       f4(ne ? (s - (me.beats - Qe.every) * Qe.beat) / 1e3 / (br() / me.beats) : Math.max(s - (br() - Qe.every) * Qe.beat, 1) / 1e3),
       B4(s, i),
