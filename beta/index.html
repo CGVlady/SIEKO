@@ -769,7 +769,7 @@ const ISLANDS = (site) => {
   // ---- the springs: preset F («поэластичнее», round 21). Lead 190/15.2 (ζ 0.55), trail 90/11.4 (ζ 0.60), KAP 0.15: 70 %
   // at 0.146 s, 14.9 % over at 0.29 s, a 2.6 % dip back, within 2 % from 0.62 s; each release ramps over RT 50 ms, and
   // before it the moving edges draw back PA 2 % over PT 120 ms (the bowstring). f3c-x.js has the history of A–E ----
-  const PSP = { L: [190, 15.2], T: [90, 11.4], KAP: 0.15, PT: 0.06, RT: 0.05, TXT: { rise: 3, din: 0.5, st: 0.055, lead: 0.11, up: 3, dout: 0.16, ost: 0.02 },
+  const PSP = { L: [190, 15.2], T: [90, 11.4], KAP: 0.15, PT: 0.06, RT: 0.05, TXT: { rise: 3, din: 0.5, up: 3, dout: 0.16 },
     RUB: { D: 36, C: 0.55, LEAN: 3, VL: 1200, HZ: 2.6, Z: 0.28 }, PP: [5, 12, 1.5], KK: [1.8, 6.5, 0.55], GS: [130, 12.5], SR: [1.3, 0.5], BSG: 14 }
   const mkSp = ([k, c], RT = 0) => { const w = Math.sqrt(k), z = c / (2 * w); if (!RT) return (x) => sp(x, w, z)
     const wd = w * Math.sqrt(1 - z * z), r = (x) => x <= 0 ? 0 : x - 2 * z / w + Math.exp(-z * w * x) * ((2 * z / w) * Math.cos(wd * x) + ((2 * z * z - 1) / wd) * Math.sin(wd * x))
@@ -783,75 +783,71 @@ const ISLANDS = (site) => {
   const mixc = (a, b, k) => { const A = hex(a), B = hex(b); k = cl(k); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], k))).join(',')})` }
   const tReach = (spr, f) => { for (let i = 0; i <= 2000; i++) if (spr(i / 1000) >= f) return i / 1000; return 2 }
 
-  // ---- V50.6 the portfolio's motion (cgvlady.github.io/Avi; the owner: «все должно именно вот плюс-минус вот такими
-  // анимациями быть, открытиями»). A shape no longer moves on a spring but on one eased curve that lands exactly:
-  // opening ga = cubic-bezier(.2, 0, .25, 1) over 0.82 of MO (0.9 s), the rest of MO its sides' jelly (Yg below); closing
-  // eo = (.5, 0, .2, 1) from 0.06 to 0.92 of MCL (0.8 s). Each point of the outline has its own lag on the way: opening,
-  // the corners follow the middles of the sides LO of the way later; closing, the middles follow the corners LCL later; so
-  // the shape is convex both ways, a cushion, as a sheet of paper (the owner on the portfolio, R114: «просто выпуклое, как
-  // лист бумаги, и обратно тоже выпуклое»). The lags are on the clock, not on the eased value: each point lands on the
-  // curve's own soft end (no stop where a middle arrives); LO 0.08 and LCL 0.04 bow the sides as much as the portfolio's
-  // 0.17 and 0.11 of the eased way (0.2 and 0.12 of the travel at the most) ----
+  // ---- the closings: V50.6's portfolio motion (cgvlady.github.io/Avi; the owner: «все должно именно вот плюс-минус вот
+  // такими анимациями быть, открытиями»), one eased curve that lands exactly: eo = cubic-bezier(.5, 0, .2, 1) from 0.06
+  // to 0.92 of MCL (0.8 s), the middles of the sides following the corners LCL of the way later, so the shape stays a
+  // cushion on its way back (the owner on the portfolio, R114: «просто выпуклое, как лист бумаги, и обратно тоже
+  // выпуклое»). The openings: V50.10's spring below ----
   const bez = (x1, y1, x2, y2) => { const B = (a, b, u) => 3 * a * u * (1 - u) * (1 - u) + 3 * b * u * u * (1 - u) + u * u * u
     const dB = (a, b, u) => 3 * a * (1 - u) * (1 - u) + 6 * (b - a) * u * (1 - u) + 3 * (1 - b) * u * u
     return (x) => { if (!(x > 0)) return 0; if (x >= 1) return 1; let u = x
       for (let i = 0; i < 8; i++) { const e = B(x1, x2, u) - x, d = dB(x1, x2, u); if (Math.abs(e) < 1e-7 || Math.abs(d) < 1e-6) break; u = cl(u - e / d) }
       if (Math.abs(B(x1, x2, u) - x) > 1e-5) { let lo = 0, hi = 1; for (let i = 0; i < 40; i++) { u = (lo + hi) / 2; if (B(x1, x2, u) < x) lo = u; else hi = u } }
       return B(y1, y2, u) } }
-  const GA = bez(0.2, 0, 0.25, 1), EO = bez(0.5, 0, 0.2, 1), MO = 1.1, MCL = 0.8, LO = 0.12, LCL = 0.04
-  // (V50.7, the owner: «быстро как-то открывается и без натяжной тетивы»: an opening takes MO 1.1 s (was 0.9) and starts
-  // DL later, while its sides are drawn in like a bowstring (PL below); the middles lead the corners LO 0.12 (was 0.08),
-  // so the released sides fly out bowed)
-  const DL = 0.07
-  const oX = (x) => (x - DL) / (0.82 * MO), cX = (x) => (x - 0.06 * MCL) / (0.86 * MCL)
-  // one opening x s ago: its middles (M) and its corners (C); one closing the same
-  const oM = (x) => GA(oX(x) / (1 - LO)), oC = (x) => GA((oX(x) - LO) / (1 - LO))
+  const EO = bez(0.5, 0, 0.2, 1), MCL = 0.8, LCL = 0.04
+  const cX = (x) => (x - 0.06 * MCL) / (0.86 * MCL)
+  // ---- V50.10 the openings on one spring (the owner on V50.9: «непоследовательно … вместе, эластично при открытии … когда
+  // открылось оно, и такой челк происходит»). V50.7's draw before the release (the sides sagging in for 0.26 s before the
+  // box moved) and the landing's jelly (the sides sucked in 7.7 px within 5 frames at 0.95 s: the «челк») are gone. A
+  // shape now leaves at once on an underdamped spring, OF Hz and damping OZ (7 % past its place at 0.9 s, back by 1.3 s),
+  // and lands exactly at OE: past OE − OW the spring's last swing is laid to rest by a smootherstep, so position, speed and
+  // acceleration all come to their end together (no step where it stops). The middles of the sides ride the same spring
+  // OFM faster: they lead on the way out (the cushion, as before) and turn back first, so the sides breathe in once,
+  // 3.6 % of the way, as the corners come back: the jelly is the spring's own, smooth, not a curve of its own after the
+  // landing. A window may carry its own damping (w.z: the phone's search field, which has 12 px before the account) ----
+  const OF = 0.72, OZ = 0.64, OFM = 1.22, OE = 1.7, OW = 0.45
+  const s5 = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10) }
+  // past 1 the slope eases from 1 toward 0 (no more than a past 1), smooth at 1
+  const sKn = (s, a) => (s > 1 ? 1 + a * Math.tanh((s - 1) / a) : s)
+  const oS = (x, f, z) => !(x > 0) ? 0 : x >= OE ? 1 : 1 + (sp(x, TAU * f, z) - 1) * (1 - s5((x - (OE - OW)) / OW))
+  // one opening x s ago: its middles (M) and its corners (C); one closing the same (V50.6's eased curve, kept)
+  const oM = (x, z = OZ) => oS(x, OF * OFM, z), oC = (x, z = OZ) => oS(x, OF, z)
   const cC = (x) => EO(cX(x) / (1 - LCL)), cM = (x) => EO((cX(x) - LCL) / (1 - LCL))
-  // the landing's jelly (the portfolio's, R107: «бока ещё немного колышутся» after the landing): x s after it starts the
-  // sides sag in, spring back out and settle, −(x/JP)·e^(1 − x/JP)·sin 2π·JF·x; it starts from rest (no kick: the
-  // portfolio's own e^(−5t)·sin 16t over its 0.2 s is a 13 Hz shiver, fine for its 1 % breath, a jump at our sizes)
-  const JF = 2.8, JP = 0.1
-  // (V50.7: the draw before the release: x s after an opening its sides sag in, sin² over TPL, PLK of the jelly's unit;
-  // the release (the middles leading) carries them out past straight, and the landing twangs: the jelly slower (JF 2.8,
-  // was 3.5) and deeper (JK 0.02, was 0.012))
-  const TPL = 0.26, PLK = 0.9
-  const PL = (x) => x > 0 && x < TPL ? -PLK * Math.sin(Math.PI * x / TPL) ** 2 : 0
-  const Yg = (x) => x > 0 && x < 1 ? -(x / JP) * Math.exp(1 - x / JP) * Math.sin(TAU * JF * x) : 0
   // (the intro keeps V50.6's wobble, 3.5 Hz: the owner saw it in that video)
+  const JP = 0.1
   const YgI = (x) => x > 0 && x < 1 ? -(x / JP) * Math.exp(1 - x / JP) * Math.sin(TAU * 3.5 * x) : 0
   const P3O = (x) => 1 - (1 - cl(x)) ** 3, P2O = (x) => 1 - (1 - cl(x)) ** 2
 
-  // ---- one choreography for every transition: the shape moves first; its words follow once it is most of the way there
-  // (the portfolio's content at 0.45 of the opening), each whole: a fade and a TXT.rise px rise over TXT.din, power2.out,
-  // the first at once, the i-th (i > 0) TXT.lead + i·TXT.st later (the portfolio's 110 ms + 55 ms·i); closing, the words
-  // leave first (TXT.dout, power2.in)
-  // while the shape starts its way back. A word that changes in place leaves up, then the new one comes in ----
-  // (TSW: a word swapped in place, nothing opening (the card's SOUND OFF after a mute), keeps V50.6's 0.405 s)
-  const T70 = DL + 0.45 * MO, T90C = tReach(cC, 0.9), TSW = 0.405
-  const XOUT = 0, DIN = 0.2
+  // ---- V50.10 one choreography for every transition, all of it together (the owner: «непоследовательно … вместе»):
+  // what an island holds rides its glass, as if printed on a rubber sheet (its places mapped from the open shape onto the
+  // shape as it is now, their sizes kept), and comes in as one, every word, sign and button at once: from KI of the
+  // shape's way to KI + KD (k, its corners' progress), power2.out, never before 0.25 s of its window (a window opened again
+  // while its words were leaving brings them back over that, not in one frame). V50.9's words came one after another
+  // (110 ms + 55 ms each, from 0.45 of the way) and the card was whole only at 1.6 s. Closing, the words leave first
+  // (TXT.dout, power2.in) while the shape starts its way back. A word that changes in place leaves up, then the new one
+  // comes in ----
+  // (TSW: a word swapped in place, nothing opening (the card's SOUND OFF after a mute), keeps V50.6's 0.405 s; TIN: when
+  // the words are in for what goes on the clock (the caret's blink, the desk's MENU → CLOSE, the bag's dot))
+  const KI = 0.45, KD = 0.4, TIN = 0.35, T90C = tReach(cC, 0.9), TSW = 0.405
   const P2I = (x) => cl(x) ** 2
-  const TXT = PSP.TXT, XOn = (n) => 0.5 * TXT.ost * (n - 1), stI = (i) => i > 0 ? TXT.lead + TXT.st * i : 0
-  const XC = XOn(8), XA = XOn(3), XSR = XOn(2), XT = XOn(1)
-  const CO = (t, s0, i, w1) => { const a = P2O((t - s0 - T70 - stI(i)) / TXT.din), b = w1 === undefined ? 0 : P2I((t - w1 - TXT.ost * i) / TXT.dout)
-    return { op: a * (1 - b), dy: TXT.rise * (1 - a) - TXT.up * b } }
-  const ROW = (t, S, i, w1) => { const a = P2O((t - S - stI(i)) / TXT.din), b = P2I((t - w1 - TXT.ost * i) / TXT.dout)
-    return { op: a * (1 - b), dy: TXT.rise * (1 - a) - TXT.up * b } }
-  // the round buttons in a card (the portfolio's: .95 s power3.out from half their size, TXT.st·2 apart), with the words
-  const BTN = (t, s0, i, w1) => { const a = P3O((t - s0 - T70 - TXT.lead - 0.1 * i) / 0.95), b = w1 === undefined ? 0 : P2I((t - w1 - TXT.ost * (5 + i)) / TXT.dout)
-    return { op: a * (1 - b), sc: 0.5 + 0.5 * a, dy: 0 } }
+  const TXT = PSP.TXT
+  const CO = (k, t, s0, w1) => { const a = P2O((k - KI) / KD) * P2O((t - s0) / 0.25), b = w1 === undefined ? 0 : P2I((t - w1) / TXT.dout)
+    return { op: a * (1 - b), dy: 0 } }
+  // the round buttons in a card (glass discs): with the words, from 0.6 of their size
+  const BTN = (k, t, s0, w1) => { const c = CO(k, t, s0, w1); c.sc = 0.6 + 0.4 * c.op; return c }
   // words that leave while w opens and come back once it has nearly gone (the phone's hints under the menu, the desk's MENU
   // under the search): [op, dy]. Opened again while they were coming back, they leave from where they are (the last two
   // windows, the earlier one's value at the later one's start carried in)
-  const away1 = (a, b, xo, t, oc, dc) => { const Sx = b + xo + T90C
+  const away1 = (a, b, t, oc, dc) => { const Sx = b + T90C
     if (t < Sx) { const q = P2I((t - a) / TXT.dout); return [oc * (1 - q), dc * (1 - q) - TXT.up * q] }
     const q = P2O((t - Sx) / TXT.din); return [q, TXT.rise * (1 - q)] }
-  const away = (w, t, xo) => { const L = w.L, n = L.length; let c = [1, 0]
+  const away = (w, t) => { const L = w.L, n = L.length; let c = [1, 0]
     for (let i = Math.max(0, n - 2); i < n; i++) { const [a, b] = L[i]; if (t < a) break
-      c = away1(a, b, xo, i < n - 1 && t >= L[i + 1][0] ? L[i + 1][0] : t, c[0], c[1]) }
+      c = away1(a, b, i < n - 1 && t >= L[i + 1][0] ? L[i + 1][0] : t, c[0], c[1]) }
     return c }
 
   // ---- the windows: a list of [opened, closed) per thing (closed = ∞ while open); the shapes sum their step responses ----
-  const Wn = () => ({ L: [] })
+  const Wn = (z) => ({ L: [], z })
   const wOn = (w) => { const l = w.L[w.L.length - 1]; return !!l && l[1] === Infinity }
   const wLast = (w) => w.L[w.L.length - 1] || NEVER, wPrev = (w) => w.L[w.L.length - 2] || NEVER
   // (V50.6: reopened while its words were leaving, a thing's old words go on leaving their own way and the new ones come in
@@ -864,25 +860,21 @@ const ISLANDS = (site) => {
   // (a window whose close has long settled adds nothing: it goes; the last one stays for the words)
   const wPrune = (w, t) => { while (w.L.length > 1 && w.L[0][1] < t - 4) w.L.shift() }
   const win = (w, t) => { let v = 0; for (const [a, b] of w.L) v += spE(t - a) - spC(t - b); return Math.max(0, v) }
-  // (the shapes' windows on the eased curves: the corners' value, or the middles' while MID is set: bend() below)
+  // (the shapes' windows on the opening spring and the closing curve: the corners' value, or the middles' while MID is
+  // set: bend() below)
   let MID = false
-  const winQ = (w, t, pre = 0, xo = XOUT) => { let v = 0
-    for (const [a, b] of w.L) v += MID ? oM(t - a - pre) - cM(t - b - xo) : oC(t - a - pre) - cC(t - b - xo)
+  const winQ = (w, t, pre = 0) => { let v = 0; const z = w.z || OZ
+    for (const [a, b] of w.L) v += MID ? oM(t - a - pre, z) - cM(t - b) : oC(t - a - pre, z) - cC(t - b)
     return v }
-  const winS = (w, t, pre = 0, xo = XOUT) => Math.max(0, winQ(w, t, pre, xo))
-  const winE = (w, t, pre = 0, xo = XOUT) => { const v = winQ(w, t, pre, xo); return [v, v, v, v] }
+  const winS = (w, t, pre = 0) => Math.max(0, winQ(w, t, pre))
+  const winE = (w, t, pre = 0) => { const v = winQ(w, t, pre); return [v, v, v, v] }
   const winM = winQ
   // (the middles' own value: a shape that shows only once its corners move would pop its cushion in at once; it shows
   // from its middles' first move and goes with their last)
-  const wMid = (w, t, pre = 0, xo = XOUT) => { MID = true; const v = Math.abs(winQ(w, t, pre, xo)); MID = false; return v }
-  // the jelly after the openings that landed (not closed before), from 0.78 of MO (the portfolio's); JK of a side's length
-  const jel = (w, t, pre = 0) => { let v = 0; for (const [a, b] of w.L) { v += PL(t - a - pre); if (b > a + pre + DL + 0.78 * MO) v += Yg(t - a - pre - DL - 0.78 * MO) } return v }
-  // the bend of the box f(t) gives (x0 y0 x1 y1): its middles' box less its corners' (left, top, right, bottom; + out),
-  // and the jelly j along each side
-  const JK = 0.02
-  const bend = (f, t, j = 0) => { const c = f(t); MID = true; const m = f(t); MID = false
-    const jw = JK * j * (c[2] - c[0]), jh = JK * j * (c[3] - c[1])
-    return [c[0] - m[0] + jh, c[1] - m[1] + jw, m[2] - c[2] + jh, m[3] - c[3] + jw] }
+  const wMid = (w, t, pre = 0) => { MID = true; const v = Math.abs(winQ(w, t, pre)); MID = false; return v }
+  // the bend of the box f(t) gives (x0 y0 x1 y1): its middles' box less its corners' (left, top, right, bottom; + out)
+  const bend = (f, t) => { const c = f(t); MID = true; const m = f(t); MID = false
+    return [c[0] - m[0], c[1] - m[1], m[2] - c[2], m[3] - c[3]] }
   const knee = (e, d) => { const c = 0.08 * d; return c * Math.tanh(e / c) }
   const SMX = 0.035, SV = 1400, DH = 1 / 240
   const strB = (g, gp, gm, ax = 0.5) => { const v = g.map((_, i) => (gp[i] - gm[i]) / (2 * DH)), sx = Math.max(Math.abs(v[0]), Math.abs(v[2])), sy = Math.max(Math.abs(v[1]), Math.abs(v[3])), q = Math.hypot(sx, sy)
@@ -1026,7 +1018,7 @@ const ISLANDS = (site) => {
       const d = Math.max(safeIn(h, r, r1a - cY0, r1z - cY0, MC), safeIn(h, r, yy + INK[gk][1] - cY0, yy + INK[gk][3] - cY0, MC)), gx = cX0 + d - INK[gk][0]
       return { y0: cY0, yy, y1, r, d, gx, tx: gx + INK[gk][2] + LG, sx: cX1 - d, wl: cX0 + d - INK.sound[0], mr: cX1 - d - INK.themeD[2] } }
     const A6 = { theme: act('themeN'), bag: act('bag') }
-    G = { D, R, yT, yB, MC, PT, GG, GI, LG, IG, MHL, GAP, RH, PHO, BR, TD, BD, BGP, BUP, PHOm, GRP, REL, LIN, RC, MR, BP, iX0, iX1, sndP, thmP, lX0, schP, dotC, labXk, lWk, lW0, lW1, SRCH_W,
+    G = { D, R, yT, yB, r1b, MC, PT, GG, GI, LG, IG, MHL, GAP, RH, PHO, BR, TD, BD, BGP, BUP, PHOm, GRP, REL, LIN, RC, MR, BP, iX0, iX1, sndP, thmP, lX0, schP, dotC, labXk, lWk, lW0, lW1, SRCH_W,
       crT, bY0, bY1, bCY, bXs, favP, menP0, legTop: cr.wordsTop, rX0, rX1, rW0, phoP, PTR, bagP, savP, SWP, ROWS, NAMES, LEG, MW, mHt, mX0, mY0, rowY, mLX, gcX,
       TTH, TTW, ttX1, ttY0, sX0, sW, sY0, CW, cX0, cX1, c6, A6, MODE: mode }
     return G }
@@ -1049,7 +1041,7 @@ const ISLANDS = (site) => {
   const mk = (cls, par = root, tag = 'div') => { const e = document.createElement(tag); if (cls) e.className = cls; par.appendChild(e); return e }
   const LW_ = mk('isl-layer isl-w'), LI_ = mk('isl-layer isl-i'), LB_ = mk('isl-layer isl-b'), LH_ = mk('isl-layer isl-h')
   const grp = (par) => { const e = mk('isl-layer', par); e._clip = ''; return e }
-  const GW = { card: grp(LW_), menu: grp(LW_), res: grp(LW_), tip: grp(LW_) }, GIc = { card: grp(LI_), menu: grp(LI_) }
+  const GW = { card: grp(LW_), menu: grp(LW_), res: grp(LW_), tip: grp(LW_), srch: grp(LW_) }, GIc = { card: grp(LI_), menu: grp(LI_) }
   const setClip = (g, d) => { if (g._clip !== d) { g._clip = d; g.style.clipPath = d ? `path('${d}')` : '' } }
   // a cache of the last value written per element and property
   const put = (el, k, v) => { const c = el._c || (el._c = {}); if (c[k] !== v) { c[k] = v; el.style[k] = v } }
@@ -1086,6 +1078,7 @@ const ISLANDS = (site) => {
   // ---- a box (track, fill, knob, disc, highlight, caret): a = how opaque its own ground is (its halo is that strong) ----
   const box = (par, key, x, y, w, h, st, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004 || w < 0.3 || h < 0.3) return null
     if (GR.sc !== 1) { x = GX(x + w / 2) - w / 2; y = GY(y + h / 2) - h / 2; o = { ...o, sc: (o.sc === undefined ? 1 : o.sc) * GR.sc } }
+    if (GR.sq) o = { ...o, sc: (o.sc === undefined ? 1 : o.sc) * (1 - SBS * GR.sq) }
     const b = used(key, () => mkHide(mk('isl-box', par)))
     put(b.el, 'transform', `translate(${S2(x)}px,${S2(y + GR.dy)}px)` + (o.sc && Math.abs(o.sc - 1) > 1e-4 ? ` scale(${o.sc.toFixed(4)})` : ''))
     put(b.el, 'width', w.toFixed(2) + 'px'); put(b.el, 'height', h.toFixed(2) + 'px'); put(b.el, 'borderRadius', st.r); put(b.el, 'background', st.bg)
@@ -1114,7 +1107,7 @@ const ISLANDS = (site) => {
   const GSN = new Set(['sch', 'snd', 'thm', 'dots', 'heart', 'bag'])   // the signs of the row and the foot (GSC)
   const stKey = (q) => { let s = ''; for (const k in q) { const v = q[k]; s += k + (typeof v === 'number' ? v.toFixed(4) : v === undefined ? '-' : v) + '|' } return s }
   const P = (name, x, y, state, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004) return null
-    const I0 = ICO[name], ic = I0.ic, sc = (o.sc === undefined ? 1 : o.sc) * (GSN.has(name) ? GSC : 1) * GR.sc, rot = o.rot || 0
+    const I0 = ICO[name], ic = I0.ic, sc = (o.sc === undefined ? 1 : o.sc) * (GSN.has(name) ? GSC : 1) * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1), rot = o.rot || 0
     x = GX(x); y = GY(y)
     used('i:' + name, () => ({ show() {}, hide() { ic.el.style.display = 'none'; I0.ak = '' } }))
     const c = o.c || '#fff'; ic.color(c)
@@ -1127,7 +1120,7 @@ const ISLANDS = (site) => {
   // box's top), the number in lbl9 rolling to the next from T ----
   const badge = (key, gx, gy, s0, s1, T, t, bg, fg, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * GR.op; if (op < 0.004) return null
     gx = GX(gx); gy = GY(gy)
-    const w = Math.max(bw(s0), bw(s1)), x0 = S2(gx) + BOX_X, y0 = S2(gy + GR.dy) - BOX_Y, sc = (o.sc === undefined ? 1 : o.sc) * GR.sc
+    const w = Math.max(bw(s0), bw(s1)), x0 = S2(gx) + BOX_X, y0 = S2(gy + GR.dy) - BOX_Y, sc = (o.sc === undefined ? 1 : o.sc) * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1)
     const b = used(key, () => { const el = mk('isl-badge', LB_), tx = mk('isl-l9', el, 'span'); return { ...mkHide(el), tx } })
     put(b.el, 'transform', `translate(${x0}px,${y0}px)` + (Math.abs(sc - 1) > 1e-4 ? ` scale(${sc.toFixed(3)})` : '')); put(b.el, 'width', w + 'px'); put(b.el, 'background', bg); put(b.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
     const q = swap(t, s0, s1, T), k = t9(q.s); if (b.s !== q.s) { b.s = q.s; setLetters(b.tx, q.s) }
@@ -1153,15 +1146,15 @@ const ISLANDS = (site) => {
   const svSet = (s, v, t) => { if (Math.abs(v - s.v) > 1e-6) { s.L.push([t, v - s.v]); s.v = v } }
   const svAt = (s, t) => { let v = s.v0; for (const [a, d] of s.L) v += d * spL(t - a); return v }
   const svPrune = (s, t) => { if (s.L.length && s.L[s.L.length - 1][0] < t - 4) { s.v0 = s.v; s.L.length = 0 } }
-  const S = { card: Wn(), N: Wn(), B: Wn(), menu: Wn(), srch: Wn(), res: Wn(), acct: Wn(), hov: Wn(), dhov: Wn(), heartH: Wn(), hiW: Wn(),
+  const S = { card: Wn(), N: Wn(), B: Wn(), menu: Wn(), srch: Wn(0.78), res: Wn(), acct: Wn(), hov: Wn(), dhov: Wn(), heartH: Wn(), hiW: Wn(),
     mute: Tg(true), night: Tg(false), pause: Tg(false), favG: Tg(false), visB: Tg(false), visF: Tg(false), hasQ: Tg(false), green: Tg(false), back: Tg(false),
     hiY: Sv(0), resH: Sv(0), kicks: [], press: {}, drag: null, dragA: -1e9, dragB: -1e9, muteT: -1e9, leaveT: null,
     bag: { T: -1e9, add: true, n0: 0, n: 0, green0: false, inBag: false }, fav: { T: -1e9, add: true, n0: 0, n: 0, on: false }, nSw: null, bSw: null, hover: {}, later: [], acctTouch: false }
   const wIsOpen = (w, t) => { const l = w.L[w.L.length - 1]; return !!l && t < l[1] }
-  // open (or keep open) until `until`; a window whose words are still leaving (xo after its close) is taken back instead
+  // open (or keep open) until `until`
   // (opened again before its close has moved the shape (its corners start 0.06 of MCL after it): the close is taken back,
   // its words come back from the few % they had left)
-  const wOpenUntil = (w, t, until = Infinity, xo = XOUT) => { const l = w.L[w.L.length - 1]; if (l && t < l[1] + xo + 0.06 * MCL) { l[1] = until; return } w.L.push([t, until]) }
+  const wOpenUntil = (w, t, until = Infinity) => { const l = w.L[w.L.length - 1]; if (l && t < l[1] + 0.06 * MCL) { l[1] = until; return } w.L.push([t, until]) }
   const wCloseAt = (w, t) => { const l = w.L[w.L.length - 1]; if (l && l[1] > t) l[1] = Math.max(t, l[0] + 1e-3) }
   const kick = (t) => { let v = 0; for (const a of S.kicks) v += kickP(t - a); return v }
   // ---- the sound's rubber (V50.3, the owner: «нету живизны … оно должно быть очень сильно гибким, а оно как-то идёт»;
@@ -1188,8 +1181,8 @@ const ISLANDS = (site) => {
     if (!S.drag && Math.abs(RS.p) < 0.01 && Math.abs(RS.v) < 0.05) { RS.p = 0; RS.v = 0 }
     RS.t = t; RS.busy = !!S.drag || RS.p !== 0 || RS.v !== 0 }
   const rub = (t) => RS.p + RS.v * (t - RS.t)
-  // (the notices stand T70 − TSW longer than in V50.6 (0.16 s): their words come that much later, and keep their time)
-  const NH = 1.95 + T70 - TSW, BH = () => (PH ? 1.5 : 1.8) + T70 - TSW, XM = () => XOn(PH ? 5 : 3), SSP = () => PH ? 0 : XOn(1)
+  // (the notices stand as long as in V50.9: 0.16 s longer than in V50.6)
+  const NH = 2.11, BH = () => (PH ? 1.66 : 1.96)
   // the dots menu, phased: the grid turns first (a diamond half-way), a moment later the dots flow into ×; closing the reverse
   const spR = (x) => sp(x, TAU * PSP.SR[0], PSP.SR[1])
   const dotK = (w, t, pre = 0) => { let a = 0, b = 0; for (const [p, q] of w.L) { a += spR(t - p - pre) - spR(t - q - 0.09); b += spE(t - p - pre - 0.13) - spC(t - q) } return [Math.max(0, a), Math.max(0, b)] }
@@ -1200,8 +1193,8 @@ const ISLANDS = (site) => {
 
   // ---- the shapes as functions of t (the mockup's islG, lwG, mhG, ttG, lwP), so their speed is a difference of two ----
   const islG = (t) => { const g = G
-    const kq = winM(S.card, t, PRE, XC), nq = winM(S.N, t, PRE, XA), bq = winM(S.B, t, PRE, XA)
-    const kqE = winE(S.card, t, PRE, XC), nqE = winE(S.N, t, PRE, XA), bqE = winE(S.B, t, PRE, XA)
+    const kq = winM(S.card, t, PRE), nq = winM(S.N, t, PRE), bq = winM(S.B, t, PRE)
+    const kqE = winE(S.card, t, PRE), nqE = winE(S.N, t, PRE), bqE = winE(S.B, t, PRE)
     const k = Math.max(0, kq), aN = Math.max(0, nq), aB = Math.max(0, bq), a = aN + aB, wB = a > 1e-6 ? aB / a : 0, AT = g.A6.theme, AB = g.A6.bag
     // (both at once only while one gives way to the other: the shape goes between them, never jumps)
     const AA = wB <= 0 ? AT : wB >= 1 ? AB : { y0: mix(AT.y0, AB.y0, wB), y1: mix(AT.y1, AB.y1, wB), r: mix(AT.r, AB.r, wB), wl: mix(AT.wl, AB.wl, wB), mr: mix(AT.mr, AB.mr, wB) }
@@ -1214,14 +1207,14 @@ const ISLANDS = (site) => {
     x0 = mix(x0, g.cX0 + eL, kE[0]); x1 = mix(x1, g.cX1 + eR, kE[2]); y0 = mix(y0, g.c6.y0 + thin, kE[1]); y1 = mix(y1, g.c6.y1 - thin, kE[3]); r = mix(r, g.c6.r, cl(k))
     const W0 = g.iX1 - g.iX0, pin = (q, dw, dh) => { const e = q.map((v) => Math.max(0, -v)); x0 += knee(e[0] * dw, W0) / 2; x1 -= knee(e[2] * dw, W0) / 2; y0 += knee(e[1] * dh, g.D) / 2; y1 -= knee(e[3] * dh, g.D) / 2 }
     pin(kqE, g.cX1 - g.cX0 - W0, g.c6.y1 - g.c6.y0 - g.D); pin(nqE, g.cX1 - g.cX0 - W0, g.A6.theme.y1 - g.A6.theme.y0 - g.D); pin(bqE, g.cX1 - g.cX0 - W0, g.A6.bag.y1 - g.A6.bag.y0 - g.D)
-    return { g: [x0, y0, x1, y1], r, k, a, aN, aB, AA, hb, th, P, eR, eL } }
-  const lwG = (t) => { const g = G, xm = XM(), sp0 = SSP(), kM = winS(S.menu, t, 0, xm), kq = PH ? 0 : winQ(S.srch, t, sp0, XSR), kXc = cl(Math.max(kM, kq))
+    return { g: [x0, y0, x1, y1], r, k, a, aN, aB, AA, kE, aE, hb, th, P, eR, eL } }
+  const lwG = (t) => { const g = G, kM = winS(S.menu, t), kq = PH ? 0 : winQ(S.srch, t), kXc = cl(Math.max(kM, kq))
     const lwl = mix(g.lWk('MENU', kXc), g.lWk('CLOSE', kXc), cl(kM))
     return kq >= 0 ? lwl + (g.SRCH_W - lwl) * kq : lwl - knee(-kq * (g.SRCH_W - lwl), lwl) }
-  const mhG = (t) => G.mHt * mix(0.4, 1, winS(S.menu, t, 0, XM()))
-  const rsG = (t) => { const h = svAt(S.resH, t); return h * mix(0.4, 1, winS(S.res, t, 0, XM())) }
-  const ttG = (t) => G.TTW * mix(0.6, 1, cl(winS(S.acct, t, 0.03, XT)))
-  const lwP = (t) => { const g = G, kq = winQ(S.srch, t, SSP(), XSR), lw = g.TD
+  const mhG = (t) => G.mHt * mix(0.4, 1, winS(S.menu, t))
+  const rsG = (t) => { const h = svAt(S.resH, t); return h * mix(0.4, 1, winS(S.res, t)) }
+  const ttG = (t) => G.TTW * mix(0.6, 1, cl(winS(S.acct, t, 0.03)))
+  const lwP = (t) => { const g = G, kq = winQ(S.srch, t), lw = g.TD
     return kq >= 0 ? lw + (g.SWP - g.TD) * kq : lw - knee(-kq * (g.SWP - g.TD), g.TD) }
   // the glass bodies this frame (the GL passes refract the page through them): outline, opacity, how open (its tint)
   // (o.bow: the bend, left top right bottom px, + out; the intro's group adds its own. Each side's at most BOWK of its
@@ -1235,12 +1228,11 @@ const ISLANDS = (site) => {
       bw = bw ? bw.map((v, i) => (v + gb[i]) * GR.sc) : gb.map((v) => v * GR.sc) }
     if (GR.sc !== 1) { const xa = GX(x), ya = GY(y); w *= GR.sc; h *= GR.sc; r *= GR.sc; x = xa; y = ya }
     y += GR.dy
-    if (GR.sb) { const d = GR.sb, a = Math.abs(d), nx = (GR.away ? 1 : -1) * SBN * a
-      y -= GR.sd; if (GR.top) h += d; else { y += d; h -= d }
-      x += nx; w -= 2 * nx
-      if (GR.away) { const add = [0, 0, 0, 0]; add[GR.top ? 3 : 1] = SBB * a; bw = bw ? bw.map((v, i) => v + add[i]) : add } }
+    // (the scroll's pull: the body lower by SBH of it, about its middle, and its top and bottom drawn in at their middles)
+    if (GR.sq) { const q = GR.sq, dh = Math.min(SBH * q, 0.2 * h), add = [0, -SBW * q, 0, -SBW * q]; y += dh / 2; h -= dh
+      bw = bw ? bw.map((v, i) => v + add[i]) : add }
     const X0 = S2(x), Y0 = S2(y), X1 = S2(x + w), Y1 = S2(y + h)
-    const s = { id: o.k, x0: X0, y0: Y0, x1: X1, y1: Y1, r: Math.min(r, (X1 - X0) / 2, (Y1 - Y0) / 2), op, tint: o.tint === undefined ? 0.6 : o.tint, mk: o.mk || 0, gid: o.gid || 0, bow: null }
+    const s = { id: o.k, x0: X0, y0: Y0, x1: X1, y1: Y1, r: Math.min(r, (X1 - X0) / 2, (Y1 - Y0) / 2), op, tint: o.tint === undefined ? 0.6 : o.tint, mk: o.mk || 0, gid: o.gid || 0, bow: null, lk: o.lk || 0 }
     if (bw) { const L = [Y1 - Y0, X1 - X0, Y1 - Y0, X1 - X0], b = bw.map((v, i) => { const c = BOWK * L[i]; return c > 0.01 ? c * Math.tanh(v / c) : 0 })
       if (Math.abs(b[0]) + Math.abs(b[1]) + Math.abs(b[2]) + Math.abs(b[3]) > 0.02) s.bow = b }
     SHP.push(s); return s }
@@ -1264,21 +1256,24 @@ const ISLANDS = (site) => {
   // the middles of its sides IL of the way later (the cushion), and from half its way its sides wobble (the jelly, JKI of
   // a side's length))
   const IL = 0.05, JKI = 0.02
-  // ---- V50.7 the scroll's bowstring (round 22's sketch, the owner: «когда скроллится оно вверх или вниз, оно деформируется
-  // … как тетива натягивается»; Fable's numbers): each group hangs from its own screen edge (the top row from the top, the
-  // phone's foot from the bottom); its free edge follows the page's motion on a spring (SBF Hz, damping SBZ): the pull is
-  // −SBM·tanh(v / SBV) for the page's speed v px/s, so a hard flick bends no further than SBM px. Pulled away from its edge
-  // a group stretches (narrower by SBN of the bend a side, its free side bowed out SBB of it), pushed toward it it
-  // squashes (half the bend, wider); the middle of the screen bends most (1 − 0.6 u², u its centre across the window). The
-  // foot's words and signs go with the middle of their glass (half the bend), never resized; the top row's stay where they
-  // are, on the line of the SEIKO wordmark, which the site draws (the glass hangs from the top). Nothing pulls while an
-  // island stands open (the spring goes back to rest). The page's speed is taken over the real time between frames (not
-  // the clamped dt, nor the held clock below). A jump of the page is no speed: a new page or watch, or the site's own
-  // scroll to the top at once (site.scrollJumps counts those), forgets the speed and skips that frame and the next; a new
-  // layout, or a step faster than any hand (SBJ px/s), only skips its frame, so a stalled frame mid-fling keeps the speed.
-  // A pull under SBD px is none (a slow drift of the page keeps the islands at rest) ----
-  const SBK = 0.045, SBM = 9, SBV = 1600, SBF = 1.6, SBZ = 0.45, SBN = 0.1, SBB = 0.45, SBQ = 0.5, SBD = 0.2, SBJ = 2.5e4
-  const SB = { s: 0, v: 0, y: NaN, vf: 0, T: 0, jf: 0, jt: 0, busy: false, key: '' }
+  // ---- the scroll's pull (V50.7's bowstring, round 22's sketch, the owner: «когда скроллится оно вверх или вниз, оно
+  // деформируется … как тетива натягивается»; V50.10, the owner: «когда мы скроллим на второй странице, это должно и на
+  // первой быть … Только островки смещаются. Должно как-то все смещаться, и то, что в островках находится … должно
+  // сжиматься, а не больше становиться … Именно середина должна сжиматься»). The page's speed v px/s (on the home page the
+  // row of watches turning, site.spin(), as px/s along it) pulls a spring (SBF Hz, damping SBZ) toward −SBM·tanh(v / SBV):
+  // a hard flick no further than SBM px. Every group goes with the page by SBO of the pull, all it holds with it (glass,
+  // signs, words, badges, the hits, and the SEIKO wordmark, site.logoShift); the top row no further up than its gap to the
+  // window's top allows. Its glass is pressed, not stretched (V50.7's grew taller toward the pull): lower by SBH of the
+  // pull about its middle, its top and bottom drawn in at their middles by SBW of it (the waist), its width kept; its
+  // signs a little smaller (SBS a px; the words keep their size). The middle of the screen most (1 − 0.6 u², u its centre
+  // across the window). Nothing pulls while an island stands open (the spring goes back to rest). The page's speed is
+  // taken over the real time between frames (not the clamped dt, nor the held clock below). A jump of the page is no
+  // speed: a new page or watch, or the site's own scroll to the top at once (site.scrollJumps counts those), forgets the
+  // speed and skips that frame and the next; a new layout, or a step faster than any hand (SBJ px/s), only skips its
+  // frame, so a stalled frame mid-fling keeps the speed. A pull under SBD px is none (a slow drift of the page keeps the
+  // islands at rest) ----
+  const SBK = 0.045, SBM = 9, SBV = 1600, SBF = 1.6, SBZ = 0.45, SBD = 0.2, SBJ = 2.5e4, SBO = 0.5, SBH = 0.4, SBW = 0.5, SBS = 0.006
+  const SB = { s: 0, v: 0, y: NaN, vf: 0, T: 0, jf: 0, jt: 0, busy: false, key: '', spun: false }
   const sbStep = (dt, real) => { const y = site.scrollY ? +site.scrollY() || 0 : 0
     const key = `${site.page ? site.page() : ''}|${site.current ? site.current() : ''}|${site.scrollJumps ? site.scrollJumps() : 0}`
     const dy = y - SB.y, nk = key !== SB.key
@@ -1292,15 +1287,18 @@ const ISLANDS = (site) => {
     if (SB.jf > 0) SB.jf--
     if (!skip) { SB.vf += (dy / real - SB.vf) * (1 - Math.exp(-real / 0.05)); if (Math.abs(SB.vf) < 0.5) SB.vf = 0 }
     const open = wIsOpen(S.card, tNow) || wIsOpen(S.N, tNow) || wIsOpen(S.B, tNow) || wIsOpen(S.menu, tNow) || wIsOpen(S.srch, tNow) || wIsOpen(S.res, tNow) || wIsOpen(S.acct, tNow)
-    let T = open ? 0 : -SBM * Math.tanh(SB.vf / SBV); if (Math.abs(T) < SBD) T = 0
-    SB.T = T
+    const sp = site.spin ? +site.spin() || 0 : 0
+    let T = open ? 0 : -SBM * Math.tanh((SB.vf + sp) / SBV); if (Math.abs(T) < SBD) T = 0
+    SB.T = T; if (T !== 0) SB.spun = Math.abs(sp) > Math.abs(SB.vf)   // (whose pull it is, kept while it swings back)
     const w = TAU * SBF, n = Math.max(1, Math.ceil(dt / 0.004)), h = Math.min(dt, 0.1) / n
     for (let k = 0; k < n; k++) { SB.v += (w * w * (T - SB.s) - 2 * SBZ * w * SB.v) * h; SB.s += SB.v * h }
     if (Math.abs(SB.s) < 0.02 && Math.abs(SB.v) < 0.2 && T === 0) { SB.s = 0; SB.v = 0 }
     SB.busy = SB.s !== 0 || T !== 0 }
+  // (the group's share: its offset in dy, its press in sq; sgn < 0 a group of the top row)
   const sbG = (gr, sgn, cx) => { if (!SB.s) return gr
-    const u = cl((cx - W / 2) / (W / 2), -1, 1), S0 = SB.s * (1 - 0.6 * u * u), top = sgn < 0, away = top ? S0 > 0 : S0 < 0, d = away ? S0 : SBQ * S0
-    const c = top ? 0 : d / 2; gr.dy += c; gr.sd = c; gr.sb = d; gr.top = top; gr.away = away; return gr }
+    const u = cl((cx - W / 2) / (W / 2), -1, 1), S0 = SB.s * (1 - 0.6 * u * u), c = Math.max(1, G.yT - 1)
+    let off = SBO * S0; if (sgn < 0 && off < 0) off = -c * Math.tanh(-off / c)
+    gr.dy += off; gr.sq = Math.abs(S0); return gr }
   const gi = (t, i, sgn = -1, cx = 0, cy = 0) => sbG(gi0(t, i, sgn, cx, cy), sgn, cx)
   const gi0 = (t, i, sgn = -1, cx = 0, cy = 0) => { const x = (t - introT - 0.1 * i) / 0.95
     if (x >= 1.6) return { op: 1, dy: 0, sc: 1, scM: 1, j: 0, cx, cy }
@@ -1362,123 +1360,141 @@ const ISLANDS = (site) => {
     rubStep(t, dt); liqBusy = false; const ldt = Math.min(dt || 0, 0.1)
     const g = G, { R, yT, yB, MC, GG, LG, MHL, RH, BR, c6, cX0, cX1, lX0, rX0, rX1, mX0, mY0, MW, MR } = g
     const m = tgAt(S.mute, t), nS = tgAt(S.night, t), pz = tgAt(S.pause, t), lv = site.sound.vol(), muted = S.mute.v
-    const dk = ss(0, 0.15, t - S.dragA) * (1 - ss(0, 0.25, t - S.dragB)), fl = lv * (1 - cl(m)), xm = XM(), sp0 = SSP()
+    const dk = ss(0, 0.15, t - S.dragA) * (1 - ss(0, 0.25, t - S.dragB)), fl = lv * (1 - cl(m))
     const IG = islG(t), k = IG.k, kc = cl(k), aN = IG.aN, aB = IG.aB, a = IG.a, ac = cl(a), AA = IG.AA, th = IG.th
-    const cw = wLast(S.card), cp = wPrev(S.card), sO = cw[0] + PRE, cO = (i) => both(CO(t, sO, i, cw[1]), CO(t, cp[0] + PRE, i, cp[1]))
+    const cw = wLast(S.card), cp = wPrev(S.card), sO = cw[0] + PRE
     // (V50.6, the owner: «те другие моменты не пропадают, они сливаются вместе»: nothing steps aside or fades any more; the
     // phone's circles stay, and the island and the search field draw them in: one liquid body, below)
     const pOp = 1
 
     // ================= the island =================
     GR = gi(t, 1, -1, (g.iX0 + g.iX1) / 2, CY)
+    if (site.logoShift) site.logoShift(GR.dy)
     let [x0, y0, x1, y1] = strB(IG.g, islG(t + DH).g, islG(t - DH).g).map(S2)
     const big = Math.max(kc, ac)
-    // (its bend: the card's or a notice's cushion on the way, their landing's jelly, the rubber's bowstring)
-    const jI = jel(S.card, t, PRE) + jel(S.N, t, PRE) + jel(S.B, t, PRE)
-    const iBow = big > 0.001 || IG.k + IG.a > 0.001 || Math.abs(jI) > 1e-4 || wMid(S.card, t, PRE, XC) + wMid(S.N, t, PRE, XA) + wMid(S.B, t, PRE, XA) > 0.001 ? bend((q) => islG(q).g, t, jI) : null
+    // (its bend: the card's or a notice's cushion on the way, the rubber's bowstring)
+    const iBow = big > 0.001 || IG.k + IG.a > 0.001 || wMid(S.card, t, PRE) + wMid(S.N, t, PRE) + wMid(S.B, t, PRE) > 0.001 ? bend((q) => islG(q).g, t) : null
     if (iBow && RS.busy) { const v = RS.v * kc * RUBL; iBow[2] += (IG.P > 0 ? 1 : 0.15) * v; iBow[0] -= (IG.P < 0 ? 1 : 0.15) * v }
     // ---- V50.6 the liquid on the phone's top row (one body, gid 1): the card's edge, reaching a circle, joins it (the neck)
     // and draws it in (mL, mR: the circle shrinks into the card on its own spring, its sign goes with it), and gives it back
     // as the card leaves: the circle comes out of the edge, the neck stretches and lets go, the drop swells once and settles.
-    // The search field, stretching over the island, draws the island in the same way (mI: it shrinks into the field toward
-    // its left end; its signs and the logo go with it) ----
-    const LQ = { mL: 0, mR: 0, kL: 0, kR: 0, mI: 0, kI: 0 }
-    if (PH) { const lw = lwP(t), shut = lw < g.TD + 1, gate = ss(0.02, 0.1, big)
+    // V50.10 the search field and the island (the owner: «как поиск открывается и пропадают другие моменты, и как оно
+    // сливается … намного красивее»; V50.9 squashed the island into the field on a spring of its own: its signs gone at
+    // 0.5 s, its body at 0.6 s in one frame, back for two frames at 0.9 s as that spring swung). Now the island is a
+    // function of where the field's end e is, nothing of its own that could lag or swing: the field comes, a neck joins the
+    // two (kI, LQK while they meet, gone once their round ends lie one in the other: coincident straight edges would swell
+    // by k / 4), and from the touch the two are one body (gI: one group, its union hard once the neck is gone) whose far
+    // end goes on from the island's end to the field's (mI, the field's end across the island: the outer end never stands
+    // while the field's own end runs through the island); the island takes the field's lens as they join (lm), so the
+    // field's end inside it is no crease. The island's signs and the wordmark fade as the field's end passes over each
+    // (cov), and the island is left out once the field's end is its own. Closing, all of it the other way ----
+    const LQ = { mL: 0, mR: 0, kL: 0, kR: 0, mI: 0, kI: 0, gI: 0, lm: 0 }, cov = [0, 0, 0]
+    if (PH) { const lw = lwP(t), shut = lw < g.TD + 1, gate = ss(0.02, 0.1, big), e = g.lX0 + lw, eF = g.lX0 + g.SWP, gI = g.iX0 - e
       // (drawn in as the edge comes over it; given back as soon as its body closes and the words have left (its shape
       // turns back then): the drop is whole again inside the body before the edge leaves it, and comes out of the edge)
-      const held = (w, xo) => { const [p, q] = wLast(w); return t >= p && t < q + xo }, cardOn = held(S.card, XC) || held(S.N, XA) || held(S.B, XA)
+      const held = (w) => { const [p, q] = wLast(w); return t >= p && t < q }, cardOn = held(S.card) || held(S.N) || held(S.B)
       // the neck: whole while the edge is near the drop (outside, or over its near half), gone where the edge is deep over it
       // (two outlines one on another would swell by k / 4 there); 8 px at the most past it
       const neck = (gap, w) => (1 - ss(0, 2 * LQK, gap)) * (1 - ss(0.5 * w, w, -gap))
-      LQ.mI = liq('I', held(S.srch, XSR) ? ss(0.05, 0.55, (g.lX0 + lw - g.iX0) / (g.iX1 - g.iX0)) : 0, ldt)
-      // (never under 0.4 of the reach while the two overlap: with none, the field's end over the island is a crease, a line
-      // across the glass)
-      LQ.kI = LQK * Math.max(neck(g.iX0 - (g.lX0 + lw), 80), 0.4) * ss(0, 6, lw - g.TD)
+      // (only once the field grows out of its circle: at rest on a narrow phone the circle and the island are 10 … 45 px
+      // apart, near enough for a neck of their own)
+      const grow = ss(0, 6, lw - g.TD)
+      LQ.mI = cl((e - g.iX0) / (eF - g.iX0)); LQ.kI = LQK * (1 - ss(0, 2 * LQK, gI)) * (1 - ss(16, 56, -gI)) * grow
+      LQ.gI = gI < 2 * LQK && LQ.mI < 1 && grow > 0 ? 1 : 0; LQ.lm = ss(-LQK / 2, LQK / 2, -gI) * grow
+      if (LQ.mI > 0) x1 += (eF - g.iX1) * LQ.mI
+      const ce = e - 8; cov[0] = ss(g.sndP[0] - 12, g.sndP[0] + 12, ce); cov[1] = ss(LOGI[0] - 12, LOGI[1], ce); cov[2] = ss(g.thmP[0] - 12, g.thmP[0] + 12, ce)
       const oL = g.lX0 + g.TD - x0, oR = x1 - g.rX0
       LQ.mL = liq('L', shut && cardOn ? ss(0, 0.7 * g.TD, oL) : 0, ldt); LQ.mR = liq('R', cardOn ? ss(0, 0.7 * g.TD, oR) : 0, ldt)
       LQ.kL = mix(8, LQK, neck(-oL, g.TD)) * gate * (shut ? 1 : 0)
       LQ.kR = mix(8, LQK, neck(-oR, g.TD)) * gate
       // (a drop all the way in is not drawn: no body to join, no group of one; phoneBars leaves it out from the same 0.95,
       // else a 2 px dot of its own over the card for a few frames)
-      if (LQ.mL > 0.95) LQ.kL = 0; if (LQ.mR > 0.95) LQ.kR = 0; if (LQ.mI >= 0.98) LQ.kI = 0
-      const m = Math.max(LQ.mI, -0.08)
-      if (Math.abs(m) > 1e-3) { const h = y1 - y0, cy = (y0 + y1) / 2, hh = h * (1 - 0.35 * Math.max(m, 0)) / 2; x1 = x0 + h + (x1 - x0 - h) * (1 - m); y0 = cy - hh; y1 = cy + hh } }
-    const iOp = PH ? 1 - ss(0, 0.45, LQ.mI) : 1, iG = LQ.kL + LQ.kR + LQ.kI > 0 ? 1 : 0
-    site.logoOp(iOp)
+      if (LQ.mL > 0.95) LQ.kL = 0; if (LQ.mR > 0.95) LQ.kR = 0 }
+    const iG = LQ.kL + LQ.kR + LQ.kI > 0 || LQ.gI ? 1 : 0, opS = 1 - cov[0], opT = 1 - cov[2]
+    site.logoOp(1 - cov[1])
     const r = Math.min(IG.r, (x1 - x0) / 2, (y1 - y0) / 2)
-    if (LQ.mI < 0.98) mat(x0, y0, x1 - x0, y1 - y0, r, { tint: mix(0.6, 0.74, big), k: 'isl', gid: iG, mk: Math.max(LQ.kL, LQ.kR, LQ.kI), bow: iBow })
+    if (LQ.mI < 1) mat(x0, y0, x1 - x0, y1 - y0, r, { tint: mix(0.6, 0.74, big), k: 'isl', gid: iG, mk: Math.max(LQ.kL, LQ.kR, LQ.kI), bow: iBow, lk: LQ.lm })
     hit('isl', x0, y0, x1, y1, r, '', { body: 1, op: LQ.mI < 0.5 ? 1 : 0 })
+    // (the signs ride the rim, past their place with it while the card or a notice overshoots)
     let sx = g.sndP[0], mx = g.thmP[0]
     if (a > 0.001) { sx = mix(sx, AA.wl, a); mx = mix(mx, AA.mr, a) }
-    sx = mix(sx, c6.wl, kc); mx = mix(mx, c6.mr, kc)
+    if (k > 0.001) { sx = mix(sx, c6.wl, k); mx = mix(mx, c6.mr, k) }
     sx = Math.max(sx, x0 + g.sndP[0] - S2(g.iX0)); mx = Math.min(mx, x1 - (S2(g.iX1) - g.thmP[0]))   // the rim carries the glyphs
     const hS = near(g.sndP) * (1 - kc), hT = near(g.thmP) * (1 - ac), dance = pz < 0.5 && cl(m) < 0.999
-    P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS }, { sc: 1 - 0.1 * tapK('snd'), op: iOp })
-    P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3) }, { sc: 1 - 0.1 * tapK('thm'), op: iOp })
-    if (big < 0.5) { hit('snd', x0, y0, LOGI[0] - 6, y1, r, 'Sound', { op: iOp, expanded: false }); hit('thm', LOGI[1] + 6, y0, x1, y1, r, S.night.v ? 'Light version' : 'Dark version', { op: iOp, pressed: S.night.v }) }
-    else { hit('snd', sx - 18, CY - 18, sx + 18, CY + 18, 18, 'Close sound', { op: iOp, expanded: true }); hit('thm', mx - 18, CY - 18, mx + 18, CY + 18, 18, S.night.v ? 'Light version' : 'Dark version', { op: iOp, pressed: S.night.v }) }
+    P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS }, { sc: 1 - 0.1 * tapK('snd'), op: opS })
+    P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3) }, { sc: 1 - 0.1 * tapK('thm'), op: opT })
+    if (big < 0.5) { hit('snd', x0, y0, LOGI[0] - 6, y1, r, 'Sound', { op: opS, expanded: false }); hit('thm', LOGI[1] + 6, y0, x1, y1, r, S.night.v ? 'Light version' : 'Dark version', { op: opT, pressed: S.night.v }) }
+    else { hit('snd', sx - 18, CY - 18, sx + 18, CY + 18, 18, 'Close sound', { op: opS, expanded: true }); hit('thm', mx - 18, CY - 18, mx + 18, CY + 18, 18, S.night.v ? 'Light version' : 'Dark version', { op: opT, pressed: S.night.v }) }
 
-    // ---- the Live Activity card: its rows follow the shape one after another, each whole ----
+    // ---- the Live Activity card: all it holds rides the shape and comes in at once (CO above) ----
     const cardOn = k > 0.02 || aN > 0.02 || aB > 0.02, CL = cardOn ? sq(x0, y0 + GR.dy, x1 - x0, y1 - y0, r) : ''
     setClip(GW.card, CL); setClip(GIc.card, CL)
     INB = [x0, y0 + GR.dy, x1, y1 + GR.dy]
     const C = GW.card
+    // the ride: an open shape's places (x across cX0 … cX1, y from the logo row's foot r1b to its bottom y1) onto the box
+    // the glass's edges give now, the card's and the notices' together (islG's kE, aE: one taking over from another keeps
+    // its width, the words do not squeeze into it), past it while it overshoots; the rubber's pull comes on top, as before
+    const ride = (y1) => { const { kE, aE } = IG, bx0 = mix(mix(g.iX0, cX0, aE[0]), cX0, kE[0]), bx1 = mix(mix(g.iX1, cX1, aE[2]), cX1, kE[2])
+      const by1 = mix(mix(yB, AA.y1, aE[3]), c6.y1, kE[3]), sX = (bx1 - bx0) / (cX1 - cX0), sY = (by1 - g.r1b) / (y1 - g.r1b)
+      return [(x) => bx0 + (x - cX0) * sX, (y) => g.r1b + (y - g.r1b) * sY] }
     if (k > 0.02) {
-      const c0 = cO(0), c1 = cO(1), c2 = cO(2), c3 = cO(3), c4 = cO(4), TM = S.muteT + TSW
-      TX(C, 'c.title', 'AMBIENT · STUDIO', cX0 + MC, c6.tY, c0)
+      const c = both(CO(k, t, sO, cw[1]), CO(k, t, cp[0] + PRE, cp[1])), TM = S.muteT + TSW, [RX, RY] = ride(c6.y1)
+      TX(C, 'c.title', 'AMBIENT · STUDIO', RX(cX0 + MC), RY(c6.tY), c)
       { const q = swap(t, muted ? 'SEIKO SOUNDSCAPE' : 'SOUND OFF', muted ? 'SOUND OFF' : 'SEIKO SOUNDSCAPE', TM)
-        TX(C, 'c.sub', q.s, cX0 + MC, c6.sY, { op: c1.op * q.op, dy: c1.dy + q.dy }, { c: q.s === 'SOUND OFF' ? ORANGE : SEC }) }
+        TX(C, 'c.sub', q.s, RX(cX0 + MC), RY(c6.sY), { op: c.op * q.op, dy: q.dy }, { c: q.s === 'SOUND OFF' ? ORANGE : SEC }) }
       // the slider: a hairline track, a white fill and a white dot; under the finger they thicken; pulled past an end the
       // track stretches with the card like a rubber band and thins, then springs back with it
       const sq = cl(Math.abs(IG.P) / 12), thk = mix(2.5, 4.5, dk) * (1 - 0.3 * sq), kd = mix(9, 12, dk) * (1 - 0.15 * sq), nS0 = String(Math.round(100 * lv)), rm = muted ? swK(t, TM) : 1 - swK(t, TM)
-      const tEnd = c6.nR - mix(w9(nS0), w9('0'), rm) - GG + IG.eR, sx0 = c6.sx0 + IG.eL, sx1 = c6.sx1 + IG.eR, X = mix(sx0 + 4.5, sx1 - 4.5, fl), ty = c6.sy + c3.dy
-      PC('meter', c6.s0 + IG.eL, c6.sy + c2.dy, { play: 0, level: fl, mute: m }, { op: c2.op })
-      box(C, 'c.track', sx0, ty - thk / 2, tEnd - sx0, thk, { r: F2(thk) + 'px', bg: 'rgba(255,255,255,.24)', a: 0.24 }, { op: c3.op })
-      box(C, 'c.fill', sx0, ty - thk / 2, Math.max(thk, X - sx0), thk, { r: F2(thk) + 'px', bg: '#fff' }, { op: c3.op * (1 - 0.6 * m) })
-      box(C, 'c.knob', X - kd / 2, ty - kd / 2, kd, kd, { r: '50%', bg: '#fff', bs: '0 1px 4px rgba(0,0,0,.4)' }, { op: c3.op })
-      { const q = swap(t, muted ? nS0 : '0', muted ? '0' : nS0, TM); TX(C, 'c.num', q.s, c6.nR + IG.eR, c6.sy, { op: c4.op * q.op, dy: c4.dy + q.dy }, { al: 'r' }) }
-      hit('sl', c6.sx0 - 14, c6.sy - 16, c6.nR + 4, c6.sy + 16, 16, `Volume ${muted ? 0 : nS0}%`, { op: c3.op })
+      const tEnd = RX(c6.nR - mix(w9(nS0), w9('0'), rm) - GG) + IG.eR, sx0 = RX(c6.sx0) + IG.eL, sx1 = RX(c6.sx1) + IG.eR, X = mix(sx0 + 4.5, sx1 - 4.5, fl), ty = RY(c6.sy)
+      PC('meter', RX(c6.s0) + IG.eL, ty, { play: 0, level: fl, mute: m }, { op: c.op })
+      box(C, 'c.track', sx0, ty - thk / 2, tEnd - sx0, thk, { r: F2(thk) + 'px', bg: 'rgba(255,255,255,.24)', a: 0.24 }, { op: c.op })
+      box(C, 'c.fill', sx0, ty - thk / 2, Math.max(thk, X - sx0), thk, { r: F2(thk) + 'px', bg: '#fff' }, { op: c.op * (1 - 0.6 * m) })
+      box(C, 'c.knob', X - kd / 2, ty - kd / 2, kd, kd, { r: '50%', bg: '#fff', bs: '0 1px 4px rgba(0,0,0,.4)' }, { op: c.op })
+      { const q = swap(t, muted ? nS0 : '0', muted ? '0' : nS0, TM); TX(C, 'c.num', q.s, RX(c6.nR) + IG.eR, ty, { op: c.op * q.op, dy: q.dy }, { al: 'r' }) }
+      hit('sl', c6.sx0 - 14, c6.sy - 16, c6.nR + 4, c6.sy + 16, 16, `Volume ${muted ? 0 : nS0}%`, { op: c.op })
       // the round buttons: a hairline ring on a faint fill, white glyphs; an active toggle turns white with a black glyph
       // (round 22: each a disc of the islands' glass, as the phone's foot, on the card's glass; on, a white disc over it.
       // The owner: «кнопки, которые тоже появляются … должны быть стеклянные, как … те нижние кнопки», the desk's too)
-      const btn = (i, name, on, state, label, pr) => { const c = both(BTN(t, sO, i, cw[1]), BTN(t, cp[0] + PRE, i, cp[1])), x = c6.bx[i], y = c6.by + c.dy, sq = (1 - 0.08 * tapK(name)) * c.sc, rr = BR * sq
-        mat(x - rr, y - rr, 2 * rr, 2 * rr, rr, { op: c.op, k: 'c.' + name })
-        if (on > 0.01) box(C, 'c.btn' + i, x - BR, y - BR, 2 * BR, 2 * BR, { r: '50%', bg: '#ffffff', a: 1 }, { op: c.op * cl(on), sc: sq })
-        PC(name, x, y, state, { op: c.op, sc: c.sc, c: mixc('#ffffff', '#000000', on) })
-        hit(name, x - BR, y - BR, x + BR, y + BR, BR, label, { op: c.op, pressed: pr }) }
+      const cb = both(BTN(k, t, sO, cw[1]), BTN(k, t, cp[0] + PRE, cp[1]))
+      const btn = (i, name, on, state, label, pr) => { const x = RX(c6.bx[i]), y = RY(c6.by), sq = (1 - 0.08 * tapK(name)) * cb.sc, rr = BR * sq
+        mat(x - rr, y - rr, 2 * rr, 2 * rr, rr, { op: cb.op, k: 'c.' + name })
+        if (on > 0.01) box(C, 'c.btn' + i, x - BR, y - BR, 2 * BR, 2 * BR, { r: '50%', bg: '#ffffff', a: 1 }, { op: cb.op * cl(on), sc: sq })
+        PC(name, x, y, state, { op: cb.op, sc: cb.sc, c: mixc('#ffffff', '#000000', on) })
+        hit(name, x - BR, y - BR, x + BR, y + BR, BR, label, { op: cb.op, pressed: pr }) }
       btn(0, 'b0', m, { t: cl(m) < 0.999 ? t : 0, mute: m }, 'Mute', muted)
       btn(1, 'b1', pz, {}, 'Pause music', S.pause.v)
       btn(2, 'b2', 0, { night: nS }, S.night.v ? 'Light version' : 'Dark version', S.night.v)
     }
-    // ---- Night and Bag as their own activities: glyph, title, state, one flow ----
+    // ---- Night and Bag as their own activities: glyph, title, state, at once, riding their shape ----
     for (const [av, gk, w] of [[aN, 'theme', S.N], [aB, 'bag', S.B]]) {
-      if (av < 0.02) continue; const A = g.A6[gk], [wa, wb] = wLast(w), wq = wPrev(w), s0 = wa + PRE, gg = [0, 1, 2].map((i) => both(CO(t, s0, i, wb), CO(t, wq[0] + PRE, i, wq[1])))
+      if (av < 0.02) continue; const A = g.A6[gk], [wa, wb] = wLast(w), wq = wPrev(w), s0 = wa + PRE, c = both(CO(av, t, s0, wb), CO(av, t, wq[0] + PRE, wq[1]))
+      const [RX, RY] = ride(A.y1), yy = RY(A.yy)
       if (gk === 'theme') { const sw = S.nSw && S.nSw.T > wa ? S.nSw : null, on = S.night.v
-        PC('aT', A.gx, A.yy + gg[0].dy, { night: nS }, { c: mixc('#ffffff', INDIGO, cl(nS)), op: gg[0].op })
-        TX(C, 'a.title', 'NIGHT', A.tx, A.yy, gg[1])
+        PC('aT', RX(A.gx), yy, { night: nS }, { c: mixc('#ffffff', INDIGO, cl(nS)), op: c.op })
+        TX(C, 'a.title', 'NIGHT', RX(A.tx), yy, c)
         const q = swap(t, sw ? (on ? 'OFF' : 'ON') : (on ? 'ON' : 'OFF'), on ? 'ON' : 'OFF', sw ? sw.T : -1e9)
-        TX(C, 'a.state', q.s, A.sx, A.yy, { op: gg[2].op * q.op, dy: gg[2].dy + q.dy }, { c: q.s === 'ON' ? INDIGO : '#fff', al: 'r' }) }
+        TX(C, 'a.state', q.s, RX(A.sx), yy, { op: c.op * q.op, dy: q.dy }, { c: q.s === 'ON' ? INDIGO : '#fff', al: 'r' }) }
       else { const sw = S.bSw && S.bSw.T > wa ? S.bSw : null, B = S.bag
-        PC('aB', A.gx, A.yy + gg[0].dy, B.add ? { items: 0, add: t - (s0 + T70 + DIN) } : { items: 0 }, { c: B.add ? GREEN : '#fff', op: gg[0].op })
+        PC('aB', RX(A.gx), yy, B.add ? { items: 0, add: t - (s0 + TIN) } : { items: 0 }, { c: B.add ? GREEN : '#fff', op: c.op })
         const T = sw ? sw.T : -1e9, q1 = swap(t, sw ? sw.title : ttl(B.add, B.n), ttl(B.add, B.n), T), q2 = swap(t, sw ? sw.trail : (B.add ? '+1' : '−1'), B.add ? '+1' : '−1', T)
-        TX(C, 'a.title', q1.s, A.tx, A.yy, { op: gg[1].op * q1.op, dy: gg[1].dy + q1.dy })
-        TX(C, 'a.state', q2.s, A.sx, A.yy, { op: gg[2].op * q2.op, dy: gg[2].dy + q2.dy }, { c: q2.s === '+1' ? GREEN : '#fff', al: 'r' }) } }
+        TX(C, 'a.title', q1.s, RX(A.tx), yy, { op: c.op * q1.op, dy: q1.dy })
+        TX(C, 'a.state', q2.s, RX(A.sx), yy, { op: c.op * q2.op, dy: q2.dy }, { c: q2.s === '+1' ? GREEN : '#fff', al: 'r' }) } }
     INB = null
 
     // ================= the phone's hints: they leave while the menu is up, back once it is nearly gone =================
-    if (PH) { const [op, dy] = away(S.menu, t, xm); site.hints(op, dy) } else site.hints(1, 0)
+    if (PH) { const [op, dy] = away(S.menu, t); site.hints(op, dy) } else site.hints(1, 0)
     // «Privacy» «Terms» at the desk's foot (the phone has them in the menu): in with the site's words
     { const lo = PH ? 0 : P2O((t - introT - 0.6) / TXT.din); site.legal(lo, TXT.rise * (1 - lo)) }
 
     // ================= the left capsule; on the desk and the tablet it stretches into the search field =================
     GR = gi(t, 0, -1, PH ? lX0 + g.TD / 2 : lX0 + g.lW0 / 2, CY)
     const swn = wLast(S.srch), sw0 = swn[0], sw1 = swn[1]
-    const kM = winS(S.menu, t, 0, xm), kMc = cl(kM), kS = PH ? 0 : winS(S.srch, t, sp0, XSR), kSc = cl(kS)
+    const kM = winS(S.menu, t), kMc = cl(kM), kS = PH ? 0 : winS(S.srch, t), kSc = cl(kS)
     const qU = query.toUpperCase(), hq = cl(tgAt(S.hasQ, t, spE))
     // the menu: the panel grows out of its button (the phone's ⠿ at the foot, the desk's left capsule) and goes back into it
-    const mS = (q) => Math.max(0, (mhG(q) / g.mHt - 0.4) / 0.6), sM = kM > 0.002 ? mS(t) : 0, onM = sM > 0 || wMid(S.menu, t, 0, xm) > 0.002, kMq = sM > 0 ? LQM * neckS(sM) : 0
+    const mS = (q) => Math.max(0, (mhG(q) / g.mHt - 0.4) / 0.6), sM = kM > 0.002 ? mS(t) : 0, onM = sM > 0 || wMid(S.menu, t) > 0.002, kMq = sM > 0 ? LQM * neckS(sM) : 0
     // the account: its word's capsule grows out of the account's circle (gid 3)
-    const kt = winS(S.acct, t, 0.03, XT), tS = (q) => Math.max(0, (ttG(q) / g.TTW - 0.6) / 0.4), sT = kt > 0.002 ? tS(t) : 0, onT = sT > 0 || wMid(S.acct, t, 0.03, XT) > 0.002, kTq = sT > 0 ? LQK * neckS(sT) : 0
+    const kt = winS(S.acct, t, 0.03), tS = (q) => Math.max(0, (ttG(q) / g.TTW - 0.6) / 0.4), sT = kt > 0.002 ? tS(t) : 0, onT = sT > 0 || wMid(S.acct, t, 0.03) > 0.002, kTq = sT > 0 ? LQK * neckS(sT) : 0
     // (V50.6: a panel stays one body with its button (the menu with the phone's ⠿ or the desk's left capsule, the tooltip with
     // the account's circle) while the two are within 4 px, with the neck's reach 0 once the neck has let go: a hard union,
     // each point the deeper member's lens. Apart (GAP 8 at rest) it is its own body again, where both ways look the same.
@@ -1489,55 +1505,63 @@ const ISLANDS = (site) => {
     const gap = (A, w, B) => Math.max(B[0] - A[2] - Math.max(0, w[2]), A[0] - Math.max(0, w[0]) - B[2], B[1] - A[3] - Math.max(0, w[3]), A[1] - Math.max(0, w[1]) - B[3])
     const mB0 = PH ? [g.bXs[1] - g.BD / 2, g.bY0, g.bXs[1] + g.BD / 2, g.bY1] : [lX0, yT, lX0 + lwG(t), yB], mB1 = [mX0, mY0, mX0 + MW, mY0 + g.mHt]
     // (the panel's width goes past its place at a third of the height's overshoot: a drop, not a balloon)
-    const mbx = (q) => { const s = mS(q), sx = Math.min(s, 1) + 0.3 * Math.max(s - 1, 0), sy = Math.min(s, 1) + 0.5 * Math.max(s - 1, 0); return mB0.map((v, i) => v + (mB1[i] - v) * (i % 2 ? sy : sx)) }
-    const mBw = onM ? bend(mbx, t, jel(S.menu, t)) : null, mG = onM ? strB(mbx(t), mbx(t + DH), mbx(t - DH), 0).map(S2) : null
+    // (its overshoot past the panel held in, V50.10 by a soft knee: V50.9's slope dropped to 0.3 at once, a kink in the spring)
+    const mbx = (q) => { const s = mS(q), sx = sKn(s, 0.04), sy = sKn(s, 0.065); return mB0.map((v, i) => v + (mB1[i] - v) * (i % 2 ? sy : sx)) }
+    const mBw = onM ? bend(mbx, t) : null, mG = onM ? strB(mbx(t), mbx(t + DH), mbx(t - DH), 0).map(S2) : null
     const gM = onM && (kMq > 0 || gap(mG, mBw, mB0) < 4) ? 2 : 0
     const tT0 = PH ? g.TD / 2 : R, T0 = [g.phoP[0] - tT0, CY - tT0, g.phoP[0] + tT0, CY + tT0], T1 = [g.ttX1 - g.TTW, g.ttY0, g.ttX1, g.ttY0 + g.TTH]
-    const tq = (q) => { const s = tS(q), sx = Math.min(s, 1) + 0.3 * Math.max(s - 1, 0); return T0.map((v, i) => v + (T1[i] - v) * sx) }
-    const tBw = onT ? bend(tq, t, jel(S.acct, t, 0.03)) : null, tG = onT ? strB(tq(t), tq(t + DH), tq(t - DH)).map(S2) : null
+    const tq = (q) => { const s = tS(q), sx = sKn(s, 0.04); return T0.map((v, i) => v + (T1[i] - v) * sx) }
+    const tBw = onT ? bend(tq, t) : null, tG = onT ? strB(tq(t), tq(t + DH), tq(t - DH)).map(S2) : null
     const gT = onT && (kTq > 0 || gap(tG, tBw, T0) < 4) ? 3 : 0
     if (PH) phoneBars(t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT)
     else { const LW = lwG(t), lg = strB([lX0, yT, lX0 + LW, yB], [lX0, yT, lX0 + lwG(t + DH), yB], [lX0, yT, lX0 + lwG(t - DH), yB]).map(S2), lw = lg[2] - lg[0]
-      mat(lg[0], lg[1], lw, lg[3] - lg[1], (lg[3] - lg[1]) / 2, { op: pOp, k: 'L', gid: gM, mk: kMq, bow: bend((q) => [lX0, yT, lX0 + lwG(q), yB], t, jel(S.srch, t, sp0) + jel(S.menu, t)) })
+      mat(lg[0], lg[1], lw, lg[3] - lg[1], (lg[3] - lg[1]) / 2, { op: pOp, k: 'L', gid: gM, mk: kMq, bow: bend((q) => [lX0, yT, lX0 + lwG(q), yB], t) })
       hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp })
       const dX = mix(g.dotC, lX0 + LW - R, kSc), pM = tapK('menu'), hD = HOV ? win(S.dhov, t) : ss(0, 0.2, t - (S.press.menu ?? -1e9)) * (1 - ss(0.3, 0.55, t - (S.press.menu ?? -1e9)))
-      const dkM = dotK(S.menu, t), dkS = dotK(S.srch, t, sp0), dRot = Math.max(dkM[0], dkS[0]), dOpen = Math.max(dkM[1], dkS[1])
+      const dkM = dotK(S.menu, t), dkS = dotK(S.srch, t), dRot = Math.max(dkM[0], dkS[0]), dOpen = Math.max(dkM[1], dkS[1])
       P('dots', dX, CY, { t: hD * (1 - cl(dOpen)) > 0.002 ? t : 0, hover: hD, open: dOpen }, { sc: 1 - 0.1 * pM, op: pOp, rot: 90 * dRot })
-      const [ma, mb] = wLast(S.menu), mT1 = ma + T70, mX = g.labXk(kMc) + (dX - g.dotC), [aO, aY] = away(S.srch, t, XSR), mO = pOp * aO, mY = CY + aY
+      const [ma, mb] = wLast(S.menu), mT1 = ma + TIN, mX = g.labXk(kMc) + (dX - g.dotC), [aO, aY] = away(S.srch, t), mO = pOp * aO, mY = CY + aY
       if (t >= mb) wordSw(LW_, 'l.menu', t, 'CLOSE', 'MENU', mX, mY, mb, { op: mO })
       else if (t >= mT1) wordSw(LW_, 'l.menu', t, 'MENU', 'CLOSE', mX, mY, mT1, { op: mO })
       else wordSw(LW_, 'l.menu', t, 'CLOSE', 'MENU', mX, mY, wPrev(S.menu)[1], { op: mO })
       P('sch', g.schP[0], CY, { hover: near(g.schP) * (1 - kSc), fold: schFold(t - sw0), back: backK(t) }, { sc: 1 - 0.1 * tapK('sch'), op: pOp })
-      const sP = wPrev(S.srch), c = both(CO(t, sw0 + sp0, 0, sw1), CO(t, sP[0] + sp0, 0, sP[1])), c1 = both(CO(t, sw0 + sp0, 1, sw1), CO(t, sP[0] + sp0, 1, sP[1])), px = g.schP[0] + INK.search[2] + LG
-      searchText(LW_, px, CY, c, c1, hq, qU, sw0 + sp0)
+      const sP = wPrev(S.srch), kq = winQ(S.srch, t), c = both(CO(kq, t, sw0, sw1), CO(kq, t, sP[0], sP[1])), px = g.schP[0] + INK.search[2] + LG
+      searchText(lg, px, CY, c, hq, qU, sw0)
       const sOpen = wIsOpen(S.srch, t)
       if (!sOpen) { hit('sch', lg[0], lg[1], g.schP[0] + 17, lg[3], (lg[3] - lg[1]) / 2, S.back.v ? 'All watches' : 'Search', { op: pOp, expanded: false }); hit('menu', g.schP[0] + 17, lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, wIsOpen(S.menu, t) ? 'Close menu' : 'Menu', { op: pOp, expanded: wIsOpen(S.menu, t) }) }
       else { hit('menu', dX - 18, lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, 'Close search', { op: pOp, expanded: true }); placeInput(px - 4, lg[1], dX - 20, lg[3]) } }
     if (!wIsOpen(S.srch, t)) placeInput()
 
-    // ================= the menu panel (its own motion, on the shapes' spring); the rows come in one flow =================
-    GR = { op: 1, dy: 0, sc: 1, scM: 1, j: 0, cx: 0, cy: 0 }
+    // ================= the menu panel (its own motion, on the shapes' spring); the rows come in at once =================
+    // (with its button's share of the scroll's pull while that swings back: one body with it, no step in the outline)
+    const gOf = (i, sgn, cx, cy) => { const b = gi(t, i, sgn, cx, cy); return { op: 1, dy: b.dy, sc: 1, scM: 1, j: 0, cx: 0, cy: 0, sq: b.sq } }
+    GR = PH ? gOf(4, 1, g.bXs[1], g.bCY) : gOf(0, -1, lX0 + g.lW0 / 2, CY)
     if (onM) {
       const mg = mG, po = 1, [ma, mb] = wLast(S.menu), mp = wPrev(S.menu), r0 = (mB0[3] - mB0[1]) / 2
       mat(mg[0], mg[1], mg[2] - mg[0], mg[3] - mg[1], Math.min(mix(r0, MR, cl(sM)), (mg[2] - mg[0]) / 2, (mg[3] - mg[1]) / 2), { op: po, tint: mix(0.6, 0.7, ss(0, 0.3, sM)), k: 'P', gid: gM, mk: kMq, bow: mBw })
       const PL = sq(mg[0], mg[1], mg[2] - mg[0], mg[3] - mg[1], MR); setClip(GW.menu, PL); setClip(GIc.menu, PL)
       hit('P', mg[0], mg[1], mg[2], mg[3], MR, '', { body: 1, op: po })
-      const Sx = ma + T70, hiO = (PH ? 0 : cl(win(S.hiW, t) / 0.9)) * kMc * po, hy = svAt(S.hiY, t)
-      box(GW.menu, 'm.hi', mX0 + MHL, hy - RH / 2, MW - 2 * MHL, RH, { r: (MR - MHL) + 'px', bg: 'rgba(255,255,255,.14)', a: 0.14 }, { op: hiO })
-      g.ROWS.forEach((key, i) => { const c = both(ROW(t, Sx, i, mb), ROW(t, mp[0] + T70, i, mp[1])), y = g.rowY(i) + c.dy, o = c.op * ss(-2, 6, Math.min(y - 7 - mg[1], mg[3] - (y + 7)))
-        if (key === 'legal') { word(GW.menu, 'm.priv', 'PRIVACY', g.mLX, y, { c: SEC, op: o }); word(GW.menu, 'm.terms', 'TERMS', g.mLX + w9('PRIVACY') + g.LEG, y, { c: SEC, op: o }); return }
-        if (key === 'search') { P('msch', g.gcX, y, { hover: 0 }, { op: o }); word(GW.menu, 'm.r' + i, 'SEARCH', g.mLX, y, { c: SEC, op: o }) }
-        else { if (key === 'navW') P('cur', g.gcX, y, { k: 1 }, { op: o }); word(GW.menu, 'm.r' + i, g.NAMES[key], g.mLX, y, { op: o }) }
+      // (the rows ride the panel: the open panel's places onto the box it has now, out of its button and past its place)
+      const B = mbx(t), RX = (x) => B[0] + (x - mX0) * (B[2] - B[0]) / MW, RY = (y) => B[1] + (y - mY0) * (B[3] - B[1]) / g.mHt
+      const c = both(CO(kM, t, ma, mb), CO(kM, t, mp[0], mp[1])), hiO = (PH ? 0 : cl(win(S.hiW, t) / 0.9)) * kMc * po, hy = RY(svAt(S.hiY, t)), hx0 = RX(mX0 + MHL)
+      box(GW.menu, 'm.hi', hx0, hy - RH / 2, RX(mX0 + MW - MHL) - hx0, RH, { r: (MR - MHL) + 'px', bg: 'rgba(255,255,255,.14)', a: 0.14 }, { op: hiO })
+      const mL = RX(g.mLX), gc = RX(g.gcX)
+      g.ROWS.forEach((key, i) => { const y = RY(g.rowY(i)), o = c.op * ss(-2, 6, Math.min(y - 7 - mg[1], mg[3] - (y + 7)))
+        if (key === 'legal') { word(GW.menu, 'm.priv', 'PRIVACY', mL, y, { c: SEC, op: o }); word(GW.menu, 'm.terms', 'TERMS', mL + w9('PRIVACY') + g.LEG, y, { c: SEC, op: o }); return }
+        if (key === 'search') { P('msch', gc, y, { hover: 0 }, { op: o }); word(GW.menu, 'm.r' + i, 'SEARCH', mL, y, { c: SEC, op: o }) }
+        else { if (key === 'navW') P('cur', gc, y, { k: 1 }, { op: o }); word(GW.menu, 'm.r' + i, g.NAMES[key], mL, y, { op: o }) }
         hit('row:' + key, mX0 + MHL, g.rowY(i) - RH / 2, mX0 + MW - MHL, g.rowY(i) + RH / 2, MR - MHL, key === 'search' ? 'Search' : g.NAMES[key][0] + g.NAMES[key].slice(1).toLowerCase(), { op: o }) }) }
     // ================= the search's results (the menu's look), under the search field =================
-    const kR = winS(S.res, t, 0, xm)
+    const kR = winS(S.res, t)
     if (kR > 0.02) { const top = g.sY0, rbx = (q) => [g.sX0, top, g.sX0 + g.sW, top + rsG(q)], rg = strB(rbx(t), rbx(t + DH), rbx(t - DH), 0).map(S2), po = cl(kR * 3), [ra, rb] = wLast(S.res), rp = wPrev(S.res)
-      mat(rg[0], rg[1], rg[2] - rg[0], rg[3] - rg[1], MR, { op: po, tint: 0.7, k: 'S', bow: bend(rbx, t, jel(S.res, t)) })
+      mat(rg[0], rg[1], rg[2] - rg[0], rg[3] - rg[1], MR, { op: po, tint: 0.7, k: 'S', bow: bend(rbx, t) })
       setClip(GW.res, sq(rg[0], rg[1], rg[2] - rg[0], rg[3] - rg[1], MR)); hit('S', rg[0], rg[1], rg[2], rg[3], MR, '', { body: 1, op: po })
-      const Sx = ra + T70, rowY = (i) => top + MHL + RH * i + RH / 2, hiO = cl(sel >= 0 ? 1 : 0) * cl(kR) * po
-      if (sel >= 0) box(GW.res, 's.hi', g.sX0 + MHL, rowY(sel) - RH / 2, g.sW - 2 * MHL, RH, { r: (MR - MHL) + 'px', bg: 'rgba(255,255,255,.14)', a: 0.14 }, { op: hiO })
+      // (the rows ride the panel's opening, not its height's change as one types)
+      const fy = mix(0.4, 1, kR), rowY = (i) => top + MHL + RH * i + RH / 2, RY = (y) => top + (y - top) * fy, hiO = cl(sel >= 0 ? 1 : 0) * cl(kR) * po
+      const c = both(CO(kR, t, ra, rb), CO(kR, t, rp[0], rp[1]))
+      if (sel >= 0) box(GW.res, 's.hi', g.sX0 + MHL, RY(rowY(sel)) - RH / 2, g.sW - 2 * MHL, RH, { r: (MR - MHL) + 'px', bg: 'rgba(255,255,255,.14)', a: 0.14 }, { op: hiO })
       const list = results.length ? results : [-1]
-      list.forEach((wi, i) => { const c = both(ROW(t, Sx, i, rb), ROW(t, rp[0] + T70, i, rp[1])), y = rowY(i) + c.dy, o = c.op * ss(-2, 6, Math.min(y - 7 - rg[1], rg[3] - (y + 7)))
+      list.forEach((wi, i) => { const y = RY(rowY(i)), o = c.op * ss(-2, 6, Math.min(y - 7 - rg[1], rg[3] - (y + 7)))
         if (wi < 0) { word(GW.res, 's.r' + i, 'NO MATCHES', g.sX0 + 16, y, { c: SEC, op: o }); return }
         const W_ = site.watches[wi]; word(GW.res, 's.r' + i, W_.title.toUpperCase(), g.sX0 + 16, y, { op: o }); word(GW.res, 's.n' + i, String(wi + 1).padStart(2, '0'), g.sX0 + g.sW - 16, y, { c: SEC, op: o, al: 'r' })
         hit('res:' + wi, g.sX0 + MHL, rowY(i) - RH / 2, g.sX0 + g.sW - MHL, rowY(i) + RH / 2, MR - MHL, W_.title, { op: o }) }) }
@@ -1553,30 +1577,30 @@ const ISLANDS = (site) => {
       P('ring', g.phoP[0], CY, { k: hA }, { op: pOp * cl(hA * 3) })
       const hx0 = g.bagP[0] - g.PTR / 2, hx1 = g.bagP[0] + g.PTR / 2, hx2 = g.savP[0] + g.PTR / 2
       hit('bag', rX0, yT, hx1, yB, R, bagLabel(), { op: pOp, pressed: S.bag.inBag }); hit('heart', hx1, yT, hx2, yB, 4, favLabel(), { op: pOp, pressed: S.fav.on }); hit('acct', hx2, yT, rX1, yB, R, 'Account', { op: pOp }) }
-    // the account's word: a small capsule under the right capsule (it follows the ring); the word once the capsule is 70 % there
-    if (onT) { GR = { op: 1, dy: 0, sc: 1, scM: 1, j: 0, cx: 0, cy: 0 }
-      const tgm = tG, o = 1, [aa, ab] = wLast(S.acct), ap = wPrev(S.acct), c = both(CO(t, aa + 0.12, 0, ab), CO(t, ap[0] + 0.12, 0, ap[1])), th2 = tgm[3] - tgm[1]
+    // the account's word: a small capsule under the right capsule (it follows the ring); the word rides its middle
+    if (onT) { GR = PH ? gOf(2, -1, g.phoP[0], CY) : gOf(2, -1, (rX0 + rX1) / 2, CY)
+      const tgm = tG, o = 1, [aa, ab] = wLast(S.acct), ap = wPrev(S.acct), c = both(CO(kt, t, aa, ab), CO(kt, t, ap[0], ap[1])), th2 = tgm[3] - tgm[1]
       mat(tgm[0], tgm[1], tgm[2] - tgm[0], th2, Math.min(th2, tgm[2] - tgm[0]) / 2, { op: o, tint: mix(0.6, 0.7, ss(0, 0.3, sT)), k: 'T', gid: gT, mk: kTq, bow: tBw }); setClip(GW.tip, sq(tgm[0], tgm[1], tgm[2] - tgm[0], th2, Math.min(th2, tgm[2] - tgm[0]) / 2))
-      TX(GW.tip, 't.word', 'ACCOUNT', g.ttX1 - g.TTW / 2, g.ttY0 + g.TTH / 2, c, { al: 'c', op: pOp }) }
+      TX(GW.tip, 't.word', 'ACCOUNT', (tgm[0] + tgm[2]) / 2, (tgm[1] + tgm[3]) / 2, c, { al: 'c', op: pOp }) }
     finish(t, dt); busyW = movingW(t); RK = restKey(t)
   }
 
   // ---- the phone's own controls: top row [search ◯] · island · [account ◯]; at the foot [heart³] [⠿] [bag¹] ----
-  const phoneBars = (t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], sp0 = SSP(), y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
+  const phoneBars = (t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
     // (a circle drawn into the card: m of the way in, it is (1 − m) of its size, its centre m·0.6 of its diameter inward; drawn
     // back out (m < 0), it swells past its size once; its sign shrinks to half and is gone at 0.6)
     const drop = (m, cx0, dir) => { const q = Math.max(m, -0.15), rr = g.TD / 2 * (1 - q); return { q, rr, cx: cx0 + dir * Math.max(q, 0) * 0.6 * g.TD, cy: CY + 4 * Math.max(q, 0), so: 1 - ss(0, 0.6, q), sc: 1 - 0.5 * q } }
     GR = gi(t, 0, -1, g.lX0 + g.TD / 2, CY)
     const lg = strB([g.lX0, y0, g.lX0 + lwP(t), y1], [g.lX0, y0, g.lX0 + lwP(t + DH), y1], [g.lX0, y0, g.lX0 + lwP(t - DH), y1]).map(S2)
-    const dL = drop(LQ.mL, g.lX0 + g.TD / 2, 1), kL = Math.max(LQ.kL, LQ.kI), gL = kL > 0 ? 1 : 0
+    const dL = drop(LQ.mL, g.lX0 + g.TD / 2, 1), kL = Math.max(LQ.kL, LQ.kI), gL = kL > 0 || LQ.gI ? 1 : 0
     // (the field over its drop: while the drop is out (drawn into the card, or swelling back out of it) the field's left end
     // is the drop and its right end where the field reaches, the drop's at least; one shape, no step where the drop settles.
     // Before, a search opened in the second the drop was settling stayed a circle, then jumped to the field)
     const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2, dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
-    if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t, jel(S.srch, t, sp0)) })
+    if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t) })
     P('sch', dL.cx, dL.cy, { fold: schFold(t - sw0), back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * dL.sc, op: pOp * dL.so })
-    const sP = wPrev(S.srch), c = both(CO(t, sw0 + sp0, 0, sw1), CO(t, sP[0] + sp0, 0, sP[1])), c1 = both(CO(t, sw0 + sp0, 1, sw1), CO(t, sP[0] + sp0, 1, sP[1])), px = g.schP[0] + INK.search[2] + g.LG
-    searchText(LW_, px, CY, c, c1, hq, qU, sw0 + sp0)
+    const sP = wPrev(S.srch), kq = winQ(S.srch, t), c = both(CO(kq, t, sw0, sw1), CO(kq, t, sP[0], sP[1])), px = g.schP[0] + INK.search[2] + g.LG
+    searchText(fb, px, CY, c, hq, qU, sw0)
     if (wIsOpen(S.srch, t)) { hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp }); hit('sch', lg[0], lg[1], lg[0] + g.TD, lg[3], g.TD / 2, 'Close search', { op: pOp, expanded: true }); placeInput(lg[0] + g.TD, lg[1], lg[2] - 8, lg[3]) }
     else hit('sch', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, S.back.v ? 'All watches' : 'Search', { op: pOp * dL.so, expanded: false })
     GR = gi(t, 2, -1, g.phoP[0], CY)
@@ -1597,12 +1621,14 @@ const ISLANDS = (site) => {
     hit('menu', g.bXs[1] - B2, g.bY0, g.bXs[1] + B2, g.bY1, B2, wIsOpen(S.menu, t) ? 'Close menu' : 'Menu', { expanded: wIsOpen(S.menu, t) })
     GR = gi(t, 5, 1, g.bXs[2], g.bCY); bagGlyph(t, g.bagP[0], g.bCY, 0, 1); hit('bag', g.bXs[2] - B2, g.bY0, g.bXs[2] + B2, g.bY1, B2, bagLabel(), { pressed: S.bag.inBag })
   }
-  // the search field's words: the caret (blue, blinking, after what is typed), the placeholder, the query
-  const searchText = (par, px, yc, c, c1, hq, qU, s0) => { const qw = qU ? t9(qU).r - t9(qU).l : 0, cx = qU ? px + qw + 2.5 : px - 3
+  // the search field's words: the caret (blue, blinking, after what is typed), the placeholder, the query; all at once,
+  // inside the field (V50.10: clipped to its glass fb, so the field's end carries them in)
+  const searchText = (fb, px, yc, c, hq, qU, s0) => { const qw = qU ? t9(qU).r - t9(qU).l : 0, cx = qU ? px + qw + 2.5 : px - 3, par = GW.srch
+    setClip(par, c.op * GR.op >= 0.004 ? sq(fb[0], fb[1] + GR.dy, fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2) : '')
     if (c.op * GR.op >= 0.004) perp = true            // the caret blinks for as long as the field is open: no rest
-    box(par, 'l.caret', cx, yc - 7 + c.dy, 1.5, 14, { r: '1px', bg: '#0A84FF' }, { op: c.op * blink(tNow, Math.max(s0 + T70, blinkT0)) })
-    TX(par, 'l.ph', 'SEARCH WATCHES', px, yc, c1, { c: SEC, op: 1 - hq })
-    if (qU) TX(par, 'l.q', qU, px, yc, c1, { op: hq }) }
+    box(par, 'l.caret', cx, yc - 7 + c.dy, 1.5, 14, { r: '1px', bg: '#0A84FF' }, { op: c.op * blink(tNow, Math.max(s0 + TIN, blinkT0)) })
+    TX(par, 'l.ph', 'SEARCH WATCHES', px, yc, c, { c: SEC, op: 1 - hq })
+    if (qU) TX(par, 'l.q', qU, px, yc, c, { op: hq }) }
   const inp = document.createElement('input'); inp.className = 'isl-in'; inp.type = 'text'; inp.setAttribute('inputmode', 'search'); inp.setAttribute('enterkeyhint', 'go'); inp.setAttribute('aria-label', 'Search watches')
   inp.autocomplete = 'off'; inp.spellcheck = false; inp.maxLength = 16; inp.setAttribute('autocapitalize', 'characters'); inp.disabled = true; LH_.appendChild(inp)
   const placeInput = (x0, y0, x1, y1) => { if (x0 === undefined) { put(inp, 'transform', 'translate(-9999px,0)'); return }
@@ -1729,7 +1755,11 @@ const ISLANDS = (site) => {
       st.transform = `translate(${X.toFixed(2)}px,${Y.toFixed(2)}px)`; st.width = (s.x1 + Math.max(0, b[2]) - X).toFixed(2) + 'px'
       st.height = (s.y1 + Math.max(0, b[3]) - Y).toFixed(2) + 'px'; st.borderRadius = ''; st.clipPath = `polygon(${bentPoly(s, X, Y)})`; e._c = true } }
   const finish = (t, dt) => { const g = G, w0 = Math.max(g.lW0, g.lW1); bulgeBusy = false
-    OUT = SHP.map((s) => { let k = cl((s.tint - 0.6) / 0.1); if (s.id === 'L') k = Math.max(k, cl((s.x1 - s.x0 - w0) / Math.max(1, (PH ? 264 : G.SRCH_W) - w0)))
+    // the lens (bevel and pull) by how open a body is; the search field's by its width. (V50.10) A body joining the field
+    // (the island, lk) takes the field's lens as it joins: one lens where the two lie one in the other, no crease
+    const lens = (s) => { let k = cl((s.tint - 0.6) / 0.1); if (s.id === 'L') k = Math.max(k, cl((s.x1 - s.x0 - w0) / Math.max(1, (PH ? 264 : G.SRCH_W) - w0))); return k }
+    const sL = SHP.find((s) => s.id === 'L'), kL = sL ? lens(sL) : 0
+    OUT = SHP.map((s) => { const k = s.lk ? mix(lens(s), kL, s.lk) : lens(s)
       return { id: s.id, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, r: s.r, op: s.op, bevel: mix(12, 32, k), pull: mix(12, 24, k), bump: s.op > 0.5 ? bumpOf(s, dt) : null, mk: s.mk, gid: s.gid, bow: s.bow } })
     neon(t, dt); sweep(); frost()
     if (!S.drag && S.leaveT !== null && t - S.leaveT > 1.2) closeCard(t)
@@ -1766,14 +1796,14 @@ const ISLANDS = (site) => {
       const rr = Math.min(r, (x1 - x0) / 2, (y1 - y0) / 2), qx = cl(x, x0 + rr, x1 - rr), qy = cl(y, y0 + rr, y1 - rr); if ((x - qx) ** 2 + (y - qy) ** 2 <= rr * rr + 1e-6) return k }
     return null }
   // a hover window: opened while the pointer is over its thing (taken back if it was still closing), closed once it leaves
-  const hoverW = (w, on, t, xo = XOUT) => { const l = w.L[w.L.length - 1], inf = !!l && l[1] === Infinity
-    if (on && !inf) { wOpenUntil(w, t, Infinity, xo); bump(t); return } if (!on && inf) { wCloseAt(w, t); bump(t) } }
+  const hoverW = (w, on, t) => { const l = w.L[w.L.length - 1], inf = !!l && l[1] === Infinity
+    if (on && !inf) { wOpenUntil(w, t); bump(t); return } if (!on && inf) { wCloseAt(w, t); bump(t) } }
   const ISLK = new Set(['isl', 'snd', 'thm', 'sl', 'b0', 'b1', 'b2'])
   let hk = null
   const hovers = (t) => { const k = HOV && ptr.on ? hitAt(ptr.x, ptr.y) : null; hk = k
     if (HOV) { const calm = !wIsOpen(S.card, t) && !wIsOpen(S.N, t) && !wIsOpen(S.B, t)
       hoverW(S.hov, calm && (k === 'isl' || k === 'snd' || k === 'thm'), t); hoverW(S.dhov, k === 'menu' && !wIsOpen(S.srch, t), t)
-      hoverW(S.heartH, k === 'heart', t); hoverW(S.acct, k === 'acct', t, XT) }
+      hoverW(S.heartH, k === 'heart', t); hoverW(S.acct, k === 'acct', t) }
     // the menu's highlight slides to the row under the pointer (desk); it comes in where it is, not from the last row
     if (!PH && k && k.startsWith('row:')) { const y = G.rowY(G.ROWS.indexOf(k.slice(4))); if (win(S.hiW, t) < 0.05) S.hiY = Sv(y); else svSet(S.hiY, y, t); hoverW(S.hiW, true, t) }
     else hoverW(S.hiW, false, t)
@@ -1799,7 +1829,7 @@ const ISLANDS = (site) => {
     if (wIsOpen(S.srch, t) || wIsOpen(S.res, t)) { closeSearch(t); any = true }
     if (S.later.some((l) => l[2])) { S.later = S.later.filter((l) => !l[2]); any = true }
     S.leaveT = null; if (any) bump(t); return any }
-  const openCard = (t) => { closeAll(t); wCloseAt(S.N, t); wCloseAt(S.B, t); wOpenUntil(S.card, t, Infinity, XC); S.leaveT = null; S.leaveArm = false; bump(t) }
+  const openCard = (t) => { closeAll(t); wCloseAt(S.N, t); wCloseAt(S.B, t); wOpenUntil(S.card, t); S.leaveT = null; S.leaveArm = false; bump(t) }
   const closeCard = (t) => { wCloseAt(S.card, t); S.leaveT = null; bump(t) }
   // the night: the glyph turns at once; from the island's own sign the island kicks and shows NIGHT · ON for NH s (a second
   // tap while it shows swaps the word and keeps it up); from the card's button only the glyph
@@ -1808,16 +1838,16 @@ const ISLANDS = (site) => {
     S.kicks.push(t)
     if (wIsOpen(S.N, t)) S.nSw = { T: t }
     else { closeAll(t); wCloseAt(S.B, t) }
-    wOpenUntil(S.N, t, t + NH, XA); bump(t + NH) }
+    wOpenUntil(S.N, t, t + NH); bump(t + NH) }
   // the bag and the heart: the watch on the screen goes in or out (kept on this device only); the bag shows its activity
   const doBag = (t) => { const ci = site.current(); if (ci < 0) return; const sl = site.watches[ci].slug, B = S.bag, was = bagSet.has(sl), n0 = bagSet.size
     if (was) bagSet.delete(sl); else bagSet.add(sl); save('vladyone-bag', bagSet)
     const open = wIsOpen(S.B, t); if (open) S.bSw = { T: t, title: ttl(B.add, B.n), trail: B.add ? '+1' : '−1' }
     B.green0 = S.green.v; B.T = t; B.add = !was; B.n0 = n0; B.n = bagSet.size; B.inBag = !was; tgSet(S.green, !was, t)
     tgSet(S.visB, B.n > 0, t + (B.n > 0 ? 0.3 : 0.1))
-    const go = (tt) => { wOpenUntil(S.B, tt, tt + BH(), XA); bump(tt + BH()) }
+    const go = (tt) => { wOpenUntil(S.B, tt, tt + BH()); bump(tt + BH()) }
     if (open) go(t)
-    else { const card = wIsOpen(S.card, t); wCloseAt(S.N, t); closeAll(t); if (card) S.later.push([t + XC, go, 1]); else go(t) }
+    else { wCloseAt(S.N, t); closeAll(t); go(t) }
     bump(t) }
   const doFav = (t) => { const ci = site.current(); if (ci < 0) return; const sl = site.watches[ci].slug, F = S.fav, was = favSet.has(sl), n0 = favSet.size
     if (was) favSet.delete(sl); else favSet.add(sl); save('vladyone-fav', favSet)
@@ -1827,12 +1857,12 @@ const ISLANDS = (site) => {
   const updateResults = (t, jump) => { const q = query.trim().toUpperCase(), all = site.watches.map((_, i) => i)
     results = q ? all.filter((i) => site.watches[i].title.toUpperCase().includes(q) || site.watches[i].slug.toUpperCase().includes(q.replace(/\s+/g, '-'))) : showAll ? all : []
     if (sel >= results.length) sel = results.length - 1
-    if (q || showAll) { const h = 2 * G.MHL + Math.max(1, results.length) * G.RH; if (jump || win(S.res, t) < 0.05) S.resH = Sv(h); else svSet(S.resH, h, t); wOpenUntil(S.res, t, Infinity, XM()) }
+    if (q || showAll) { const h = 2 * G.MHL + Math.max(1, results.length) * G.RH; if (jump || win(S.res, t) < 0.05) S.resH = Sv(h); else svSet(S.resH, h, t); wOpenUntil(S.res, t) }
     else wCloseAt(S.res, t)
     bump(t) }
   const openSearch = (t, all, delay = 0, focus = true) => { wCloseAt(S.menu, t); wCloseAt(S.acct, t)
     query = ''; inp.value = ''; tgSet(S.hasQ, false, t); showAll = !!all; sel = -1
-    wOpenUntil(S.srch, t + delay, Infinity, XSR); blinkT0 = t + delay; inp.disabled = false
+    wOpenUntil(S.srch, t + delay); blinkT0 = t + delay; inp.disabled = false
     if (focus) { const g = G, x0 = PH ? g.lX0 + g.TD : g.schP[0] + INK.search[2] + g.LG - 4, x1 = PH ? g.lX0 + g.SWP - 8 : g.lX0 + g.SRCH_W - g.R - 20
       placeInput(x0, CY - g.TD / 2, x1, CY + g.TD / 2); try { inp.focus({ preventScroll: true }) } catch (e) { inp.focus() } }
     if (all) { S.later.push([t + delay, (tt) => updateResults(tt, true), 1]) }
@@ -1845,14 +1875,14 @@ const ISLANDS = (site) => {
     else if (key === 'b1') site.sound.setPaused(!site.sound.paused())
     else if (key === 'b2') doTheme(t, true)
     else if (key === 'sch') { if (wIsOpen(S.srch, t)) closeSearch(t); else if (S.back.v) { closeAll(t); site.home() } else openSearch(t, false) }
-    else if (key === 'menu') { if (wIsOpen(S.srch, t) && !PH) closeSearch(t); else if (wIsOpen(S.menu, t)) wCloseAt(S.menu, t); else { closeAll(t); wOpenUntil(S.menu, t, Infinity, XM()) } }
+    else if (key === 'menu') { if (wIsOpen(S.srch, t) && !PH) closeSearch(t); else if (wIsOpen(S.menu, t)) wCloseAt(S.menu, t); else { closeAll(t); wOpenUntil(S.menu, t) } }
     else if (key === 'row:navW' || key === 'row:navA') { closeAll(t); site.home() }
-    else if (key === 'row:navI') openSearch(t, true, XM(), !PH)
-    else if (key === 'row:search') openSearch(t, false, XM(), true)
+    else if (key === 'row:navI') openSearch(t, true, 0, !PH)
+    else if (key === 'row:search') openSearch(t, false, 0, true)
     else if (key.startsWith('res:')) { closeAll(t); site.go(+key.slice(4)) }
     else if (key === 'bag') doBag(t)
     else if (key === 'heart') doFav(t)
-    else if (key === 'acct') { if (!HOV) wOpenUntil(S.acct, t, t + 1.2, XT) }   // the desk shows it on hover
+    else if (key === 'acct') { if (!HOV) wOpenUntil(S.acct, t, t + 1.2) }   // the desk shows it on hover
     else if (key === 'isl' && !wIsOpen(S.card, t) && !wIsOpen(S.N, t) && !wIsOpen(S.B, t)) site.home()   // the logo under the island
     bump(t) }
   // ---- the input over the field: its text is drawn by the words above (it stays transparent); the page never sees its keys ----
@@ -1913,8 +1943,9 @@ const ISLANDS = (site) => {
     // the site's way out when something here throws: the listeners and the elements go, the site's old buttons come back
     destroy: () => { AC.abort(); root.remove(); FROST?.remove() },
     get busy() { return busyW },
-    // something here moves or bends now: the site may draw the islands between its drawn frames (V50.8)
-    get live() { return busyW || SB.busy },
+    // something here moves or bends now: the site may draw the islands between its drawn frames (V50.8). (V50.10) Not the
+    // pull of the turning row on the home page: the row itself moves on the drawn frames, the islands with it
+    get live() { return busyW || (SB.busy && !SB.spun) },
     // the page has stopped but the glass still swings back from the scroll's pull (its swing over 0.3 px, ≤ ~1.3 s): no
     // breath now, it would hold it bent
     get bent() { return SB.T === 0 && Math.hypot(SB.s, SB.v / (TAU * SBF)) > 0.3 },
@@ -40118,6 +40149,12 @@ class R7 {
   get ready() {
     return this.slots.length > 0 && this.slots.every((t) => t.ready);
   }
+  // (V50.10) a slot moved down by dy px since its box was read (the islands' pull on the wordmark, between the reads)
+  nudge(i, dy) {
+    const v = this.uniforms.uTextRect.value[i],
+      e = __cvH();
+    v && e > 0 && ((v.y -= dy / e), (v.w -= dy / e));
+  }
   update() {
     const t = __cvW(),
       e = __cvH(),
@@ -47966,7 +48003,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.9", () => ni.report()) : null;
+  Os = ni ? new CC("V50.10", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -48159,6 +48196,8 @@ const __islU = globalThis.ISL_OK ? GLASSGL.alloc() : null,
     const ui = document.getElementById("ui"),
       h = document.querySelector(".hints");
     ui && (ui.style.opacity = ""), h && ((h.style.opacity = ""), (h.style.transform = ""));
+    const lg = ui && ui.querySelector(".logo");
+    lg && (lg.style.translate = "");
     ni && ((ni.canvas.style.visibility = ""), (ni.canvas.style.top = "44px"));
     const sb = document.querySelector(".isl-set");
     sb && (sb.style.visibility = "");
@@ -48176,7 +48215,7 @@ if (globalThis.ISL_OK)
       logo = ui.querySelector(".logo"),
       hints = document.querySelector(".hints"),
       legal = document.createElement("p"),
-      at = { logo: -1, hOp: -1, hDy: NaN, lOp: -1, lDy: NaN };
+      at = { logo: -1, hOp: -1, hDy: NaN, lOp: -1, lDy: NaN, lsh: 0 };
     (legal.className = "isl-legal"), (legal.innerHTML = "<span>Privacy</span><span>Terms</span>"), document.body.append(legal);
     const box = (el) => {
         const r = el.getBoundingClientRect();
@@ -48200,6 +48239,8 @@ if (globalThis.ISL_OK)
         // (V50.7: the scroll at this frame's start, for the islands' bowstring)
         scrollY: () => __islY,
         scrollJumps: () => __islJump,
+        // (V50.10) the row of watches turning on the home page, as px/s along it (forward as the page's scroll down)
+        spin: () => (eA.page === "home" && st && st.mode === "home" && !st.feeding ? st.velocity * st.pxPerItem : 0),
         // the wordmark's ink as laid out (the header's own intro moves .logo by a transform; offsets leave it out)
         logo: () => {
           const [x, y] = box(ui),
@@ -48211,6 +48252,14 @@ if (globalThis.ISL_OK)
           const i = box(document.querySelector(".concept-icon")),
             w = box(document.querySelector(".concept-words"));
           return { iconTop: i[1], iconH: i[3], wordsTop: w[1] };
+        },
+        // (V50.10) the wordmark goes with the island under the scroll's pull: .logo by its own translate (the intro's tween
+        // owns its transform), and the GL copy the same frame (the texts read the boxes before the islands' frame)
+        logoShift: (dy) => {
+          dy = Math.round(dy * 100) / 100;
+          if (dy === at.lsh) return;
+          const d = dy - at.lsh;
+          (at.lsh = dy), (logo.style.translate = dy ? `0 ${dy}px` : ""), Q.lens.texts.nudge(0, d);
         },
         // the header's opacity, not .logo's (its intro tween owns that); 1 gives the style back
         logoOp: (o) => {
