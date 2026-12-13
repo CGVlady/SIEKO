@@ -1451,7 +1451,7 @@ const ISLANDS = (site) => {
   const FAR = 160, far = () => OUT.every((s) => ptr.x < s.x0 - FAR || ptr.x > s.x1 + FAR || ptr.y < s.y0 - FAR || ptr.y > s.y1 + FAR)
   const restKey = (t) => `${far() ? 'far' : `${ptr.x}|${ptr.y}|${t - ptr.upT < 0.4}`}|${ptr.on}|${ptr.down}|${ptr.touch}|${site.sound.on()}|${site.sound.paused()}|${site.sound.vol()}|${!!site.night.get()}|${site.current()}|${onWatch()}|${query}|${showAll}|${sel}|${results.length}`
   const rest = (t, dt) => { for (const [I0, st] of DANCE) { const q = { ...st, t }, sk = stKey(q); if (I0.sk !== sk) { I0.sk = sk; I0.ic.set(q) } }
-    neon(t, dt); busyW = false }
+    neon(t, dt); busyW = false; heartL = false }
   const CHK = Array.isArray(globalThis.__islRestCheck) ? globalThis.__islRestCheck : null, SITEV = {}
   if (CHK) { CHK.rest = 0; CHK.full = 0; for (const k of ['logoOp', 'hints', 'legal']) { const f = site[k]; site[k] = (...a) => { SITEV[k] = a.map((v) => Math.round(v * 1e3)).join(','); return f(...a) } } }
   // (the outlines to 1/1000 px: a spring 3 s after its last event is still a few 1e-6 px from its end, far under what the
@@ -1767,7 +1767,7 @@ const ISLANDS = (site) => {
       const tgm = tG, o = 1, [aa, ab] = wLast(S.acct), ap = wPrev(S.acct), c = both(CO(kt, t, aa, ab), CO(kt, t, ap[0], ap[1])), th2 = tgm[3] - tgm[1]
       mat(tgm[0], tgm[1], tgm[2] - tgm[0], th2, Math.min(th2, tgm[2] - tgm[0]) / 2, { op: o, tint: mix(0.6, 0.7, ss(0, 0.3, sT)), k: 'T', gid: gT, mk: kTq, bow: tBw }); setClip(GW.tip, sq(tgm[0], tgm[1], tgm[2] - tgm[0], th2, Math.min(th2, tgm[2] - tgm[0]) / 2))
       TX(GW.tip, 't.word', 'ACCOUNT', (tgm[0] + tgm[2]) / 2, (tgm[1] + tgm[3]) / 2, c, { al: 'c', op: pOp }) }
-    finish(t, dt); busyW = movingW(t); RK = restKey(t)
+    finish(t, dt); busyW = movingW(t, true); heartL = !heartSt(t); RK = restKey(t)
   }
 
   // ---- the phone's own controls: top row [search ◯] · island · [account ◯]; at the foot [heart³] [⠿] [bag¹] ----
@@ -1858,12 +1858,15 @@ const ISLANDS = (site) => {
   // eased it). Now each change, a tap or the watch under it, fills or empties it on HSP (a soft spring: 90 % in ~0.45 s,
   // 1.5 % over) and beats it once, HB: as it fills a swell of ~10 % that rocks back past rest and settles, as it empties
   // a small dip. The hover's own swell (the computer) stays)
-  const HSP = mkSp([36, 9.6]), HB = { on: 0.17, off: 0.07, d: 0.08, f: 2.4, z: 5 }
+  const HSP = mkSp([36, 9.6]), HB = { on: 0.17, off: 0.07, d: 0.08, f: 2.4, z: 5 }, HST = 1.4
   const kHB = (x) => !(x > 0) ? 0 : Math.exp(-HB.z * x) * Math.sin(TAU * HB.f * x)
   // (each change's beat summed, as the fill is: a change made while the last one still beats takes it on from where it is,
   // not from rest; the row's watches passing under it one after another on a slow scroll)
-  const heartGlyph = (t, x, y, op) => { const F = S.fav, fl = cl(tgAt(S.favG, t, HSP)), hh = PH ? 0 : win(S.heartH, t)
-    let beat = 0; for (const [a0, s] of S.favG.L) { const a = t - a0; if (a >= 0 && a < 2) beat += s > 0 ? HB.on * kHB(a - HB.d) : -HB.off * kHB(a) }
+  // (V50.13) its own change is over HST s after the last one: the fill within 0.2 % of its end on HSP, the beat within
+  // 0.03 % of rest, under 0.05 px either way; from there it is drawn exactly full or empty, at rest (heartSt)
+  const heartSt = (t) => t - tgLast(S.favG) >= HST
+  const heartGlyph = (t, x, y, op) => { const F = S.fav, hs = heartSt(t), fl = hs ? (S.favG.v ? 1 : 0) : cl(tgAt(S.favG, t, HSP)), hh = PH ? 0 : win(S.heartH, t)
+    let beat = 0; if (!hs) for (const [a0, s] of S.favG.L) { const a = t - a0; if (a >= 0 && a < 2) beat += s > 0 ? HB.on * kHB(a - HB.d) : -HB.off * kHB(a) }
     P('heart', x, y, { hover: hh, fill: Math.max(hh, fl), beat }, { sc: 1 - 0.1 * tapK('heart'), op })
     const vis = tgAt(S.visF, t), roll = F.n0 > 0 && F.n > 0, sA = roll ? String(F.n0) : String(F.n || F.n0), sB = roll ? String(F.n) : sA
     holeSet(ICO.heart.ic, Math.max(bw(sA), bw(sB)), cl(vis) * op * GR.op)
@@ -2264,16 +2267,25 @@ const ISLANDS = (site) => {
 
   // ---- busy: the page keeps its full frame rate while anything here moves (the shapes settle within ~3 s of their last event) ----
   const WINS = [S.card, S.N, S.B, S.menu, S.srch, S.res, S.acct, S.hov, S.dhov, S.heartH, S.hiW]
-  let busyW = true
+  let busyW = true, heartL = false
   // (V50.7: the scroll's bowstring keeps the islands drawing but is not "busy" for the site: the page's own regulator and
   // its breaths go on as in V50.6 while the page scrolls; movingW, without it, also gates the stall hold. Only once the page
   // has stopped and the glass still swings back (`bent`) does the site wait with a breath, which would hold it bent)
-  const movingW = (t) => bulgeBusy || liqBusy || movingCore(t)
+  // (V50.13, the owner's iPhone visit of 12.13 20:18: a fast spin 39 of 56 frames late, the breath never came. V50.12's
+  // heart changes with each watch the row brings under it; each change held the islands busy 3 s, so with favourites in
+  // the row a spin kept them busy to its end, and the site's breath, which waits for the islands, could not end a stuck
+  // GPU in motion as it did before (V49.98, V50.8: ~0.5–1 s into the spin). For the site (busy) the heart's change is the
+  // row's while the row turns, and its own otherwise (to HST: a breath at a still moment, or on a watch's page, never holds
+  // it mid-fill). busy asks the row when it is asked, not a frame before: the site decides on its breath with the row as
+  // it stands then. The islands' own drawing and their stall hold keep the 3 s (forSite false))
+  const rowTurning = () => !!site.turning && !!site.turning()
+  const movingW = (t, forSite = false) => bulgeBusy || liqBusy || movingCore(t, forSite)
   const movingAt = (t) => SB.busy || movingW(t)
-  const movingCore = (t) => { if (t < busyUntil || S.drag || RS.busy || LV.busy || ND.busy || S.later.length || (introT < Infinity && t - introT < 3.5)) return true
+  const movingCore = (t, forSite = false) => { if (t < busyUntil || S.drag || RS.busy || LV.busy || ND.busy || S.later.length || (introT < Infinity && t - introT < 3.5)) return true
     const rc = (x) => x > t - 3
     for (const w of WINS) { const l = w.L[w.L.length - 1]; if (l && (rc(l[0]) || (l[1] !== Infinity && rc(l[1])))) return true }
-    for (const q of [S.mute, S.night, S.pause, S.favG, S.visB, S.visF, S.hasQ, S.back]) if (rc(tgLast(q))) return true
+    for (const q of [S.mute, S.night, S.pause, S.visB, S.visF, S.hasQ, S.back]) if (rc(tgLast(q))) return true
+    if (!forSite && rc(tgLast(S.favG))) return true
     return rc(S.bag.T) || rc(S.fav.T) || rc(S.muteT) || (S.kicks.length > 0 && rc(S.kicks[S.kicks.length - 1])) }
 
   document.body.appendChild(root)
@@ -2285,10 +2297,11 @@ const ISLANDS = (site) => {
     relayout: () => { dirty = true },
     // the site's way out when something here throws: the listeners and the elements go, the site's old buttons come back
     destroy: () => { AC.abort(); lpOff(); LP.el?.remove(); root.remove(); FROST?.remove() },
-    get busy() { return busyW },
+    get busy() { return busyW || (heartL && !rowTurning()) },
     // something here moves or bends now: the site may draw the islands between its drawn frames (V50.8). (V50.10) Not the
     // pull of the turning row on the home page: the row itself moves on the drawn frames, the islands with it
-    get live() { return busyW || (SB.busy && !SB.spun) },
+    // (V50.13: and the heart's own change, as in V50.12, also while the row turns: it is no pull of the row)
+    get live() { return busyW || heartL || (SB.busy && !SB.spun) },
     // the page has stopped but the glass still swings back from the scroll's pull (its swing over 0.3 px, ≤ ~1.3 s): no
     // breath now, it would hold it bent
     get bent() { return SB.T === 0 && Math.hypot(SB.s, SB.v / (TAU * SBF)) > 0.3 },
@@ -48355,7 +48368,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.12", () => ni.report()) : null;
+  Os = ni ? new CC("V50.13", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -48593,6 +48606,9 @@ if (globalThis.ISL_OK)
         scrollJumps: () => __islJump,
         // (V50.10) the row of watches turning on the home page, as px/s along it (forward as the page's scroll down)
         spin: () => (eA.page === "home" && st && st.mode === "home" && !st.feeding ? st.velocity * st.pxPerItem : 0),
+        // (V50.13) the row of watches on the home page turns now (not the still moment the breath waits for, qP): while it
+        // does, the heart's change with each watch it brings is the row's motion, not the islands' own; read when asked
+        turning: () => eA.page === "home" && !!st && st.mode === "home" && !qP(st),
         // the wordmark's ink as laid out (the header's own intro moves .logo by a transform; offsets leave it out)
         logo: () => {
           const [x, y] = box(ui),
