@@ -208,6 +208,18 @@ window.IC20 = (() => {
     const P = (r, a, x = cx, y = cy) => `${f(x + r * Math.cos(a * RAD))} ${f(y + r * Math.sin(a * RAD))}`, sx = cx + dd * Math.cos(th * RAD), sy = cy + dd * Math.sin(th * RAD)
     return `M${P(R, th + ph)}A${f(R)} ${f(R)} 0 ${360 - 2 * ph > 180 ? 1 : 0} 1 ${P(R, th - ph)}A${f(RS)} ${f(RS)} 0 ${2 * ps > 180 ? 1 : 0} 0 ${P(RS, th + 180 - ps, sx, sy)}Z` }
 
+  // (V50.17) the same crescent (or the full disc while apart) as points, n round it, for a glyph bent by the islands' water;
+  // [] where cres draws nothing
+  const DK8 = new Float64Array(8)   // (the sun's dots' shares as they join the ring, set and copied within one set())
+  const cresPts = (cx, cy, R, dd, th, RS, n) => { const P = []
+    if (dd >= R + RS - 0.02) { for (let i = 0; i < n; i++) { const a = TAU * i / n; P.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]) } return P }
+    if (dd <= RS - R) return P
+    const ph = Math.acos(cl((R * R + dd * dd - RS * RS) / (2 * R * dd), -1, 1)) / RAD, ps = Math.acos(cl((RS * RS + dd * dd - R * R) / (2 * RS * dd), -1, 1)) / RAD
+    const sx = cx + dd * Math.cos(th * RAD), sy = cy + dd * Math.sin(th * RAD), Lo = R * (360 - 2 * ph), Ls = RS * 2 * ps, no = Math.max(8, Math.round(n * Lo / (Lo + Ls))), ns = Math.max(3, n - no)
+    for (let i = 0; i < no; i++) { const a = (th + ph + (360 - 2 * ph) * i / no) * RAD; P.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]) }
+    for (let i = 0; i < ns; i++) { const a = (th + 180 + ps - 2 * ps * i / ns) * RAD; P.push([sx + RS * Math.cos(a), sy + RS * Math.sin(a)]) }
+    return P }
+
   // ---- the common body of every glyph ----
   const base = (par, o = {}) => {
     const s = E('svg', { width: 24, height: 24, viewBox: '-12 -12 24 24' }, par)
@@ -248,14 +260,23 @@ window.IC20 = (() => {
   const KINDS = {
     // ---- sound: • ▮ ▮ • ----
     sound(me) { const N = 4, P = 4.4, w = 2.6, HI = [7.2, 12.4, 10.2, 5.8], bars = HI.map(() => E('rect', { ...solid, width: w, rx: w / 2 }, me.g)); me.pad = 0
+      // (V50.17) bow: the first bar's middle drawn out towards the lens's water (units, to the left), a stroked curve with
+      // round ends while it bows, the bar itself (the same picture) once straight again
+      const bw0 = E('path', { 'stroke-linecap': 'round', display: 'none' }, me.g)
       // (V50.14) gather 0 → 1: the four marks run together into one line q.cw wide and q.ch high (the search's caret)
       me.set = (q = {}) => { const t = q.t || 0, m = cl(q.mute || 0), play = q.play === undefined ? 1 : q.play, hv = q.hover || 0, gq = cl(q.gather || 0)
         bars.forEach((b, i) => { let h
           if (play > 0.5) { const a = 0.5 + 0.5 * Math.sin(t * (5.6 + 1.7 * i) + i * 2.1), c = 0.62 + 0.38 * Math.sin(t * 2.3 + i * 1.3); h = mix(w + 1.2, HI[i], a * c) + 1.4 * hv * Math.sin(t * 9 - i * 1.2) }
           else h = mix(w, HI[i], ss(i / N - 0.02, (i + 0.8) / N, q.level === undefined ? 1 : q.level))
-          h = Math.max(w, mix(h, w, m)); let x = (i - (N - 1) / 2) * (P + 0.3 * hv), bw = w
+          h = Math.max(w, mix(h, w, m))
+          // (V50.17) wave 0 → 1: the bars drink the lens's water, each standing up a little in turn from the first
+          if (q.wave > 0) { const u = cl((q.wave - i * 0.15) / 0.55); h *= 1 + 0.24 * Math.sin(Math.PI * u) }
+          let x = (i - (N - 1) / 2) * (P + 0.3 * hv), bw = w
           if (gq > 0) { x = mix(x, 0, gq); h = mix(h, q.ch || 14, gq); bw = mix(w, q.cw || 1.5, gq) }
-          setA(b, 'x', f(x - bw / 2)); setA(b, 'y', f(-h / 2)); setA(b, 'height', f(h)); setA(b, 'width', f(bw)); setA(b, 'rx', f(bw / 2)) }); return me } },
+          setA(b, 'x', f(x - bw / 2)); setA(b, 'y', f(-h / 2)); setA(b, 'height', f(h)); setA(b, 'width', f(bw)); setA(b, 'rx', f(bw / 2))
+          if (i === 0) { const bo = (q.bow || 0) * (1 - gq), on = Math.abs(bo) > 0.01, hy = Math.max(0, h / 2 - bw / 2)
+            setA(bw0, 'display', on ? '' : 'none'); setA(b, 'display', on ? 'none' : '')
+            if (on) { setA(bw0, 'd', `M${f(x)} ${f(-hy)}Q${f(x - 2 * bo)} 0 ${f(x)} ${f(hy)}`); setA(bw0, 'stroke-width', f(bw)) } } }); return me } },
     // ---- theme O (round 20): sun with dot rays ↔ crescent ----
     themeO(me) { const RO = 6.3, RI = 5.3, OFF = 2.9, D = OFF * Math.SQRT2, A0 = -45
       const phi = Math.acos((RO * RO + D * D - RI * RI) / (2 * RO * D)) / RAD, psi = Math.acos((RI * RI + D * D - RO * RO) / (2 * RI * D)) / RAD
@@ -290,21 +311,50 @@ window.IC20 = (() => {
     // D «Луна со звёздами»: the dot language kept — a sun of a ring and 8 round dots; night: the dots shrink away, the
     //   ring fills out and the shadow cuts a crescent, and two small four-point stars open in the shadow's place; the moon and
 //   its stars slide together by (DX, DY) so their joint ink box stays centred (measured)
-    themeD(me) { const R0 = 3.5, R1 = 6.0, RS = 4.8, DE = 3.3, TH = -45, RD = 6.5, DX = -0.9, DY = 0.1, dots = E('path', solid, me.g), nt = E('g', {}, me.g), body = E('path', {}, nt), stars = E('path', solid, nt)
+    themeD(me) { const PW = 3.4, R0 = 3.5, R1 = 6.0, RS = 4.8, DE = 3.3, TH = -45, RD = 6.5, DX = -0.9, DY = 0.1, dots = E('path', solid, me.g), nt = E('g', {}, me.g), body = E('path', {}, nt), stars = E('path', solid, nt)
       me.set = (q = {}) => { const k = q.night || 0, kc = cl(k), hv = q.hover || 0, R = mix(R0, R1, ss(0, 0.7, kc))
         const r = 0.85 * (1 - ss(0, 0.45, kc)) * (1 + 0.2 * bump(hv)), turn = 45 * ss(0, 1, hv) * (1 - kc), rr = RD - 1.2 * ss(0, 0.45, kc)
-        let d = ''; if (r > 0.04) for (let i = 0; i < 8; i++) { const a = (i * 45 + turn) * RAD, x = rr * Math.cos(a), y = rr * Math.sin(a); d += `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z` }
-        dots.setAttribute('d', d)
+        // (V50.17, the owner: «та иконка … тоже должна как-то деформироваться при слитии … они вместе должны сливаться»):
+        // pull* the water's pull, the glyph's outline drawn out towards it round (pullX, pullY) by (pullDX, pullDY), fading
+        // over PW; jel a jelly's stretch along jelAng (rad) as it takes the drop in (squash, stretch, rest). Both 0: the
+        // glyph exactly as ever (its arcs); bent, its outline is points (cresPts) and the dots and stars ride the bend
+        const pDX = q.pullDX || 0, pDY = q.pullDY || 0, pX = q.pullX || 0, pY = q.pullY || 0, jA = q.jel || 0, jc = Math.cos(q.jelAng || 0), js = Math.sin(q.jelAng || 0)
+        // (V50.17, the owner on the sun: «точки … сливаются вместе … не по отдельности … самый ближайший вектор с вектором
+        // сливаются … всё должно подключаться единым … тянется, как веном»): ven 0 → 1, its own clock from the drop's coming
+        // (0 none): each dot joins the ring quickly as the drop comes, the one facing the drop (venA, rad) first and most, the
+        // one behind it last and least, holds, and lets go slowly, the one behind first, the one facing the drop last (its
+        // share vk), drawn in towards the ring by VIN units at most; the islands' water draws the threads (me.ven)
+        const vq = q.ven || 0, vA = q.venA || 0, VIN = 1.5, vk = DK8
+        for (let i = 0; i < 8; i++) { if (!(vq > 0) || r < 0.04) { vk[i] = 0; continue }
+          const a = (i * 45 + turn) * RAD - vA, dd = Math.abs(Math.atan2(Math.sin(a), Math.cos(a))) / PI, lg = 0.45 + 0.25 * (1 - dd)
+          vk[i] = (1 - 0.4 * dd) * ss(0.1 * dd, 0.09 + 0.1 * dd, vq) * (1 - ss(lg, Math.min(1, lg + 0.32), vq)) }
+        const vOn = vk.some((v) => v > 0.001)
+        const bent = Math.abs(pDX) + Math.abs(pDY) > 0.004 || Math.abs(jA) > 0.002 || vOn, sl = ss(0.3, 1, kc), ox = sl > 0.001 ? DX * sl : 0, oy = sl > 0.001 ? DY * sl : 0
+        const bend = (x, y, gx = 0, gy = 0) => { if (!bent) return [x, y]; let X = x + gx, Y = y + gy
+          const dx = X - pX, dy = Y - pY, w = Math.exp(-(dx * dx + dy * dy) / (PW * PW)); X += pDX * w; Y += pDY * w
+          if (jA) { const u = (X * jc + Y * js) * (1 + jA), v = (Y * jc - X * js) * (1 - 0.5 * jA); X = u * jc - v * js; Y = u * js + v * jc }
+          return [X - gx, Y - gy] }
+        const dotsD = (bn, v) => { let d = ''; if (r > 0.04) for (let i = 0; i < 8; i++) { const a = (i * 45 + turn) * RAD, ri = v ? rr - VIN * (r / 0.85) * vk[i] : rr, [x, y] = bn(ri * Math.cos(a), ri * Math.sin(a))
+          if (v) { const V = me.ven; V.p[i][0] = x; V.p[i][1] = y; const [u, w] = bn(R * Math.cos(a), R * Math.sin(a)); V.g[i][0] = u; V.g[i][1] = w }
+          d += `M${f(x - r)} ${f(y)}a${f(r)} ${f(r)} 0 1 0 ${f(2 * r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2 * r)} 0Z` } return d }
+        // (me.ven: the dots as drawn while they join, for the water's threads: their centres p, the ring's points under them g,
+        // in units, each one's share k (all 0 when none joins), their radius r and the ring's line lw. Its own name: me.dk is
+        // the drawing's (draw(k)); taking it, the first build's dots threw on the first pour and the islands went off)
+        const V = me.ven || (me.ven = { p: Array.from({ length: 8 }, () => [0, 0]), g: Array.from({ length: 8 }, () => [0, 0]), k: new Float64Array(8), r: 0, lw: LW })
+        V.k.set(vk); V.r = r
+        const same = (x, y) => [x, y], d = dotsD(same)
+        dots.setAttribute('d', bent ? dotsD(bend, true) : d)
         const e = ss(0.15, 1, kc) + (k - kc) * 0.6, dd = Math.max(RS - R + 0.4, mix(R + RS + 0.5, DE, e)), bd = cres(0, 0, R, dd, TH, RS)
-        body.setAttribute('d', bd); const sl = ss(0.3, 1, kc); nt.setAttribute('transform', sl > 0.001 ? `translate(${f(DX * sl)} ${f(DY * sl)})` : '')
+        let bb = bd; if (bent && bd) { const Q = cresPts(0, 0, R, dd, TH, RS, 96); bb = ''; for (let i = 0; i < Q.length; i++) { const [x, y] = bend(Q[i][0], Q[i][1], ox, oy); bb += (i ? 'L' : 'M') + f(x) + ' ' + f(y) } if (bb) bb += 'Z' }
+        body.setAttribute('d', bb); nt.setAttribute('transform', sl > 0.001 ? `translate(${f(DX * sl)} ${f(DY * sl)})` : '')
         // (V50.15: what is drawn, for the islands to turn it into the search's last letter: the ring or crescent (stroked),
         // the dots, the stars and the shift the crescent and the stars take, in the glyph's own units)
         const mo = me.mo || (me.mo = { body: '', dots: '', stars: '', dx: 0, dy: 0, lw: LW }); mo.body = bd; mo.dots = d; mo.dx = sl > 0.001 ? DX * sl : 0; mo.dy = sl > 0.001 ? DY * sl : 0
         // the stars: four-point sparkles (concave sides), one larger; they open after the crescent has formed, twinkle on hover
         const st = ss(0.55, 1, kc)
-        mo.stars = st < 0.02 ? '' : [[3.6, -3.9, 2.3 * (1 + 0.25 * bump(hv))], [6.4, -0.4, 1.4 * (1 - 0.25 * bump(hv))]].map(([x, y, a]) => { a *= st; const b = a * 0.28
+        const starsD = (bn) => st < 0.02 ? '' : [[3.6, -3.9, 2.3 * (1 + 0.25 * bump(hv))], [6.4, -0.4, 1.4 * (1 - 0.25 * bump(hv))]].map(([x, y, a]) => { a *= st; const b = a * 0.28; [x, y] = bn(x, y, ox, oy)
           return `M${f(x)} ${f(y - a)}Q${f(x + b)} ${f(y - b)} ${f(x + a)} ${f(y)}Q${f(x + b)} ${f(y + b)} ${f(x)} ${f(y + a)}Q${f(x - b)} ${f(y + b)} ${f(x - a)} ${f(y)}Q${f(x - b)} ${f(y - b)} ${f(x)} ${f(y - a)}Z` }).join('')
-        stars.setAttribute('d', mo.stars)
+        mo.stars = starsD(same); stars.setAttribute('d', bent ? starsD(bend) : mo.stars)
         return me } },
     // ---- search ----
     // back 0 → 1 (round 22, on a watch's page: the way home to all the watches; the owner: «чтобы было понятно, что это
@@ -866,7 +916,11 @@ const ISLANDS = (site) => {
   // in 0.23 s, ~1 % past their place, so the glass comes in a little under its size), the middles of the sides CFM
   // slower and softer (CZM), so they arrive last and go past the corners, the sides drawn in, then twang back; all laid to
   // rest by CE as oS does (position, speed and acceleration ending together))
-  const CF = 1.05, CZ = 0.82, CFM = 0.95, CZM = 0.72, CE = 1.4, CW = 0.45
+  // (V50.17, the owner: «когда закрываются вот эти островки все, есть такая прыгучесть у них должна быть … Но в меру»:
+  // 1.1 % past closed was not seen. The corners now damped 0.66 (6.3 % of the way past, at 0.63 s), the middles 0.56
+  // (12 %), one twang back, at rest by CE 1.5 s (settled within 0.2 % at 1.25 s, was 1.15); half way as fast, 0.21 s. On
+  // the phone's card the island comes in ~5 px narrower a side and ~2 px lower than its size (knee) and springs back)
+  const CF = 1.05, CZ = 0.66, CFM = 0.95, CZM = 0.56, CE = 1.5, CW = 0.5
   const cS = (x, f, z) => !(x > 0) ? 0 : x >= CE ? 1 : 1 + (sp(x, TAU * f, z) - 1) * (1 - s5((x - (CE - CW)) / CW))
   // (each still waits 0.06 of MCL, as V50.6's did: an opening taken back before then cancels the close, wOpenUntil)
   // (V50.16, the owner of the phone's search closing: «текст … должен чуть медленнее возвращаться … плавнее … в SEIKO»: the
@@ -993,28 +1047,43 @@ const ISLANDS = (site) => {
   // the colour is to the new one over ACT s (acc: the set at t, as #rrggbb)
   const ACP = { green: ['#2FD666', '#A8FFC8', '#1F9E4A', '#5CF08F'], gold: ['#E2AE34', '#FFE7A6', '#9C6F10', '#FFCF5C'],
     rose: ['#E0907A', '#FFD8CB', '#9A5644', '#FFB09A'], bronze: ['#BE7434', '#F2C08E', '#784317', '#E79C5A'] }
-  const ACW = { 'pure-gold': 'gold', 'rose-gold': 'rose', bronze: 'bronze' }, ACT = 0.6
-  // (blended round the colour wheel (hue, saturation, lightness), not straight across: green to rose went through grey
-  // half way, and the neon, which lights a colour by how saturated it is, dimmed and came back: motion of its own that
-  // marked the islands busy while the row turned)
-  const hsl = (c) => { const [r, g, b] = hex(c).map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn
-    if (d < 1e-6) return [0, 0, l]
-    return [60 * (mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4), d / (1 - Math.abs(2 * l - 1)), l] }
-  const hslHex = (h, s, l) => { const c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = l - c / 2, k = Math.floor(h / 60) % 6
-    const v = k === 0 ? [c, x, 0] : k === 1 ? [x, c, 0] : k === 2 ? [0, c, x] : k === 3 ? [0, x, c] : k === 4 ? [x, 0, c] : [c, 0, x]
-    return '#' + v.map((q) => Math.round(cl(q + m) * 255).toString(16).padStart(2, '0')).join('') }
-  const ACH = {}; for (const k in ACP) ACH[k] = ACP[k].map(hsl)
-  // (q: how far the blend was the last time it was drawn; u, vis: an accent drawn this frame, the last full frame)
-  const ACS = { a: ACH.green, b: ACH.green, T: -1e9, k: 'green', q: 1, u: false, vis: false }
-  const accH = (i, q) => { const A = ACS.a[i], B = ACS.b[i], dh = ((B[0] - A[0] + 540) % 360) - 180; return [(A[0] + dh * q + 360) % 360, mix(A[1], B[1], q), mix(A[2], B[2], q)] }
-  const acc = (i, t = tNow) => { const q = ss(ACS.T, ACS.T + ACT, t); ACS.q = q; if (q >= 1) return ACP[ACS.k][i]; const h = accH(i, q); return hslHex(h[0], h[1], h[2]) }
-  const accSet = (sl, t, now) => { const k = ACW[sl] || 'green'; if (k === ACS.k) return; const q = ss(ACS.T, ACS.T + ACT, t)
-    ACS.a = now ? ACH[k] : ACS.a.map((_, i) => accH(i, q)); ACS.b = ACH[k]; ACS.T = t; ACS.k = k; if (!now) ACS.q = 0 }
+  const ACW = { 'pure-gold': 'gold', 'rose-gold': 'rose', bronze: 'bronze' }, ACT = 0.85, ACHOLD = 0.25, ACGL = 0.45, ACGC = 0.6
+  // (V50.17, the owner: «он меняется там зеленый, желтый и потом только бронза … более естественнее … больше переливом»:
+  // blended round the colour wheel (V50.15) green went to bronze through a full yellow, and turning the row past the gold
+  // and the rose showed each of them on the way. Now blended straight across in OKLab (lightness and the two colour axes
+  // as the eye sees them: no hue of its own on the way), with a gleam: half way the colour goes ACGL of the way to white and
+  // its colour thins (ACGL, ACGC; sin over the blend, nothing at either end), a pale glint between the two as a light
+  // running over metal; and a watch only passed on the way gives no colour: the change waits until the row holds the
+  // same watch ACHOLD s, and blends from that moment)
+  const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4), gam = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
+  const lab = (c) => { const [r, g, b] = hex(c).map((v) => lin(v / 255))
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), q = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b)
+    return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * q, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * q, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * q] }
+  const labHex = (L, A, B) => { const l = (L + 0.3963377774 * A + 0.2158037573 * B) ** 3, m = (L - 0.1055613458 * A - 0.0638541728 * B) ** 3, q = (L - 0.0894841775 * A - 1.291485548 * B) ** 3
+    return '#' + [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * q, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * q, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * q]
+      .map((v) => Math.round(cl(gam(cl(v))) * 255).toString(16).padStart(2, '0')).join('') }
+  const ACH = {}; for (const k in ACP) ACH[k] = ACP[k].map(lab)
+  // (q: how far the blend was the last time it was drawn; u, vis: an accent drawn this frame, the last full frame; pk, pT:
+  // the colour waiting for its watch to hold, and since when)
+  const ACS = { a: ACH.green, b: ACH.green, T: -1e9, k: 'green', q: 1, u: false, vis: false, pk: null, pT: 0 }
+  const accH = (i, q) => { const A = ACS.a[i], B = ACS.b[i], g = Math.sin(Math.PI * q), c = 1 - ACGC * g
+    return [mix(A[0], B[0], q) + ACGL * g * (1 - mix(A[0], B[0], q)), mix(A[1], B[1], q) * c, mix(A[2], B[2], q) * c] }
+  const accGo = (k, T) => { const q = ss(ACS.T, ACS.T + ACT, T); ACS.a = ACS.a.map((_, i) => accH(i, q)); ACS.b = ACH[k]; ACS.T = T; ACS.k = k; ACS.q = 0 }
+  const accTick = (t) => { if (ACS.pk && t >= ACS.pT + ACHOLD) { const k = ACS.pk; ACS.pk = null; accGo(k, ACS.pT + ACHOLD) } }
+  // (V50.17) the colour the accent rests on, or is blending to: the neon's strength is measured on it (n.nm), not on the gleam's
+  // paler middle, which would dim the glow and let it catch up for a second after the blend (bulgeBusy: the islands never at rest)
+  const accN = (i) => ACP[ACS.k][i]
+  const acc = (i, t = tNow) => { accTick(t); const q = ss(ACS.T, ACS.T + ACT, t); ACS.q = q; if (q >= 1) return ACP[ACS.k][i]; const h = accH(i, q); return labHex(h[0], h[1], h[2]) }
+  const accSet = (sl, t, now) => { const k = ACW[sl] || 'green'
+    // (now: there at once, no blend: the gleam's sin(πq) lifts even a colour blended to itself, so T is set long past and
+    // q to 1; T = t played a 0.85 s gleam on the first watch's own colour (the audit))
+    if (now) { ACS.pk = null; if (k !== ACS.k) { ACS.a = ACS.b = ACH[k]; ACS.T = -1e9; ACS.q = 1; ACS.k = k } return }
+    ACS.pk = k === ACS.k ? null : k; ACS.pT = t }
   // (the blend keeps the islands drawing only while an accent shows (the badge green, the bag's notice, the caret, the
   // sound's marks; none: the colour is simply there when one comes), and until its last frame is drawn at the colour
   // itself, never resting a step short of it)
   const accU = (w) => { if (w > 0.004) ACS.u = true }
-  const accL = (t) => ACS.vis && (t < ACS.T + ACT || ACS.q < 1)
+  const accL = (t) => ACS.vis && (!!ACS.pk || t < ACS.T + ACT || ACS.q < 1)
   const HALO = 'rgba(0,0,0,.72)', HALO_R = 5
   const N = { rest: 0.55, gain: 1.8, bgK: 0.7, in: 2.2, out: 3, white: 0.85, core: 0.3, wide: 0.45, t: [[1, 1], [2.5, 0.9], [6, 0.6]], r: [[1.5, 1], [4, 0.8], [9, 0.4]], sh: 0.35, shT: 1.8, shL: 140, hovIn: 6, hovR: 40 }
 
@@ -1174,7 +1243,7 @@ const ISLANDS = (site) => {
     if (w.s !== s) { w.s = s; setLetters(w.el, s); w.nk = '' }
     put(w.el, 'transform', `translate(${left}px,${top}px)`); put(w.el, 'opacity', op > 0.999 ? '' : op.toFixed(3)); w.lx = left; w.ty = top
     const c = o.c || '#fff'; w.col = c
-    NE.push({ o: w, kind: 'text', col: c, op, box: [left + k.l, y - CAP9 / 2, left + k.r, y + CAP9 / 2], glow: o.glow, ig: GR.ng })
+    NE.push({ o: w, kind: 'text', col: c, nm: o.nm, op, box: [left + k.l, y - CAP9 / 2, left + k.r, y + CAP9 / 2], glow: o.glow, ig: GR.ng })
     return w }
   // a word that changes in place: the old one leaves up (TXT.dout, power2.in), then the new one comes in from below
   const swK = (t, T) => t < T + TXT.dout ? 0 : P2O((t - T - TXT.dout) / TXT.din)
@@ -1190,7 +1259,7 @@ const ISLANDS = (site) => {
     put(b.el, 'width', w.toFixed(2) + 'px'); put(b.el, 'height', h.toFixed(2) + 'px'); put(b.el, 'borderRadius', st.r); put(b.el, 'background', st.bg)
     put(b.el, 'boxShadow', (st.bs ? st.bs + ',' : '') + `0 0 ${HALO_R}px rgba(0,0,0,${(0.72 * (st.a === undefined ? 1 : st.a)).toFixed(3)})`)
     put(b.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
-    if (st.glow !== false) NE.push({ o: b, kind: 'box', col: st.nc || st.bg, op, box: [x, y + GR.dy, x + w, y + GR.dy + h], ig: GR.ng })
+    if (st.glow !== false) NE.push({ o: b, kind: 'box', col: st.nc || st.bg, nm: st.nm, op, box: [x, y + GR.dy, x + w, y + GR.dy + h], ig: GR.ng })
     return b }
   // ---- the icons: persistent IC20 objects, set and moved only when their state or place changed ----
   const ICO = {}
@@ -1230,7 +1299,7 @@ const ISLANDS = (site) => {
     // (V50.14: o.ng, a sign's own light (the heart as it fills, the lens and the moon in the search): drawn as it is given,
     // up and down, over the neon's own value and never into it, so it is no motion of the neon's (bulgeBusy): the heart's,
     // part of its fill, ends with it (to HST) and is the row's while the row turns, as the fill is (V50.13))
-    NE.push({ o: I0, kind: 'icon', col: c, op, box: [X - 7, Y - 7, X + 7, Y + 7], ig: GR.ng, own: o.ng > 0 ? o.ng : 0 })
+    NE.push({ o: I0, kind: 'icon', col: c, nm: o.nm, op, box: [X - 7, Y - 7, X + 7, Y + 7], ig: GR.ng, own: o.ng > 0 ? o.ng : 0 })
     return I0 }
   // ---- an Apple badge: a capsule BDH high at a glyph's top right (its left edge 5 px inside the glyph box, its top on the
   // box's top), the number in lbl9 rolling to the next from T ----
@@ -1247,7 +1316,7 @@ const ISLANDS = (site) => {
     const bgS = o.hi && (o.hi !== bg || o.dk !== bg) ? [bg, o.hi, o.dk || bg] : null; if (!bgS) put(b.el, 'background', bg)
     const q = swap(t, s0, s1, T), k = t9(q.s); if (b.s !== q.s) { b.s = q.s; setLetters(b.tx, q.s) }
     put(b.tx, 'transform', `translate(${Math.round((w / 2 - (k.l + k.r) / 2) * 2) / 2}px,${S2(BDH / 2 + q.dy + CAP9 / 2 - BO9)}px)` + (sy1 ? ` scale(1,${(1 / sy).toFixed(4)})` : '')); put(b.tx, 'opacity', q.op > 0.999 ? '' : q.op.toFixed(3)); put(b.tx, 'color', fg)
-    NE.push({ o: b, kind: 'box', col: bg, op, box: [x0, y0, x0 + w, y0 + BDH], glow: o.glow, ig: GR.ng, bgS })
+    NE.push({ o: b, kind: 'box', col: bg, nm: o.nm, op, box: [x0, y0, x0 + w, y0 + BDH], glow: o.glow, ig: GR.ng, bgS, own: o.own })
     NE.push({ o: { el: b.tx, _c: b.tx._c, s: q.s }, kind: 'text', col: fg, op: op * q.op, box: [x0 + w / 2 - (k.r - k.l) / 2, y0 + BDH / 2 - CAP9 / 2, x0 + w / 2 + (k.r - k.l) / 2, y0 + BDH / 2 + CAP9 / 2], tx: b.tx })
     return b }
   // ---- the hit areas: a body (catches the press, so the page under it does not start a drag; the cursor treats it as a
@@ -1309,10 +1378,15 @@ const ISLANDS = (site) => {
   // finger by about 1/LVW s. The sound takes the new level at once, as before ----
   // The number has its own spring of the same speed towards the whole percent the label reads: a level between two
   // percents (a tap lands anywhere) would otherwise leave the counter half way between two digits, both blurred ----
-  const LVW = 22, LV = { x: -1, v: 0, busy: false }, ND = { x: -1, v: 0, busy: false }
-  const lvStep = (o, T, dt, e) => { if (o.x < 0) { o.x = T; o.v = 0 }
+  // (V50.17, the owner: «пройдись по плашке музыки … чтобы он плавно переносился, если даже на место другое нажимать,
+  // чтобы он плавно туда-сюда переносился … без микрозависания»): V50.11's glide was there in ~0.2 s, to the eye near a
+  // jump. A tap (the level moved by more than LVJ while the finger has not moved yet) now glides on LVG rad/s: from a
+  // standing start, half way in 0.15 s, there in ~0.4 s. Once the finger drags, the spring stiffens back to LVW over
+  // 0.2 s (LV.g 1 → 0), so a drag still trails it by about 1/LVW s
+  const LVW = 22, LVG = 11, LVJ = 0.06, LV = { x: -1, v: 0, busy: false, T: -1, g: 0 }, ND = { x: -1, v: 0, busy: false }
+  const lvStep = (o, T, dt, e, w = LVW) => { if (o.x < 0) { o.x = T; o.v = 0 }
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n
-    for (let i = 0; i < n; i++) { o.v += (LVW * LVW * (T - o.x) - 2 * LVW * o.v) * h; o.x += o.v * h }
+    for (let i = 0; i < n; i++) { o.v += (w * w * (T - o.x) - 2 * w * o.v) * h; o.x += o.v * h }
     if (Math.abs(T - o.x) < e && Math.abs(o.v) < 10 * e) { o.x = T; o.v = 0 }
     o.busy = o.x !== T; return o.x }
   // (the notices stand as long as in V50.9: 0.16 s longer than in V50.6)
@@ -1527,15 +1601,20 @@ const ISLANDS = (site) => {
   // held to (movingW: the touch that opened the search counts; the scroll's bowstring does not), so a still moment, or the
   // beta's breath, which holds this frame 300 ms at rest on purpose, is no stall; less than SHL left out is none. Longer
   // gaps (a hidden tab) go on as before; a time handed in (the tests' own clocks) is used as it is ----
-  const SHL = 0.12
+  // (V50.17: the owner's V50.16 visit, «микрозависание, когда текст переливается»: every later search opened had its touch's
+  // frame 92–100 ms long with 3–5 ms of script (the keyboard coming up again; the first, 285 ms, was held), too short for
+  // the gap above, so the opening jumped 0.1 s along. A frame after the search's field took the focus (STL.kb) is held
+  // from KBH left out: the islands go on from the touch, one frame's worth on)
+  const SHL = 0.12, KBH = 0.03
   let OFF = 0
-  const STL = { n: 0, avg: 0, held: 0, ms: 0, ev: -Infinity, ex: 0 }
-  const clock = (ev = false) => { let c = performance.now() / 1000 - OFF; const gap = c - lastT
+  const STL = { n: 0, avg: 0, held: 0, ms: 0, ev: -Infinity, ex: 0, kb: false }
+  const clock = (ev = false) => { let c = performance.now() / 1000 - OFF; const gap = c - lastT, kb = STL.kb && !ev
     // (the frame's clock, not an event's: the stall comes after the touch that brings the keyboard. The step kept is one
     // frame's, or up to the last event since the last frame if that is later; the rest of the gap, over SHL, is held)
-    if (!ev && lastT > 0 && STL.n >= 30 && STL.avg < 0.06 && gap > Math.max(0.15, 4 * STL.avg) && gap < 0.6) {
+    if (!ev) STL.kb = false
+    if (!ev && lastT > 0 && STL.n >= 30 && STL.avg < 0.06 && (kb || gap > Math.max(0.15, 4 * STL.avg)) && gap < 0.6) {
       const keep = Math.max(STL.avg, STL.ev - lastT), ex = gap - keep
-      if (ex > SHL && movingW(c - ex)) { OFF += ex; c -= ex; STL.ex += ex; STL.n = 0; STL.held++; STL.ms = Math.round(ex * 1e3) } }
+      if (ex > (kb ? KBH : SHL) && movingW(c - ex)) { OFF += ex; c -= ex; STL.ex += ex; STL.n = 0; STL.held++; STL.ms = Math.round(ex * 1e3) } }
     if (ev) STL.ev = c
     return c }
   // ---- (V50.12) the cursor's loupe over what the islands carry ----
@@ -1589,7 +1668,11 @@ const ISLANDS = (site) => {
     for (let i = S.later.length - 1; i >= 0; i--) if (t >= S.later[i][0]) { const f = S.later[i][1]; S.later.splice(i, 1); f(t) }
     rubStep(t, dt); liqBusy = false; const ldt = Math.min(dt || 0, 0.1); SFDT = ldt
     const g = G, { R, yT, yB, MC, GG, LG, MHL, RH, BR, c6, cX0, cX1, lX0, rX0, rX1, mX0, mY0, MW, MR } = g
-    const m = tgAt(S.mute, t), nS = tgAt(S.night, t), pz = tgAt(S.pause, t), lvT = site.sound.vol(), lv = lvStep(LV, lvT, ldt, 5e-4), nd = lvStep(ND, Math.round(100 * lvT), ldt, 0.01), muted = S.mute.v
+    const m = tgAt(S.mute, t), nS = tgAt(S.night, t), pz = tgAt(S.pause, t), lvT = site.sound.vol(), muted = S.mute.v
+    if (lvT !== LV.T) { if (LV.T >= 0 && !(S.drag && S.drag.mv) && Math.abs(lvT - LV.x) > LVJ) LV.g = 1; LV.T = lvT }
+    if (S.drag && S.drag.mv) LV.g = Math.max(0, LV.g - ldt / 0.2)
+    const lvW = mix(LVW, LVG, LV.g), lv = lvStep(LV, lvT, ldt, 5e-4, lvW), nd = lvStep(ND, Math.round(100 * lvT), ldt, 0.01, lvW)
+    if (!LV.busy && !ND.busy) LV.g = 0
     const dk = ss(0, 0.15, t - S.dragA) * (1 - ss(0, 0.25, t - S.dragB)), fl = lv * (1 - cl(m))
     const IG = islG(t), k = IG.k, kc = cl(k), aN = IG.aN, aB = IG.aB, a = IG.a, ac = cl(a), AA = IG.AA, th = IG.th
     const cw = wLast(S.card), cp = wPrev(S.card), sO = cw[0] + PRE
@@ -1618,7 +1701,7 @@ const ISLANDS = (site) => {
     // while the field's own end runs through the island); the island takes the field's lens as they join (lm), so the
     // field's end inside it is no crease. The island's signs and the wordmark fade as the field's end passes over each
     // (cov), and the island is left out once the field's end is its own. Closing, all of it the other way ----
-    const LQ = { mL: 0, mR: 0, kL: 0, kR: 0, mI: 0, kI: 0, gI: 0, lm: 0, fL: 0, fR: 0 }, cov = [0, 0, 0]
+    const LQ = { mL: 0, mR: 0, kL: 0, kR: 0, mI: 0, kI: 0, gI: 0, lm: 0 }, cov = [0, 0, 0]
     if (PH) { const lw = lwP(t), shut = lw < g.TD + 1, gate = ss(0.02, 0.1, big), e = g.lX0 + lw, eF = g.lX0 + g.SWP, gI = g.iX0 - e
       // (drawn in as the edge comes over it; given back as soon as its body closes and the words have left (its shape
       // turns back then): the drop is whole again inside the body before the edge leaves it, and comes out of the edge)
@@ -1641,7 +1724,8 @@ const ISLANDS = (site) => {
       // (a drop all the way in is not drawn: no body to join, no group of one; phoneBars leaves it out from the same 0.95,
       // else a 2 px dot of its own over the card for a few frames)
       if (LQ.mL > 0.95) LQ.kL = 0; if (LQ.mR > 0.95) LQ.kR = 0
-      LQ.fL = flq('fL', LQ.mL, ldt); LQ.fR = flq('fR', LQ.mR, ldt) }
+      // (V50.17: the lens's water only while the search is shut, below)
+      FLW.gL = flq('wL', shut ? 1 : 0, ldt) }
     const iG = LQ.kL + LQ.kR + LQ.kI > 0 || LQ.gI ? 1 : 0, opS = 1 - cov[0], opT = 1 - cov[2]
     // (on the phone the wordmark goes into the search's words (sfSet): its copy takes its place while the flow is on)
     if (!PH && SF.was) { SF.was = false; SF.on = false }    // (a turn to the computer's layout mid-flow: taken up again where it is)
@@ -1656,17 +1740,57 @@ const ISLANDS = (site) => {
     if (k > 0.001) { sx = mix(sx, c6.wl, k); mx = mix(mx, c6.mr, k) }
     sx = Math.max(sx, x0 + g.sndP[0] - S2(g.iX0)); mx = Math.min(mx, x1 - (S2(g.iX1) - g.thmP[0]))   // the rim carries the glyphs
     const hS = near(g.sndP) * (1 - kc), hT = near(g.thmP) * (1 - ac), dance = pz < 0.5 && cl(m) < 0.999
+    // (V50.17: the water's way is the sign's own way to its place in the card or the notice (from WQ, where it comes within
+    // reach, to WQ[2], as it first gets there: the card only settles back past it, never short), the moon's the same)
+    // Only on while open, only back once all is shut: one gives way to another (a notice to the card, the bag's notice
+    // to the heart's) moves the sign's place, not the water: no second pour, no second beat (isl-jumps)
+    if (PH) { const wl = k >= a ? c6.wl : AA.wl, mr = k >= a ? c6.mr : AA.mr, dS = g.sndP[0] - wl, dT = mr - g.thmP[0]
+      const qL = dS > 1 ? ss(WQ[0], WQ[2], (g.sndP[0] - sx) / dS) * FLW.gL : 0, qR = dT > 1 ? ss(WQ[1], WQ[2], (mx - g.thmP[0]) / dT) : 0
+      // (the lens as the photo: the card or a notice open. The audit: the lens's on the card only left it whole over a
+      // notice (the theme's, the bag's: its drop of V50.16 had taken it in), popped it out at once as the card took over
+      // from a notice, and held a stream of water still over the bag's notice opened from the card)
+      const open = wIsOpen(S.card, t) || wIsOpen(S.N, t) || wIsOpen(S.B, t)
+      // (back to the phone's layout (from the computer's, where none of this is drawn): where it is now, no pour played)
+      if (!FLW.ph) { FLW.ph = true; FLW.qL = FLW.pL = qL; FLW.qR = FLW.pR = qR }
+      FLW.qL = open ? Math.max(FLW.qL, qL) : Math.min(FLW.qL, qL)
+      FLW.qR = open ? Math.max(FLW.qR, qR) : Math.min(FLW.qR, qR)
+      // (the bars drink and the moon beats as the water comes in, each from that moment on its own clock: a pour as fast as
+      // the card's closing or a notice's end put the moon's beat in 3 frames, 28.8 → 32.7 → 30.3 → 28.8 px, isl-jumps;
+      // drawn back out, neither)
+      if (FLW.qL >= WVS && FLW.pL < WVS) FLW.wT = t
+      if (FLW.qR >= FLBQ && FLW.pR < FLBQ) FLW.bT = t
+      if (FLW.qR >= FLJQ && FLW.pR < FLJQ) FLW.jT = t
+      if ((FLW.qR >= VNQ[0] && FLW.pR < VNQ[0]) || (FLW.qR <= VNQ[1] && FLW.pR > VNQ[1])) FLW.vT = t
+      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = 0; FLW.ph = false }
     if (sfF) sx = mix(sx, SF.cx, eio(SF.md))
     FLW.sx = sx; FLW.mx = mx; FLW.oS = opS; FLW.oT = opT
-    const bL = PH ? FLB * Math.sin(Math.PI * cl((LQ.fL - FLQ[2]) / (1 - FLQ[2]))) * opS : 0, bR = PH ? FLB * Math.sin(Math.PI * cl((LQ.fR - FLQ[2]) / (1 - FLQ[2]))) * opT : 0
+    // (V50.17: the sound's bars drink the water, a wave through the four from the first; the moon takes a beat of its own)
+    const wx = (t - FLW.wT) / WVD, bx = (t - FLW.bT) / FLBD, wv = PH && wx > 0 && wx < 1 ? wx : 0
+    const bR = PH && bx > 0 && bx < 1 ? FLB * Math.sin(Math.PI * (1 - (1 - bx) * (1 - bx))) * opT : 0; if (wv || bR) liqBusy = true
+    // (V50.17, the owner: «та иконка … тоже должна как-то деформироваться при слитии … они вместе должны сливаться»; «и с
+    // другой стороны тоже … не сильно»): the moon (by day the sun's ring) draws its outline out towards the photo's drop as
+    // it comes, and the drop lands on that tip (FLW.pu, units); taken in, the moon gives a jelly's squash and stretch on its
+    // own clock (FLJD s from FLJQ of the way). The sound's first bar the same, less: it bows to the lens's water (FLW.bw)
+    // and sways back as the bars drink. Closing, the reach plays back; neither jelly nor sway
+    const jx = (t - FLW.jT) / FLJD, jel = PH && jx > 0 && jx < 1 ? -FLJ * Math.sin(TAU * 2.2 * jx) * Math.pow(1 - jx, 1.4) * opT : 0
+    const nkF = PH ? ss(0, 1, tgAt(S.night, t)) : 0, pT = [mix(3.5, -1.96, nkF), mix(0, 1.16, nkF)]
+    FLW.pu = PH ? mix(FLPU[0], FLPU[1], nkF) * ss(0.3, 0.68, FLW.qR) * (1 - ss(0.78, 0.97, FLW.qR)) * opT : 0
+    const bjx = (t - FLW.wT) / FLBJ, bj = PH && bjx > 0 && bjx < 1 ? 0.7 * FLBW * Math.sin(TAU * 2 * bjx) * Math.pow(1 - bjx, 1.4) * opS : 0
+    FLW.bw = PH ? FLBW * ss(0.12, 0.38, FLW.qL) * (1 - ss(0.5, 0.85, FLW.qL)) * opS - bj : 0
+    if (jel || FLW.pu > 1e-3 || FLW.bw) liqBusy = true
     // (V50.14: in the search's flow the sound's marks run together into the caret, taking its colour, V50.15 the accent)
     const gS = sfF ? eio(ss(0.1, 0.8, SF.md)) : 0, gk = GSC * GR.sc, bK = sfF ? ss(0.35, 0.85, SF.md) : 0, sfMm = sfF ? SF.mm : 0
-    P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS, gather: gS, cw: 1.5 / gk, ch: 14 / gk }, { sc: (1 - 0.1 * tapK('snd')) * (1 + bL), op: sfF ? 1 - ss(0.82, 1, SF.md) : opS, c: bK > 0 ? (accU(bK), mixc('#ffffff', acc(3, t), bK)) : undefined })
+    P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS, gather: gS, cw: 1.5 / gk, ch: 14 / gk, wave: wv, bow: FLW.bw }, { sc: 1 - 0.1 * tapK('snd'), op: sfF ? 1 - ss(0.82, 1, SF.md) : opS, c: bK > 0 ? (accU(bK), mixc('#ffffff', acc(3, t), bK)) : undefined, nm: bK > 0 ? mixc('#ffffff', accN(3), bK) : undefined })
     // (V50.15: in the search's flow the moon stays where it is and gives way to its own outline, which goes into the words'
     // last S (sfMorph): where the sign is drawn, how large, and what it draws)
     const thS = (1 - 0.1 * tapK('thm')) * (1 + bR)
     if (PH) { const M = SF.mo || (SF.mo = { x: 0, y: 0, s: 1, mo: null }); M.x = S2(GX(mx)); M.y = S2(GY(CY) + GR.dy); M.s = thS * GSC * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1); M.mo = ICO.thm && ICO.thm.ic.mo } else SF.mo = null
-    P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3) }, { sc: thS, op: sfF ? 1 - ss(0, SF.mo && SF.mo.mo ? SFC : 0.5, sfMm) : opT })
+    // (V50.17, the owner on the sun: «точки … сливаются вместе … самый ближайший вектор с вектором сливаются … как веном»:
+    // ven 0 → 1 on its own clock (VND) from the drop's coming (or going): the sun's dots joining its ring as one body with it,
+    // the water drawing their threads (venSun))
+    const vx = (t - FLW.vT) / VND, ven = PH && vx > 0 && vx < 1 ? vx : 0
+    FLW.th = P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3), pullX: pT[0], pullY: pT[1], pullDX: FLW.pu, pullDY: 0, jel, jelAng: 0, ven, venA: 0 }, { sc: thS, op: sfF ? 1 - ss(0, SF.mo && SF.mo.mo ? SFC : 0.5, sfMm) : opT }) !== null && ven > 0
+    if (FLW.th && ICO.thm.ic.ven && ICO.thm.ic.ven.r > 0.04) liqBusy = true
     if (big < 0.5) { hit('snd', x0, y0, LOGI[0] - 6, y1, r, 'Sound', { op: opS, expanded: false }); hit('thm', LOGI[1] + 6, y0, x1, y1, r, S.night.v ? 'Light version' : 'Dark version', { op: opT, pressed: S.night.v }) }
     else { hit('snd', sx - 18, CY - 18, sx + 18, CY + 18, 18, 'Close sound', { op: opS, expanded: true }); hit('thm', mx - 18, CY - 18, mx + 18, CY + 18, 18, S.night.v ? 'Light version' : 'Dark version', { op: opT, pressed: S.night.v }) }
 
@@ -1714,23 +1838,25 @@ const ISLANDS = (site) => {
     }
     // ---- Night and Bag as their own activities: glyph, title, state, at once, riding their shape ----
     for (const [av, gk, w] of [[aN, 'theme', S.N], [aB, 'bag', S.B]]) {
-      if (av < 0.02) continue; const A = g.A6[gk], [wa, wb] = wLast(w), wq = wPrev(w), s0 = wa + PRE, c = both(CO(av, t, s0, wb), CO(av, t, wq[0] + PRE, wq[1]))
+      if (av < 0.02) { w.vis = 0; continue }
+      const A = g.A6[gk], [wa, wb] = wLast(w), wq = wPrev(w), s0 = wa + PRE, c = both(CO(av, t, s0, wb), CO(av, t, wq[0] + PRE, wq[1]))
+      w.vis = c.op; w.visT = t
       const [RX, RY] = ride(A.y1), yy = RY(A.yy)
-      if (gk === 'theme') { const sw = S.nSw && S.nSw.T > wa ? S.nSw : null, on = S.night.v
+      if (gk === 'theme') { const sw = S.nSw && S.nSw.T >= wa ? S.nSw : null, on = S.night.v
         PC('aT', RX(A.gx), yy, { night: nS }, { c: mixc('#ffffff', INDIGO, cl(nS)), op: c.op })
         TX(C, 'a.title', 'NIGHT', RX(A.tx), yy, c)
         const q = swap(t, sw ? (on ? 'OFF' : 'ON') : (on ? 'ON' : 'OFF'), on ? 'ON' : 'OFF', sw ? sw.T : -1e9)
         TX(C, 'a.state', q.s, RX(A.sx), yy, { op: c.op * q.op, dy: q.dy }, { c: q.s === 'ON' ? INDIGO : '#fff', al: 'r' }) }
-      else { const sw = S.bSw && S.bSw.T > wa ? S.bSw : null, B = S.bag
+      else { const sw = S.bSw && S.bSw.T >= wa ? S.bSw : null, B = S.bag
         // (V50.11, the owner: «на зелёный меняться плавно … неоном … по всей этой корзине в этом островке … не должно … резкое
         // переключение»): the green comes in as the dropped dot lands and goes at once on −1, gG; as it lands the whole line
         // (the sign, the words, the +1) lights with the cursor's neon, its wave running along, and settles (ngB)
         const gk = gG(t), xg = t - B.T - GGD, ngB = B.add ? ss(0, 0.12, xg) * (1 - ss(0.3, 1.3, xg)) : 0, ng0 = GR.ng
         if (ngB > 0) GR.ng = Math.max(ng0 || 0, ngB)
-        accU(gk * c.op); PC('aB', RX(A.gx), yy, B.add ? { items: 0, add: t - (Math.max(s0, B.T) + TIN) } : { items: 0 }, { c: mixc('#ffffff', acc(3, t), gk), op: c.op })
+        accU(gk * c.op); PC('aB', RX(A.gx), yy, B.add ? { items: 0, add: t - (Math.max(s0, B.T) + TIN) } : { items: 0 }, { c: mixc('#ffffff', acc(3, t), gk), nm: mixc('#ffffff', accN(3), gk), op: c.op })
         const T = sw ? sw.T : -1e9, q1 = swap(t, sw ? sw.title : ttl(B.add, B.n), ttl(B.add, B.n), T), q2 = swap(t, sw ? sw.trail : (B.add ? '+1' : '−1'), B.add ? '+1' : '−1', T)
         TX(C, 'a.title', q1.s, RX(A.tx), yy, { op: c.op * q1.op, dy: q1.dy })
-        TX(C, 'a.state', q2.s, RX(A.sx), yy, { op: c.op * q2.op, dy: q2.dy }, { c: q2.s === '+1' ? mixc('#ffffff', acc(3, t), gk) : '#fff', al: 'r' })
+        TX(C, 'a.state', q2.s, RX(A.sx), yy, { op: c.op * q2.op, dy: q2.dy }, { c: q2.s === '+1' ? mixc('#ffffff', acc(3, t), gk) : '#fff', nm: q2.s === '+1' ? mixc('#ffffff', accN(3), gk) : undefined, al: 'r' })
         GR.ng = ng0 } }
     INB = null
 
@@ -1849,44 +1975,128 @@ const ISLANDS = (site) => {
   // ---- the phone's own controls: top row [search ◯] · island · [account ◯]; at the foot [heart³] [⠿] [bag¹] ----
   // (V50.12, the owner: «поиск и фото с профиля … не пропадают, они переливаются и перестраиваются в … другие элементы,
   // которые на этом островке»: drawn into the card, the search's lens goes into the sound's marks and the photo into the
-  // moon: each travels to the sign it becomes (FLQ[1] of the drop in), smaller (FLS), and is given up to it as it lands
-  // (gone from FLQ[0] to FLQ[1]), the sign taking a beat of it (FLB, over the drop's last part from FLQ[2]); out of the card
-  // the same way back. Where the sign itself is covered (the menu over it) the lens and the photo go in as before)
-  // (V50.16, the beat FLQ[2] 0.6 → 0.72: on the drop's draining into the sign, below)
-  const FLW = { sx: 0, mx: 0, oS: 0, oT: 0 }, FLQ = [0.55, 0.92, 0.72], FLS = 0.5, FLB = 0.14
-  const flowTo = (d, m, tx, w, s1, ty = CY, fo = FLQ) => { const q = cl(m), e = ss(0, FLQ[1], q) * w
-    return { x: mix(d.cx, tx, e), y: mix(d.cy, ty, e), sc: mix(d.sc, mix(1, s1, ss(0.15, FLQ[1], q)), w), op: mix(d.so, 1 - ss(fo[0], fo[1], q), w) } }
-  // (V50.16, the owner: «мне не нравится, как переливается. Оно должно соединяться с другим вектором, там, с другими
-  // иконками, именно соединяться, как будто сливаться… воедино. Вот эта иконка поиска… И фотка тоже вот эта, она может
-  // типа а-ля побелеть, типа из там краев… и слиться… воедино с чем-то другим… когда… главный островок открывается… И
-  // как-то плавнее… но… чтобы момент тетивы и такого прыгучести он был, но в меру»): no longer a crossfade. The lens
-  // fills with white as it sets off, its ring a drop (over FLL of its way); the photo whitens from its rim in (FLP) and is
-  // a white drop. The drop goes on, smaller (FLR px), to the sign's nearest mark (the sound's first bar, the moon's body),
-  // which puts out a bud (FLC) to meet it; a liquid neck joins them (IC20.neck, as the dots' own) and the drop drains into
-  // the sign, which takes the beat (FLB). Out of the card the same backwards: the bud, the drop drawn out of it on a neck
-  // that stretches thin and lets go, back to its circle, the ring or the photo coming back out of the white
-  const FLL = [0.24, 0.48], FLP = [0.06, 0.4], FLR = 2.3, FLC = 1.5, FLV = {}
-  // (the photo, white all over by FLP[1], hands over to its drop at once: the drop, the same white circle, is there (FLPD)
-  // just before the disc goes (FLPH), so nothing shows the swap. A fade there was a grey ghost of the face for 2 frames)
-  const FLPD = [0.43, 0.435, 0.7], FLPH = [0.44, 0.441]
-  const flMk = (key) => { const NS = 'http://www.w3.org/2000/svg', el = document.createElementNS(NS, 'svg'); el.setAttribute('aria-hidden', 'true'); el.dataset.flv = key
-    el.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;display:none'; LI_.appendChild(el)
-    const pk = () => { const p = document.createElementNS(NS, 'path'); p.setAttribute('fill', '#fff'); el.appendChild(p); return p }
-    return { el, dr: pk(), nk: pk(), k: {}, vis: false } }
-  const flCirc = (x, y, r) => r > 0.05 ? `M${(x - r).toFixed(2)} ${y.toFixed(2)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2 * r).toFixed(2)} 0Z` : ''
-  // (key: the side; c0, r0: where the drop is and how large as it takes over, over a[0]–a[1] of the way, down to FLR by a[2]
-  // (0.85; the photo's large drop by 0.7, FLPD, else it still covers the moon's bud as it gets there and no neck forms); T: the mark it goes into;
-  // m: the flow; w: how far the sign is there to take it (else the lens and the photo go in as before))
-  const flLiq = (key, c0, r0, a, T, m, w, op) => { const q = cl(m), on = w > 0.01 && op > 0.004 && q > a[0] && q < 0.999
-    const V = FLV[key] || (on ? (FLV[key] = flMk(key)) : null); if (!V) return
+  // moon, the sign taking a beat of it (FLB); out of the card the same way back. V50.12 moved each over and crossfaded it,
+  // V50.16 filled it into a white drop that went over to the sign and joined it on a neck)
+  // (V50.17, the owner: «почему она вот этот значок поиска сначала на середину переносится, а потом сливается? Он должен
+  // сливаться уже, он деформироваться и сливаться должен уже, как вода… С вектора на вектор… фотка… должна уже меньше
+  // делаться и в белый вектор переходить и сливаться… Это все должно одновременно происходить… как вода»): nothing travels
+  // first. As the card (or a notice) comes, the lens melts where it stands, its ring filling with white and its handle running
+  // in, and runs as one stream of water to the sound's first bar, which drinks it, a wave going on through the four bars; the
+  // photo, shrinking and whitening all over at once, runs on as a small white stream into the moon's line, which takes a beat.
+  // How far the water has run (FLW.qL, qR) is how far the sign has come to its place (WQ: from where it comes within reach);
+  // closing, the same backwards: the water drawn back out of the sign and gathered into the lens, the photo coming back.
+  // Where the sign itself is covered (the menu over it) the lens and the photo go in with their circle as before
+  const FLW = { sx: 0, mx: 0, oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, lr: 1, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, bw: 0, ph: false, th: false, vT: -1e9 }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.62, FLR = 0.18
+  // (the bars' wave and the moon's beat each on its own clock from the moment the water reaches them: WVD, FLBD s; the
+  // moon's beat at FLBQ of the photo's way)
+  const WVD = 0.3, FLBD = 0.32, FLBQ = 0.7
+  // (the moon's reach towards the drop (FLPU units at most, as it comes: 0.4 → 0.72 of the way, back in by 0.97), its jelly
+  // as it takes it in (FLJ, FLJD s from FLJQ of the way), the first bar's bow to the lens's water (FLBW units))
+  const FLPU = [3.2, 3.8], FLJ = 0.2, FLJD = 0.75, FLJQ = 0.92, FLBW = 1.6, FLBJ = 0.6
+  // (the sun's dots joining its ring as one body with the drop, on their own clock: VND s from VNQ[0] of the photo's way
+  // as it opens, from VNQ[1] as it is drawn back out; tied to the way itself, they joined and let go in 7 frames, the last
+  // at once)
+  const VND = 0.8, VNQ = [0.45, 0.95]
+  // (the two pours (WP): the water's tail drains from where it was (fill: the lens's ring first fills in from its middle),
+  // its head runs on to the sign and lands, a stream between them thinner in its middle (waist); the sign puts out a bud.
+  // The head is there before the tail lets go (head ends 0.42, the tail starts 0.45 / 0.3): for a few frames one body joins
+  // the two, poured, not a drop flown across)
+  const WPL = { fill: [0, 0.18], head: [0.04, 0.42], tail: [0.45, 0.97], drain: [0.25, 0.95], rH: 0.5, land: [0.5, 0.97], waist: 0.35, bud: 1.4, budX: 0.4, budT: [0.3, 0.55] }
+  // (the photo (shr): V50.17's first cut whitened it from its rim in, the face left as a dot in its middle that went out
+  // where it lay, and the white as large as the photo; the owner: «какая-то точка, она просто потом пропадает … уменьшай
+  // его, чтобы большим не казалось … в единое целое сливалось». It shrinks as a whole to SHR of its size as it whitens all
+  // over, face and all, and that small drop runs on as the water's tail, draining into the moon as it reaches it.
+  // Its head only a little ahead of it (head 0.15 → 0.85, the tail 0.25 → 0.97) and finer (rH): one drop, pointed at the
+  // moon, not a stream as long as the way (the second cut's head ran there by 0.4 and the tail was 60 px of white bar);
+  // the moon buds out to it as it comes (budT), the drop drains as it meets it (drain): one body, then the moon)
+  // (V50.17, the owner after the video: «тягучесть ещё больше … как будто они друг с другом сливаются … тянутся друг к другу»:
+  // the moon reaches out to meet it (FLPU above, further) and takes it in as a jelly (FLJ). The drop itself kept: a head
+  // further ahead and a fuller neck (0.12 → 0.8, rH 0.17, waist 0.08) drew it out into a bar 29 px long all the way over
+  // (the small drop's 23), not a pull where the two meet; the bud put out sooner (0.55) stood apart from the drop)
+  const WPR = { fill: null, shr: [0, 0.3, 0.24], head: [0.15, 0.85], tail: [0.25, 0.97], drain: [0.62, 0.95], rH: 0.13, land: [0.78, 0.98], waist: 0.15, bud: 1.7, budX: 0, budT: [0.6, 0.8] }
+  // ---- the water: blobs (x, y, r), each a field (1 − d²/R²)³ out to R = WK·r, the outline where their sum passes WT (a blob
+  // alone is its circle of radius r; near ones run together as water does). The field is summed on a grid of WH px over
+  // each blob's reach only and the outline traced through it (marching squares, a saddle by its cell's mean): ~0.2 ms a
+  // pour, nothing made but the path's text ----
+  const WBN = 192, WK = 2, WT = Math.pow(1 - 1 / (WK * WK), 3), WH = 0.75, WB = new Float64Array(3 * WBN), WEI = new Int32Array(4), WEP = new Uint8Array(4)
+  let WV = new Float32Array(1 << 14), WN = new Int32Array(1 << 15)
+  const f2 = (v) => String(Math.round(v * 100) / 100)
+  const water = (B, n, h) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+    for (let k = 0; k < n; k++) { const r = B[3 * k + 2]; if (!(r >= 0.05)) continue; const R = WK * r, x = B[3 * k], y = B[3 * k + 1]
+      if (x - R < x0) x0 = x - R; if (x + R > x1) x1 = x + R; if (y - R < y0) y0 = y - R; if (y + R > y1) y1 = y + R }
+    if (x0 === Infinity) return ''
+    x0 -= h; y0 -= h; const nx = Math.ceil((x1 - x0) / h) + 1, ny = Math.ceil((y1 - y0) / h) + 1, W1 = nx + 1, NP = W1 * (ny + 1)
+    if (WV.length < NP) { WV = new Float32Array(NP * 2); WN = new Int32Array(NP * 4) }
+    const V = WV, N = WN; V.fill(-WT, 0, NP); N.fill(-1, 0, 2 * NP)
+    for (let k = 0; k < n; k++) { const r = B[3 * k + 2]; if (!(r >= 0.05)) continue; const R = WK * r, iR = 1 / (R * R), bx = B[3 * k], by = B[3 * k + 1]
+      const i0 = Math.max(1, Math.ceil((bx - R - x0) / h)), i1 = Math.min(nx - 1, Math.floor((bx + R - x0) / h)), j0 = Math.max(1, Math.ceil((by - R - y0) / h)), j1 = Math.min(ny - 1, Math.floor((by + R - y0) / h))
+      for (let j = j0; j <= j1; j++) { const dy = y0 + j * h - by, d2 = dy * dy, row = j * W1
+        for (let i = i0; i <= i1; i++) { const dx = x0 + i * h - bx, u = 1 - (dx * dx + d2) * iR; if (u > 0) V[row + i] += u * u * u } } }
+    // (each cell's crossing edges linked in, out: edge 2g the one from point g to its right, 2g + 1 to the one below)
+    const EI = WEI, EP = WEP
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const g = j * W1 + i, a = V[g] > 0, b = V[g + 1] > 0, c = V[g + W1 + 1] > 0, d = V[g + W1] > 0
+      if (a === b && b === c && c === d) continue
+      EI[0] = 2 * g; EI[1] = 2 * (g + 1) + 1; EI[2] = 2 * (g + W1); EI[3] = 2 * g + 1; EP[0] = a ? 1 : 0; EP[1] = b ? 1 : 0; EP[2] = c ? 1 : 0; EP[3] = d ? 1 : 0
+      const mid = a === c && b === d && V[g] + V[g + 1] + V[g + W1] + V[g + W1 + 1] > 0
+      for (let k = 0; k < 4; k++) { if (EP[k] || !EP[(k + 1) & 3]) continue
+        for (let s = 1; s < 4; s++) { const m = mid ? (k - s + 4) & 3 : (k + s) & 3; if (EP[m] && !EP[(m + 1) & 3]) { N[EI[k]] = EI[m]; break } } } }
+    let out = ''
+    for (let e0 = 0, E = 2 * NP; e0 < E; e0++) { if (N[e0] < 0) continue
+      let e = e0, cnt = 0, o = ''
+      while (e >= 0) { const nn = N[e]; if (nn === -2) break; N[e] = -2
+        const g = e >> 1, i = g % W1, j = (g - i) / W1, va = V[g], vb = (e & 1) ? V[g + W1] : V[g + 1], t = va / (va - vb)
+        o += (cnt++ ? 'L' : 'M') + f2((e & 1) ? x0 + i * h : x0 + (i + t) * h) + ' ' + f2((e & 1) ? y0 + (j + t) * h : y0 + j * h); e = nn }
+      if (cnt > 2) out += o + 'Z' }
+    return out }
+  const wPut = (n, x, y, r) => { if (n < WBN) { WB[3 * n] = x; WB[3 * n + 1] = y; WB[3 * n + 2] = r; return n + 1 } return n }
+  // a pour from S (radius rS) to T, q of the way (blobs from n on; the tail first, the sign's bud last): returns the count
+  const pour = (n, sx, sy, rS, tx, ty, q, o) => {
+    const dx = tx - sx, dy = ty - sy, h = ss(o.head[0], o.head[1], q), tl = ss(o.tail[0], o.tail[1], q)
+    const hx = sx + dx * h, hy = sy + dy * h, px = sx + dx * tl, py = sy + dy * tl
+    const rT = rS * (o.fill ? ss(o.fill[0], o.fill[1], q) : 1) * (o.shr ? mix(1, o.shr[2], ss(o.shr[0], o.shr[1], q)) : 1) * (1 - ss(o.drain[0], o.drain[1], q)), rH = rS * o.rH * ss(o.head[0], o.head[0] + 0.12, q) * (1 - ss(o.land[0], o.land[1], q))
+    n = wPut(n, px, py, rT); n = wPut(n, hx, hy, rH)
+    const L = Math.hypot(hx - px, hy - py), rm = Math.max(0.15, Math.min(rT, rH) * (1 - o.waist)), m = Math.min(20, Math.ceil(L / (1.1 * rm)))
+    for (let i = 1; i < m; i++) { const s = i / m, r = mix(rT, rH, s) * (1 - o.waist * Math.sin(Math.PI * s)); if (r > 0.08) n = wPut(n, mix(px, hx, s), mix(py, hy, s), r) }
+    return wPut(n, tx + o.budX * GSC, ty, o.bud * GSC * ss(o.budT[0], o.budT[1], q) * (1 - ss(0.82, 1, q))) }
+  const FLV = {}
+  const flMk = (key, before) => { const NS = 'http://www.w3.org/2000/svg', el = document.createElementNS(NS, 'svg'); el.setAttribute('aria-hidden', 'true'); el.dataset.flv = key
+    el.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;display:none'
+    // (the photo's water under the photo: the photo is its tail, so the water only shows where it runs out of it)
+    if (before && before.parentNode === LI_) LI_.insertBefore(el, before); else LI_.appendChild(el)
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('fill', '#fff'); el.appendChild(p)
+    return { el, p, k: {}, vis: false } }
+  // (V50.17, «как веном»: a thread of water from (ax, ay, ar) to (bx, by, br), screen px, k its strength: full, as thick as
+  // its ends; letting go, thinner and finest in its middle, so the field pinches it there and it snaps)
+  // (a thread of water from (ax, ay) to (bx, by), k its share: thinner in its middle as k is less; where it is finer than
+  // VTR px it is not drawn (beads of it, 0.6 px apart, fell apart into dots): it breaks in its middle, both ends drawing back)
+  const VTR = 0.32
+  const venThr = (n, ax, ay, ar, bx, by, br, k) => { const L = Math.hypot(bx - ax, by - ay), m = Math.max(2, Math.ceil(L / 0.5)), w = (0.35 + 0.65 * k) * Math.min(1, 3 * k)
+    for (let i = 1; i <= m; i++) { const u = i / m, r = mix(ar, br, u) * w * (1 - 0.5 * (1 - k) * Math.sin(Math.PI * u)); if (r > VTR) n = wPut(n, mix(ax, bx, u), mix(ay, by, u), r) }
+    return n }
+  // (the sun's dots as they join (icons.js themeD's me.ven: their centres, the ring's points under them, each one's share), added to
+  // the photo's water after its blobs [0, n) are in screen px: each dot is water too (under the dot drawn, its own size) and
+  // runs a thread to the ring under it; those that face the drop run one to the drop's nearest blob while it is near)
+  const venSun = (n) => { const V = FLW.th && ICO.thm && ICO.thm.ic.ven, M = SF.mo
+    if (!V || !M || !(V.r > 0.04)) return n
+    const s = M.s, r = V.r * s, nd = n, cx = M.x, cy = M.y
+    for (let i = 0; i < 8; i++) { const k = V.k[i]; if (k < 0.02) continue
+      const x = cx + s * V.p[i][0], y = cy + s * V.p[i][1]
+      n = wPut(n, x, y, r); n = venThr(n, x, y, r, cx + s * V.g[i][0], cy + s * V.g[i][1], 0.5 * V.lw * s, k)
+      let bj = -1, bg = Infinity; for (let j = 0; j < nd; j++) { const br = WB[3 * j + 2]; if (!(br > 0.3)) continue; const g = Math.hypot(WB[3 * j] - x, WB[3 * j + 1] - y) - br - r; if (g < bg) { bg = g; bj = j } }
+      if (bj < 0) continue
+      const bx = WB[3 * bj], by = WB[3 * bj + 1], dx = x - cx, dy = y - cy, ex = bx - cx, ey = by - cy, c = (dx * ex + dy * ey) / (Math.hypot(dx, dy) * Math.hypot(ex, ey) + 1e-6)
+      const kd = k * ss(0.55, 0.85, c) * (1 - ss(3 * s, 8 * s, bg)); if (kd > 0.02) n = venThr(n, x, y, r, bx, by, Math.min(WB[3 * bj + 2], 1.8 * s), kd) }
+    return n }
+  // (the blobs WB[0, n) in the island's units, drawn in the group GR is: placed as box() places, sized with its scale)
+  const flWater = (key, n, op, before, ext) => { const gs = GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1)
+    for (let i = 0; i < n; i++) { WB[3 * i] = GX(WB[3 * i]); WB[3 * i + 1] = GY(WB[3 * i + 1]) + GR.dy; WB[3 * i + 2] *= gs }
+    if (ext && op > 0.004) n = ext(n)   // (the sun's threads go on after the drop is in: their water stands without it)
+    const on = n > 0 && op > 0.004, V = FLV[key] || (on ? (FLV[key] = flMk(key, before)) : null); if (!V) return
     if (!on) { if (V.vis) { V.vis = false; put(V.el, 'display', 'none') } return }
-    const e = ss(0, FLQ[1], q), x = mix(c0[0], T[0], e), y = mix(c0[1], T[1], e)
-    let r = mix(r0, FLR, ss(a[1], a[2] || 0.85, q)) * ss(a[0], a[1], q) * (1 - ss(0.86, 1, q)), rc = FLC * GSC * ss(0.6, 0.8, q) * (1 - ss(0.9, 1, q))
-    const X = GX(x), Y = GY(y) + GR.dy, X1 = GX(T[0]), Y1 = GY(T[1]) + GR.dy, gs = GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1)
-    r *= gs; rc *= gs    // (sized as box() sizes the photo: the group's scale, the scroll's press)
-    sfAt(V, 'd', V.dr, 'd', flCirc(X, Y, r) + flCirc(X1, Y1, rc)); sfAt(V, 'n', V.nk, 'd', r > 0.05 && rc > 0.05 ? IC20.neck([X, Y], r, [X1, Y1], rc, 2.5) : '')
+    sfAt(V, 'd', V.p, 'd', water(WB, n, WH))
     if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
-    const o = op * w; put(V.el, 'opacity', o > 0.999 ? '' : o.toFixed(3)) }
+    put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3)) }
   const phoneBars = (t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
     // (a circle drawn into the card: m of the way in, it is (1 − m) of its size, its centre m·0.6 of its diameter inward; drawn
     // back out (m < 0), it swells past its size once; its sign shrinks to half and is gone at 0.6)
@@ -1899,12 +2109,19 @@ const ISLANDS = (site) => {
     // Before, a search opened in the second the drop was settling stayed a circle, then jumped to the field)
     const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2, dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
     if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: srchBow(bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t), y1 - y0, t) })
-    // (V50.16: to the sound's first bar, filling into a drop on the way, flLiq)
-    const TL = [FLW.sx - 6.6 * GSC, CY], fL = flowTo(dL, LQ.fL, TL[0], FLW.oS, FLS, CY, FLL)
+    // (V50.17: the lens melts where it is into water that runs to the sound's first bar; under the menu it goes in with its circle)
+    // (the lens's ring goes as its water fills it, at the water's pace; it comes back no faster than in FLR s, the card
+    // shutting faster than it opens: 0.23 → 0.72 in one frame, isl-jumps)
+    const lr = 1 - ss(0.02, 0.2, FLW.qL); FLW.lr = lr < FLW.lr ? lr : Math.min(lr, FLW.lr + SFDT / FLR)
+    const wL = FLW.oS, qL = FLW.qL, lsc = mix(dL.sc, 1, wL), lop = mix(dL.so, FLW.lr, wL)
     // (V50.14: «не нравится, как пропадает знак поиска»: the lens keeps its handle and lights up as the search opens)
     const sgA = t - sw0, sgN = sgA > 0 && sgA < 1 ? ss(0, 0.12, sgA) * (1 - ss(0.3, 1, sgA)) : 0
-    P('sch', fL.x, fL.y, { back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * fL.sc, op: pOp * fL.op, ng: sgN })
-    flLiq('L', [dL.cx - 1.25 * GSC * fL.sc, dL.cy - 1.25 * GSC * fL.sc], 4.7 * GSC * fL.sc, FLL, TL, LQ.fL, FLW.oS, pOp)
+    P('sch', dL.cx, dL.cy, { back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * lsc, op: pOp * lop, ng: sgN })
+    { const sx0 = dL.cx - 1.25 * GSC * lsc, sy0 = dL.cy - 1.25 * GSC * lsc, hk = ss(0, 0.25, qL), hd = (1 - hk) * 5.2 * GSC * lsc
+      // (its handle runs into the ring as the ring fills; the water lands just short of the bar's middle, which buds out to it)
+      let n = qL > 0.001 && qL < 0.999 ? wPut(0, sx0 + hd, sy0 + hd, GSC * lsc * (1 - ss(0.15, 0.3, qL)) * ss(0, 0.03, qL)) : 0
+      if (n) n = pour(n, sx0, sy0, 4.7 * GSC * lsc, FLW.sx - (8 + FLW.bw) * GSC, CY, qL, WPL)
+      flWater('L', n, pOp * wL) }
     const sP = wPrev(S.srch), kq = winQ(S.srch, t), c = both(CO(kq, t, sw0, sw1), CO(kq, t, sP[0], sP[1])), px = g.schP[0] + INK.search[2] + g.LG
     searchText(fb, px, CY, c, hq, qU, sw0)
     if (wIsOpen(S.srch, t)) { hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp }); hit('sch', lg[0], lg[1], lg[0] + g.TD, lg[3], g.TD / 2, 'Close search', { op: pOp, expanded: true }); placeInput(lg[0] + g.TD, lg[1], lg[2] - 8, lg[3]) }
@@ -1912,13 +2129,22 @@ const ISLANDS = (site) => {
     GR = gi(t, 2, -1, g.phoP[0], CY)
     const hA = win(S.acct, t), dR = drop(LQ.mR, g.phoP[0], -1), kR = gT ? kTq : LQ.kR, gR = gT ? 3 : LQ.kR > 0 ? 1 : 0
     if (dR.rr > 1 && LQ.mR <= 0.95) mat(dR.cx - dR.rr, dR.cy - dR.rr, 2 * dR.rr, 2 * dR.rr, dR.rr, { op: pOp, k: 'R', gid: gR, mk: kR })
-    // (V50.16: white from its rim in, then a drop into the moon's body, flLiq)
-    const TR = [FLW.mx - 2.65 * GSC, CY + 2.65 * GSC], fR = flowTo(dR, LQ.fR, TR[0], FLW.oT, 12 / g.PHOm, TR[1], FLPH), phS = (1 - 0.1 * cl(hA)) * fR.sc
-    box(LI_, 'pho', fR.x - g.PHOm / 2, fR.y - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: pOp * fR.op, sc: phS })
-    const wh = ss(FLP[0], FLP[1], cl(LQ.fR)) * FLW.oT, wE = 135 * (1 - wh)
-    if (wh > 0.004) box(LI_, 'phow', fR.x - g.PHOm / 2, fR.y - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${(wE - 35).toFixed(1)}%, #fff ${wE.toFixed(1)}%)`, a: 0, glow: false }, { op: pOp * fR.op, sc: phS })
-    flLiq('R', [dR.cx, dR.cy], g.PHOm / 2 * phS, FLPD, TR, LQ.fR, FLW.oT, pOp)
-    P('ring', fR.x, fR.y, { k: hA }, { op: pOp * cl(hA * 3) * fR.op, sc: fR.sc })
+    // (V50.17: the photo is the water's tail: it shrinks and whitens all over as it runs, a white stream, into the moon's
+    // line (its inner curve at night, the sun's ring by day); under the menu it goes in with its circle)
+    const wR = FLW.oT, qR = FLW.qR, R0 = g.PHOm / 2 * (1 - 0.1 * cl(hA)), nk = ss(0, 1, tgAt(S.night, t))
+    let n = 0; if (qR > 0.001 && qR < 0.999) n = pour(0, dR.cx, dR.cy, R0, FLW.mx + GSC * (mix(3.5, -1.96, nk) + FLW.pu), CY + GSC * mix(0, 1.16, nk), qR, WPR)
+    const pRx = n ? WB[0] : dR.cx, pRy = n ? WB[1] : dR.cy, pRs = n ? WB[2] / g.PHOm * 2 : qR >= 0.999 ? 0 : 1 - 0.1 * cl(hA)
+    const fx = mix(dR.cx, pRx, wR), fy = mix(dR.cy, pRy, wR), fsc = mix(dR.sc * (1 - 0.1 * cl(hA)), pRs, wR), fop = mix(dR.so, ss(0.4, 1.2, pRs * g.PHOm / 2), wR)
+    // (its disc, the water's tail, fades as it gets finer than the water's grid (WH) can draw it: 0.3 px of it was left
+    // 0.7 px past the water's end for a frame, and came back 1.8 px ahead of it closing, isl-jumps)
+    // (white all over, the face is left out: its edge, half covered, showed as a grey ring between the white over it and under it.
+    // The white comes over the whole face at once, as the face shrinks: no hole closing on a dot. It is all white (0.26)
+    // before the drop's head comes out of the disc: at 0.9 of it the face's edge showed as a grey arc inside the water)
+    const wh = ss(0.02, 0.26, qR) * wR
+    box(LI_, 'pho', fx - g.PHOm / 2, fy - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: wh > 0.999 ? 0 : pOp * fop, sc: fsc })
+    if (wh > 0.004) box(LI_, 'phow', fx - g.PHOm / 2, fy - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: '#fff', a: 0, glow: false }, { op: pOp * fop * wh, sc: fsc })
+    { const ph = POOL.get('pho'); flWater('R', n, pOp * wR, ph && ph.el, venSun) }
+    P('ring', fx, fy, { k: hA }, { op: pOp * cl(hA * 3) * fop, sc: fsc / (1 - 0.1 * cl(hA)) })
     hit('acct', g.rX0, y0, g.rX1, y1, g.TD / 2, 'Account', { op: pOp * dR.so })
     // the foot: each its own floating circle; a tap swells its circle a little (the +1 pop)
     let pm = 0; for (const [p, q] of S.menu.L) pm += pop(t - p) + pop(t - q)
@@ -1987,7 +2213,7 @@ const ISLANDS = (site) => {
     const cg = box(par, 'l.caretg', cx + CRW / 2 - CRGW / 2, yc - 7 - CRG + c.dy, CRGW, 14 + 2 * CRG, { r: '0', bg: W ? W.g : 'none', glow: false, a: 0 }, { op: cO })
     if (cg) { put(cg.el, 'maskImage', CRGM); put(cg.el, 'webkitMaskImage', CRGM) }
     box(par, 'l.caret', cx, yc - 7 + c.dy, CRW, 14, { r: '1px', bg: cA, glow: false }, { op: cO })
-    box(par, 'l.caretw', cx, yc - 7 + c.dy, CRW, 14, { r: '1px', bg: W ? W.l : cA, nc: cA, a: 0 }, { op: cO })
+    box(par, 'l.caretw', cx, yc - 7 + c.dy, CRW, 14, { r: '1px', bg: W ? W.l : cA, nc: cA, nm: accN(3), a: 0 }, { op: cO })
     const ph = TX(par, 'l.ph', SFT, px, yc, cF, { c: SEC, op: 1 - hq })
     if (ph && ph.el._L) { let j = 0
       for (let i = 0; i < SFT.length; i++) { if (SFT[i] === ' ') continue
@@ -2013,11 +2239,11 @@ const ISLANDS = (site) => {
   const bagGlyph = (t, x, y, hB, op) => { const B = S.bag, kr = swK(t, B.T + 0.32), cp = cl(kr * 2)
     const lift = TOUCH ? pressK('bag', t, 0.08, 0.12, 0.3) : 0, quiet = B.add && t - B.T > 0.1 && t - B.T < 1.2 ? 0 : 1
     P('bag', x, y, { hover: Math.max(hB, lift) * quiet, items: 0, add: B.add && t - B.T < 1.5 ? t - B.T : undefined }, { sc: 1 - 0.1 * tapK('bag'), op })
-    const A0 = acc(0, t), A1 = acc(1, t), A2 = acc(2, t), gr = S.green.v, g0 = B.green0, bg = mixc(g0 ? A0 : '#ffffff', gr ? A0 : '#ffffff', cp), hi = mixc(g0 ? A1 : '#ffffff', gr ? A1 : '#ffffff', cp), dk = mixc(g0 ? A2 : '#ffffff', gr ? A2 : '#ffffff', cp), fg = mixc(g0 ? '#ffffff' : '#000000', gr ? '#ffffff' : '#000000', cp)
+    const A0 = acc(0, t), A1 = acc(1, t), A2 = acc(2, t), gr = S.green.v, g0 = B.green0, bg = mixc(g0 ? A0 : '#ffffff', gr ? A0 : '#ffffff', cp), hi = mixc(g0 ? A1 : '#ffffff', gr ? A1 : '#ffffff', cp), dk = mixc(g0 ? A2 : '#ffffff', gr ? A2 : '#ffffff', cp), fg = mixc(g0 ? '#ffffff' : '#000000', gr ? '#ffffff' : '#000000', cp), N0 = accN(0), nm = mixc(g0 ? N0 : '#ffffff', gr ? N0 : '#ffffff', cp)
     const glB = gr ? (kr > 0 ? cl(1 - Math.exp(-2.2 * (t - B.T - 0.32 - TXT.dout))) : g0 ? 1 : 0) : g0 ? 1 - cp : 0
     const vis = tgAt(S.visB, t), roll = B.n0 > 0 && B.n > 0, sA = roll ? String(B.n0) : String(B.n || B.n0), sB = roll ? String(B.n) : sA
     accU(gr || g0 ? op * cl(vis) : 0); holeSet(ICO.bag.ic, Math.max(bw(sA), bw(sB)), cl(vis) * op * GR.op)
-    badge('bdB', x, y, sA, sB, B.T + 0.32, t, bg, fg, { op: op * cl(vis), sc: (0.5 + 0.5 * vis) * (1 + 0.25 * Math.max(0, pop(t - B.T - 0.3))), glow: glB, hi, dk }) }
+    badge('bdB', x, y, sA, sB, B.T + 0.32, t, bg, fg, { op: op * cl(vis), sc: (0.5 + 0.5 * vis) * (1 + 0.25 * Math.max(0, pop(t - B.T - 0.3))), glow: glB, hi, dk, nm }) }
   // the heart: one beat as it fills (IC20's hover 0 → 1 swells it once), and stays full while the watch is a favourite; its badge rolls
   // (V50.12, the owner: «сердечко … при медленном скролле … то заполненное сердце, то нет … чтобы … плавно
   // заполнялось … пульсом … гибкими»: V50.11 put the heart full or empty at once as the row's watch changed (only a tap
@@ -2040,7 +2266,11 @@ const ISLANDS = (site) => {
     P('heart', x, y, { hover: hh, fill: Math.max(hh, fl), beat }, { sc: 1 - 0.1 * tapK('heart'), op, ng })
     const vis = tgAt(S.visF, t), roll = F.n0 > 0 && F.n > 0, sA = roll ? String(F.n0) : String(F.n || F.n0), sB = roll ? String(F.n) : sA
     holeSet(ICO.heart.ic, Math.max(bw(sA), bw(sB)), cl(vis) * op * GR.op)
-    badge('bdF', x, y, sA, sB, F.T + 0.32, t, '#ffffff', '#000', { op: op * cl(vis), sc: (0.5 + 0.5 * vis) * (1 + 0.25 * Math.max(0, pop(t - F.T - 0.3))) }) }
+    // (V50.17, the owner: «на избранном тоже … перелив … всегда белая остаётся … перелив белый и чуть-чуть сероватый … и
+    // неона»): the favourites' number a white ball as the bag's green one, its light wandering over it (FVB: its ground, the
+    // light, the rim a touch grey) and a white neon of its own breathing with the wave (FVN), the pointer brighter as ever
+    badge('bdF', x, y, sA, sB, F.T + 0.32, t, FVB[0], '#000', { op: op * cl(vis), sc: (0.5 + 0.5 * vis) * (1 + 0.25 * Math.max(0, pop(t - F.T - 0.3))), hi: FVB[1], dk: FVB[2], own: FVN }) }
+  const FVB = ['#ECEEF2', '#FFFFFF', '#A7ADB6'], FVN = 0.45
 
   // =====================================================================================================================
   // After the drawing: the glass bodies for the GL passes (with their water edge), the neon, and what was not drawn hides
@@ -2060,9 +2290,8 @@ const ISLANDS = (site) => {
     if (Math.abs(tgt - b.u) + Math.abs(b.u - b.xL) + Math.abs(b.u - b.xT) < 2e-3 && Math.abs(b.vL) + Math.abs(b.vT) < 2e-2) { b.u = b.xL = b.xT = tgt; b.vL = b.vT = 0 }
     else liqBusy = true
     return (1 + PSP.KAP) * b.xL - PSP.KAP * b.xT }
-  // (V50.12: a side circle's sign flows on into the card's sign (flowTo) on a slower spring of its own than the drop's, FLK
-  // (90 % in ~0.3 s, ~1.5 % past): the circle has gone into the card's glass first, then its sign crosses to the sign it
-  // becomes, so the crossing is seen (on the drop's own it took ~0.1 s); back the same way. Settled, it snaps as liq does)
+  // (a spring of its own, FLK (90 % in ~0.3 s, ~1.5 % past); settled, it snaps as liq does. V50.12–16 carried a side
+  // circle's sign over to the card's on it; V50.17 the lens's water is held on it while the search opens or shuts)
   const FLK = [144, 19.2]
   const flq = (id, tgt, dt) => { let b = LQS.get(id); if (!b) { b = { x: tgt, v: 0 }; LQS.set(id, b) }
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n
@@ -2097,12 +2326,12 @@ const ISLANDS = (site) => {
     if (RGB.size > 400) RGB.clear(); RGB.set(c, v); return v }
   const unglow = (n, el) => { if (n.kind === 'text') { put(el, 'color', n.col); if (el._L) for (const sp of el._L) put(sp, 'textShadow', '') } else put(el, 'filter', '') }
   const neon = (t, dt) => { const shim = (x) => 1 - N.sh + N.sh * (0.5 + 0.5 * Math.sin(TAU * (t / N.shT - x / N.shL))), live = ptr.on && (HOV || ptr.down || t - ptr.upT < 0.4)
-    for (const n of NE) { const el = n.kind === 'icon' ? n.o.ic.el : n.tx || n.o.el, cv = rgbOf(n.col)
+    for (const n of NE) { const el = n.kind === 'icon' ? n.o.ic.el : n.tx || n.o.el, cv = rgbOf(n.col), mv = n.nm ? rgbOf(n.nm) || cv : cv
       // (the light goes round the number, never over it: the white digit stays clear on the ball's own green)
       if (n.bgS) { const [c0, c1, c2] = n.bgS, a = TAU * t / 2.6, X = 50 + 32 * Math.cos(a), Y = 50 + 30 * Math.sin(a), R = 34 + 6 * Math.sin(TAU * t / N.shT)
         put(el, 'background', `radial-gradient(circle at ${X.toFixed(1)}% ${Y.toFixed(1)}%,${c1} 0%,${c0} ${R.toFixed(1)}%,${c0} 62%,${c2} 100%)`) }
       if (!cv) { unglow(n, el); continue }
-      const [r, g, b, aC] = cv, mx = Math.max(r, g, b), mn = Math.min(r, g, b), cq = cl((mx - mn - 40) / 60), cK = cq * aC, wK = (1 - cq) * cl((mn - 170) / 60) * aC
+      const [r, g, b, aC] = cv, mx = Math.max(r, g, b), mM = Math.max(mv[0], mv[1], mv[2]), mN = Math.min(mv[0], mv[1], mv[2]), cq = cl((mM - mN - 40) / 60), cK = cq * aC, wK = (1 - cq) * cl((mN - 170) / 60) * aC
       if (cK < 0.01 && wK < 0.01) { el._nl = undefined; unglow(n, el); continue }
       const base = N.rest * cK * (n.glow !== undefined ? n.glow : 1)
       let nr = 0; if (live) { const B = n.box, dx = Math.max(B[0] - ptr.x, 0, ptr.x - B[2]), dy = Math.max(B[1] - ptr.y, 0, ptr.y - B[3]); nr = 1 - cl((Math.hypot(dx, dy) - N.hovIn) / (N.hovR - N.hovIn)) }
@@ -2449,10 +2678,12 @@ const ISLANDS = (site) => {
         sfAt(V, 'v' + P.j, P.el, 'visibility', 'visible'); sfAt(V, 'd' + P.j, P.el, 'd', d)
         sfAt(V, 'f' + P.j, P.el, 'fill-opacity', fo.toFixed(3)); sfAt(V, 'o' + P.j, P.el, 'stroke-opacity', so.toFixed(3)); sfAt(V, 'w' + P.j, P.el, 'stroke-width', sw.toFixed(2))
         sfAt(V, 'c' + P.j, P.el, 'fill', SF.wh); sfAt(V, 's' + P.j, P.el, 'stroke', moon ? SF.wh : 'none') }
-      // (the moon's dots or stars: each draws in to the letter's middle as it goes, gone by half its way)
+      // (the moon's dots or stars: each draws in to the letter's middle as it goes, gone by half its way. V50.17, the owner:
+      // everything of the kind «должны сливаться»: the star was still 3.6 px out of the letter's side when it went, a dot
+      // left on the glass; it is in the letter's middle by 0.42 of the way (its size there a tenth), going out within it)
       if (V.x) { const M = Q.mo, Mo = SF.mo, u1 = cl((u0 - SFH) / (1 - 2 * SFH)), g = 1 - ss(0, 0.5, u1)
         if (!M || !M.x.length || u0 <= 0 || g < 0.02) sfAt(V, 'xv', V.x, 'visibility', 'hidden')
-        else { const cx = (B0[0] + B0[2]) / 2, cy = (B0[1] + B0[3]) / 2, k = ss(0, 0.6, u1); let d = ''
+        else { const cx = (B0[0] + B0[2]) / 2, cy = (B0[1] + B0[3]) / 2, k = ss(0, 0.42, u1); let d = ''
           for (const E of M.x) { const ex = mix(Mo.x + E.c[0] * Mo.s, cx, k), ey = mix(Mo.y + E.c[1] * Mo.s, cy, k)
             d += 'M'; for (let i = 0; i < E.p.length; i += 2) { const x = ex + (E.p[i] - E.c[0]) * Mo.s * g, y = ey + (E.p[i + 1] - E.c[1]) * Mo.s * g
               if (x < X0) X0 = x; if (x > X1) X1 = x; if (y < Y0) Y0 = y; if (y > Y1) Y1 = y; d += (i ? ' ' : '') + f2(x) + ' ' + f2(y) } d += 'Z' }
@@ -2663,16 +2894,20 @@ const ISLANDS = (site) => {
   const closeCard = (t) => { wCloseAt(S.card, t); S.leaveT = null; bump(t) }
   // the night: the glyph turns at once; from the island's own sign the island kicks and shows NIGHT · ON for NH s (a second
   // tap while it shows swaps the word and keeps it up); from the card's button only the glyph
+  // (V50.17, the owner: «все должны сливаться … по всему хоть сайту»): a second tap while the notice is still on the screen,
+  // closing, used to put the new words in at once (the phone's bag notice closes from 1.66 s: a −1 tapped then swapped
+  // «ADDED» for «REMOVED» in one frame, V50.16 too); now the old words go and the new rise, as when it is open
+  const shown = (w, t) => !!w.visT && t - w.visT < 0.1 && w.vis > 0.01
   const doTheme = (t, inCard) => { const v = !site.night.get(); site.night.set(v); tgSet(S.night, v, t); bump(t)
     if (inCard) return
     S.kicks.push(t)
-    if (wIsOpen(S.N, t)) S.nSw = { T: t }
-    else { closeAll(t); wCloseAt(S.B, t) }
+    const nOpen = wIsOpen(S.N, t); if (nOpen || shown(S.N, t)) S.nSw = { T: t }
+    if (!nOpen) { closeAll(t); wCloseAt(S.B, t) }
     wOpenUntil(S.N, t, t + NH); bump(t + NH) }
   // the bag and the heart: the watch on the screen goes in or out (kept on this device only); the bag shows its activity
   const doBag = (t) => { const ci = site.current(); if (ci < 0) return; const sl = site.watches[ci].slug, B = S.bag, was = bagSet.has(sl), n0 = bagSet.size
     if (was) bagSet.delete(sl); else bagSet.add(sl); save('vladyone-bag', bagSet)
-    const open = wIsOpen(S.B, t); if (open) S.bSw = { T: t, title: ttl(B.add, B.n), trail: B.add ? '+1' : '−1' }
+    const open = wIsOpen(S.B, t); if (open || shown(S.B, t)) S.bSw = { T: t, title: ttl(B.add, B.n), trail: B.add ? '+1' : '−1' }
     B.green0 = S.green.v; B.T = t; B.add = !was; B.n0 = n0; B.n = bagSet.size; B.inBag = !was; tgSet(S.green, !was, t)
     tgSet(S.visB, B.n > 0, t + (B.n > 0 ? 0.3 : 0.1))
     const go = (tt) => { wOpenUntil(S.B, tt, tt + BH()); bump(tt + BH()) }
@@ -2694,7 +2929,8 @@ const ISLANDS = (site) => {
     query = ''; inp.value = ''; tgSet(S.hasQ, false, t); showAll = !!all; sel = -1
     wOpenUntil(S.srch, t + delay); blinkT0 = t + delay; inp.disabled = false
     if (focus) { const g = G, x0 = PH ? g.lX0 + g.TD : g.schP[0] + INK.search[2] + g.LG - 4, x1 = PH ? g.lX0 + g.SWP - 8 : g.lX0 + g.SRCH_W - g.R - 20
-      placeInput(x0, CY - g.TD / 2, x1, CY + g.TD / 2); try { inp.focus({ preventScroll: true }) } catch (e) { inp.focus() } }
+      placeInput(x0, CY - g.TD / 2, x1, CY + g.TD / 2); try { inp.focus({ preventScroll: true }) } catch (e) { inp.focus() }
+      STL.kb = true }
     if (all) { S.later.push([t + delay, (tt) => updateResults(tt, true), 1]) }
     bump(t + delay) }
   const volAt = (x) => cl((x - (G.c6.sx0 + 4.5)) / (G.c6.sx1 - G.c6.sx0 - 9))
@@ -2728,14 +2964,14 @@ const ISLANDS = (site) => {
   const onPtr = (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.touch = e.pointerType !== 'mouse'
     for (const s of OUT) if (ptr.x > s.x0 - 60 && ptr.x < s.x1 + 60 && ptr.y > s.y0 - 60 && ptr.y < s.y1 + 60) { bump(now(), 1); break } }
   const endDrag = (t) => { if (!S.drag) return; S.dragB = t; S.drag = null; bump(t) }
-  addEventListener('pointermove', (e) => { onPtr(e); if (S.drag && e.pointerId === S.drag.id) { S.drag.x = e.clientX; site.sound.setVol(volAt(e.clientX)) } }, { passive: true, signal: SIG })
+  addEventListener('pointermove', (e) => { onPtr(e); if (S.drag && e.pointerId === S.drag.id) { if (Math.abs(e.clientX - S.drag.x0) > 3) S.drag.mv = true; S.drag.x = e.clientX; site.sound.setVol(volAt(e.clientX)) } }, { passive: true, signal: SIG })
   let eatClick = false
   addEventListener('pointerdown', (e) => { onPtr(e); ptr.down = true; eatClick = false; const t = now(), el = e.target && e.target.closest ? e.target : null
     if (!el || !el.closest('#isl')) { const cov = wIsOpen(S.card, t) || wIsOpen(S.menu, t) || wIsOpen(S.srch, t) || wIsOpen(S.res, t)
       closeAll(t); if (cov) { e.stopPropagation(); eatClick = true } return }
     const h = el.closest('.isl-hit, .isl-body'); if (!h) return
     S.pressP[h.dataset.k] = S.press[h.dataset.k]; S.press[h.dataset.k] = t; bump(t)
-    if (h.dataset.k === 'sl') { S.drag = { x: e.clientX, id: e.pointerId }; S.dragA = t; try { h.setPointerCapture(e.pointerId) } catch (er) {}
+    if (h.dataset.k === 'sl') { S.drag = { x: e.clientX, x0: e.clientX, id: e.pointerId, mv: false }; S.dragA = t; try { h.setPointerCapture(e.pointerId) } catch (er) {}
       if (!site.sound.on()) site.sound.set(true); site.sound.setVol(volAt(e.clientX)) } }, { passive: true, capture: true, signal: SIG })
   addEventListener('click', (e) => { if (!eatClick || e.detail === 0) return; eatClick = false; if (e.target && e.target.closest && e.target.closest('#isl')) return; e.stopPropagation(); e.preventDefault() }, { capture: true, signal: SIG })
   const up = (e) => { ptr.down = false; ptr.upT = now(); if (S.drag && e.pointerId === S.drag.id) endDrag(now()) }
@@ -40687,115 +40923,8 @@ class A7 {
     (t.autoClear = !1), t.render(this.scene, e), (t.autoClear = r);
   }
 }
-const s7 = new X(),
-  o7 = `
-varying vec2 vUv;
-void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
-`,
-  r7 = `
-precision highp float;
-varying vec2 vUv;
-uniform float uAmount;
-uniform float uOpen;
-uniform vec2 uCentre;
-uniform float uR;
-uniform float uAspect;
-uniform float uTime;
-uniform vec3 uFog;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), u.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), u.x), u.y);
-}
-float fbm(vec2 p) {
-  float v = 0.0, a = 0.5;
-  for (int i = 0; i < OCTAVES; i++) { v += a * noise(p); p = p * 2.07 + 7.3; a *= 0.5; }
-  return v;
-}
-void main() {
-  vec2 p = (vUv - uCentre) * vec2(uAspect, 1.0);
-  float d = length(p);
-  float ang = atan(p.y, p.x);
-  float run = log(d + 0.03) * 1.6 - uOpen * 2.4 - uTime * 0.12;
-  vec2 q = vec2(cos(ang), sin(ang)) * 1.7 + vec2(run, run * 0.37);
-  float n = fbm(q * 1.6 + vec2(0.0, uTime * 0.05));
-  float n2 = fbm(q * 3.4 - 5.1);
-  float hole = uR + uOpen * 1.7;
-  float torn = d + (n - 0.5) * 0.42 + (n2 - 0.5) * 0.12;
-  float cloud = smoothstep(hole - 0.04, hole + 0.32, torn);
-  float dense = cloud * (0.62 + 0.38 * n) * uAmount;
-  float e = torn - hole;
-  vec3 split = vec3(exp(-pow((e - 0.02) / 0.05, 2.0)), exp(-pow(e / 0.05, 2.0)), exp(-pow((e + 0.02) / 0.05, 2.0)));
-  vec3 colour = uFog * (0.86 + 0.24 * n) + (split - dot(split, vec3(0.333))) * 0.55 + split * 0.06;
-  float a = clamp(dense + max(split.r, max(split.g, split.b)) * 0.18 * uAmount, 0.0, 1.0);
-  gl_FragColor = vec4(colour * a, a);
-}
-`;
-class a7 {
-  amount = 0;
-  open = 0;
-  centre = new X(0.5, 0.5);
-  r = 0.32;
-  fog = new dt(0.86, 0.87, 0.88);
-  scene = new es();
-  cam = new jo(-1, 1, 1, -1, 0, 1);
-  material;
-  constructor() {
-    this.material = new rn({
-      vertexShader: o7,
-      fragmentShader: r7,
-      defines: { OCTAVES: de === "phone" ? 3 : 4 },
-      uniforms: {
-        uAmount: { value: 0 },
-        uOpen: { value: 0 },
-        uCentre: { value: this.centre },
-        uR: { value: 0.32 },
-        uAspect: { value: 1 },
-        uTime: { value: 0 },
-        uFog: { value: this.fog },
-      },
-      transparent: !0,
-      depthTest: !1,
-      depthWrite: !1,
-      blending: kd,
-      blendEquation: KA,
-      blendSrc: Ro,
-      blendDst: Hl,
-      blendSrcAlpha: Ro,
-      blendDstAlpha: Hl,
-      toneMapped: !1,
-    });
-    const t = new re(new Gi(2, 2), this.material);
-    (t.frustumCulled = !1), this.scene.add(t);
-  }
-  warm(t) {
-    const e = t.getRenderTarget();
-    t.setRenderTarget(null), t.compile(this.scene, this.cam);
-    const n = t.getViewport(new Ct()),
-      i = t.autoClear;
-    (t.autoClear = !1),
-      t.setViewport(0, 0, 1, 1),
-      t.render(this.scene, this.cam),
-      t.setViewport(n),
-      (t.autoClear = i),
-      t.setRenderTarget(e);
-  }
-  draw(t, e) {
-    if (this.amount <= 0.002) return;
-    const n = this.material.uniforms,
-      i = t.getDrawingBufferSize(c7);
-    (n.uAmount.value = this.amount),
-      (n.uOpen.value = this.open),
-      (n.uR.value = this.r),
-      (n.uAspect.value = i.x / Math.max(1, i.y)),
-      (n.uTime.value = e);
-    const s = t.autoClear;
-    (t.autoClear = !1), t.render(this.scene, this.cam), (t.autoClear = s);
-  }
-}
-const c7 = new X(),
-  l7 = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=/<>",
+const s7 = new X();
+const l7 = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=/<>",
   u7 = "abcdefghjkmnpqrstuvwxyz0123456789#*+=/<>",
   vl = { step: 0.028, most: 0.75, run: 0.32, flick: 0.05, hover: 0.55 },
   pP = { start: null },
@@ -42625,7 +42754,7 @@ class q7 {
       this.mark?.("dust"),
       this.over?.(s, e, n, this.finish.uniforms.uRegion.value);
   }
-  // V50.8: the last frame's finish pass again (and its dust and portal), from the targets the scene, the blur and the
+  // V50.8: the last frame's finish pass again (and its dust), from the targets the scene, the blur and the
   // glints left: only what changed in its uniforms since (the islands' glass) changes on the screen. The 3D is not drawn
   finishAgain() {
     if (!this.drawn) return !1;
@@ -43087,7 +43216,9 @@ const oj = () => {
                     ? `.${o.className.split(" ")[0]}`
                     : (o.nodeName ?? "").toLowerCase()
             : "";
-        return `${s.type} ${r}`;
+        // (V50.17: which island was touched, for a slow frame after a tap on the islands' layer)
+        const k = s.target && s.target.closest ? s.target.closest("[data-k]") : null;
+        return `${s.type} ${r}${k ? ` [${k.dataset.k}]` : ""}`;
       },
       i = (s) => {
         if (typeof s != "function") return s;
@@ -43600,7 +43731,7 @@ class zj {
       (this.lens = new q7(this.renderer)),
       (this.dust = new A7(this.lens.depth)),
       (this.lens.over = (n, i, s, o) => {
-        this.dust.draw(n, i, s, o), this.portal.draw(n, s);
+        this.dust.draw(n, i, s, o);
       }),
       (this.renderer.info.autoReset = !1),
       this.key.position.set(-4, 6.5, 12),
@@ -43630,7 +43761,6 @@ class zj {
   view = { w: 1, h: 1, px: 1, vw: 1, vh: 1 };
   lens;
   dust;
-  portal = new a7();
   applyLook(t = !0) {
     (this.renderer.toneMappingExposure = C.exposure),
       (this.scene.environmentIntensity = C.env),
@@ -43902,7 +44032,6 @@ class zj {
     r.push(this.lens.warmStill(n)), await Promise.all(r);
     for (const l of a) c(l);
     for (const l of o) t.initTexture(l);
-    this.portal.warm(t);
   }
   drawOnce() {
     const t = this.renderer,
@@ -47264,7 +47393,6 @@ const Yc = Math.PI / 2,
     apart: 1,
     lineup: 0,
     lens: 0.45,
-    portal: 0,
   },
   uC = [
     { sec: "hero", at: 0, lens: 0.45 },
@@ -47278,12 +47406,10 @@ const Yc = Math.PI / 2,
     { sec: "explode", at: 0.1, s: 0.29, explode: 0, ry: -Lt - Yc + 0.36, lens: 0.6 },
     { sec: "explode", at: 0.48, explode: 1, s: 0.2, x: 0.12, lens: 0.95 },
     { sec: "explode", at: 0.76, explode: 1, dark: 0.2 },
-    { sec: "explode", at: 0.76, explode: 1, dark: 0.2, portal: 0 },
-    { sec: "explode", at: 0.95, explode: 1, solo: 0.6, dark: 0.85, lens: 1, portal: 0.85 },
+    { sec: "explode", at: 0.95, explode: 1, solo: 0.6, dark: 0.85, lens: 1 },
     {
       sec: "heart",
       at: 0.2,
-      portal: 0,
       explode: 0,
       solo: 1,
       x: 0.05,
@@ -47295,10 +47421,10 @@ const Yc = Math.PI / 2,
       dark: 1,
       lens: 0.85,
     },
-    { sec: "heart", at: 0.8, rx: -0.28, ry: -Lt - Math.PI - 0.35, rz: 0.04, lens: 0.95, portal: 0 },
-    { sec: "heart", at: 1, y: -0.85, rx: -0.8, portal: 0.8 },
-    { sec: "precise", at: 0, solo: 0, x: 0, y: -0.85, s: 0.27, rx: -1, ry: -Lt - 1.2, dark: 1, lens: 0.7, portal: 0.8 },
-    { sec: "precise", at: 0.45, y: -0.02, rx: -0.6, ry: 0, lens: 0.6, portal: 0 },
+    { sec: "heart", at: 0.8, rx: -0.28, ry: -Lt - Math.PI - 0.35, rz: 0.04, lens: 0.95 },
+    { sec: "heart", at: 1, y: -0.85, rx: -0.8 },
+    { sec: "precise", at: 0, solo: 0, x: 0, y: -0.85, s: 0.27, rx: -1, ry: -Lt - 1.2, dark: 1, lens: 0.7 },
+    { sec: "precise", at: 0.45, y: -0.02, rx: -0.6, ry: 0, lens: 0.6 },
     { sec: "precise", at: 0.72, dark: 0, split: 1 },
     { sec: "precise", at: 1, split: 0, rx: -0.05, ry: 0, y: -0.06, s: 0.29 },
     { sec: "contours", at: 0.05, x: 0, y: -0.4, s: 0.58, rx: -0.42, ry: 0, rz: 0, tint: 0.35, lens: 0.75 },
@@ -48853,7 +48979,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.16", () => ni.report()) : null;
+  Os = ni ? new CC("V50.17", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -50283,13 +50409,6 @@ const X4 = {
       (h.x += (E.x - h.x) * c), (h.y += (E.y - h.y) * c), (h.r += (E.r - h.r) * c);
     }
     i2.copy(A.watches[r].object.position).lerp(A.watches[a].object.position, c);
-    const d = Q.portal,
-      f = i ? gt(0, 1, i.portal) : 0;
-    if (((d.amount = Ht(d.amount, f, 10, e)), (d.open = (1 - f) * 0.9), d.amount > 0.002)) {
-      d.centre.set(h.x / Q.view.vw, 1 - h.y / Q.view.vh), (d.r = Math.max(0.12, (h.r * 1.5) / Q.view.vh));
-      const E = 1 - Math.max(i?.dark ?? 0, Pr.k);
-      d.fog.setRGB(0.03 + 0.8 * E, 0.032 + 0.81 * E, 0.037 + 0.815 * E);
-    }
     const m = Hn.to;
     n2(m.tint, Oh),
       (m.dark = Math.max(i?.dark ?? 0, C.dusk ?? 0)),
