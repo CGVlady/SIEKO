@@ -143,7 +143,7 @@
 //     dot   : { k }  opts { d = 3.2 }               a plain dot (a bullet, a "silence" mark), k scales it
 //   dots menu: { t, hover, open, ... }  rest: 2×2 dots, 3.2 px, 9 px pitch
 //     hover (all modes 'cross' and 'fly'): one dot after another stretches to its neighbour and they join with a liquid neck
-//     mode 'cross': open 0 → 1: the four dots flow to the centre and become × (the grid turns by opts.turn°: with 90
+//     mode 'cross': open 0 → 1: the four dots flow to the centre and become × (stretch: its arms that much longer) (the grid turns by opts.turn°: with 90
 //                   it passes through a diamond half-way)
 //     mode 'fly'  : { fly: [k0..k3], targets: [[dx,dy]..], tint: [0..1 ..], open } dot i flies along an arc to
 //                   targets[i] (px from the icon's centre) as fly[i] goes 0 → 1, stretching while it moves; tint 0 =
@@ -401,7 +401,8 @@ window.IC20 = (() => {
           c.b = [mix(c.a[0], n[0], e), mix(c.a[1], n[1], e)]; c.r = R0 * (1 - 0.1 * e) })
         if (mode === 'cross') {
           // the dots run to the centre along the diagonals and thin to the hairline: ×
-          const k = oc, kk = ss(0.05, 0.85, k), a = 4.4 / HP
+          // (V50.16, stretch: the × once made reaches further out along its arms and back, a bowstring: the desk's MENU)
+          const k = oc, kk = ss(0.05, 0.85, k), a = 4.4 * (1 + (q.stretch || 0) * k) / HP
           C.forEach((c, i) => { const [x, y] = HOME[i]; c.a = [mix(c.a[0], x * a, k), mix(c.a[1], y * a, k)]; c.b = [mix(c.b[0], 0, kk), mix(c.b[1], 0, kk)]; c.r = mix(c.r, LW / 2, ss(0.35, 1, k)) })
           me._turn = turn * (op > 1 ? op : ss(0, 1, oc) + (op - oc))
         } else {
@@ -868,7 +869,12 @@ const ISLANDS = (site) => {
   const CF = 1.05, CZ = 0.82, CFM = 0.95, CZM = 0.72, CE = 1.4, CW = 0.45
   const cS = (x, f, z) => !(x > 0) ? 0 : x >= CE ? 1 : 1 + (sp(x, TAU * f, z) - 1) * (1 - s5((x - (CE - CW)) / CW))
   // (each still waits 0.06 of MCL, as V50.6's did: an opening taken back before then cancels the close, wOpenUntil)
-  const cC = (x) => cS(x - 0.06 * MCL, CF, CZ), cM = (x) => cS(x - 0.06 * MCL, CF * CFM, CZM)
+  // (V50.16, the owner of the phone's search closing: «текст … должен чуть медленнее возвращаться … плавнее … в SEIKO»: the
+  // field closed half way in 0.23 s and its words were all back in 0.27 s, together, piled on the wordmark (SSSEIKO); the
+  // search's field now closes on SCF Hz (half way in ~0.33 s), so its end runs back over the island's things one after
+  // another again, the opening run backwards, and they follow it home)
+  const SCF = 0.74
+  const cC = (x, f = CF) => cS(x - 0.06 * MCL, f, CZ), cM = (x, f = CF) => cS(x - 0.06 * MCL, f * CFM, CZM)
   // (the intro keeps V50.6's wobble, 3.5 Hz: the owner saw it in that video)
   const JP = 0.1
   const YgI = (x) => x > 0 && x < 1 ? -(x / JP) * Math.exp(1 - x / JP) * Math.sin(TAU * 3.5 * x) : 0
@@ -903,7 +909,7 @@ const ISLANDS = (site) => {
     return c }
 
   // ---- the windows: a list of [opened, closed) per thing (closed = ∞ while open); the shapes sum their step responses ----
-  const Wn = (z) => ({ L: [], z })
+  const Wn = (z, cf) => ({ L: [], z, cf })
   const wOn = (w) => { const l = w.L[w.L.length - 1]; return !!l && l[1] === Infinity }
   const wLast = (w) => w.L[w.L.length - 1] || NEVER, wPrev = (w) => w.L[w.L.length - 2] || NEVER
   // (V50.6: reopened while its words were leaving, a thing's old words go on leaving their own way and the new ones come in
@@ -923,9 +929,9 @@ const ISLANDS = (site) => {
   // close runs on the same springs damped to 0.98, so it lands with no speed left instead of being cut off at 0 while
   // still moving, V50.12's audit; the shapes that rest at a size of their own keep the squeeze)
   let NU = false
-  const cC1 = (x) => cS(x - 0.06 * MCL, CF, 0.98), cM1 = (x) => cS(x - 0.06 * MCL, CF * CFM, 0.98)
-  const winQ = (w, t, pre = 0) => { let v = 0; const z = w.z || OZ
-    for (const [a, b] of w.L) v += MID ? oM(t - a - pre, z) - (NU ? cM1 : cM)(t - b) : oC(t - a - pre, z) - (NU ? cC1 : cC)(t - b)
+  const cC1 = (x, f = CF) => cS(x - 0.06 * MCL, f, 0.98), cM1 = (x, f = CF) => cS(x - 0.06 * MCL, f * CFM, 0.98)
+  const winQ = (w, t, pre = 0) => { let v = 0; const z = w.z || OZ, f = w.cf || CF
+    for (const [a, b] of w.L) v += MID ? oM(t - a - pre, z) - (NU ? cM1 : cM)(t - b, f) : oC(t - a - pre, z) - (NU ? cC1 : cC)(t - b, f)
     return v }
   const winS = (w, t, pre = 0) => { NU = true; const v = Math.max(0, winQ(w, t, pre)); NU = false; return v }
   const winE = (w, t, pre = 0) => { const v = winQ(w, t, pre); return [v, v, v, v] }
@@ -1175,8 +1181,6 @@ const ISLANDS = (site) => {
   const swap = (t, s0, s1, T) => { if (t < T) return { s: s0, dy: 0, op: 1, n: 0 }
     if (t < T + TXT.dout) { const q = P2I((t - T) / TXT.dout); return { s: s0, dy: -TXT.up * q, op: 1 - q, n: 0 } }
     const q = swK(t, T); return { s: s1, dy: TXT.rise * (1 - q), op: q, n: 1 } }
-  const wordSw = (par, key, t, s0, s1, x, yc, T, o = {}) => { const q = swap(t, s0, s1, T)
-    return word(par, key, q.s, x, yc + q.dy, { ...o, op: (o.op === undefined ? 1 : o.op) * q.op, c: q.n ? o.c1 || o.c : o.c0 || o.c }) }
   // ---- a box (track, fill, knob, disc, highlight, caret): a = how opaque its own ground is (its halo is that strong) ----
   const box = (par, key, x, y, w, h, st, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * gOp(); if (op < 0.004 || w < 0.3 || h < 0.3) return null
     if (GR.sc !== 1) { x = GX(x + w / 2) - w / 2; y = GY(y + h / 2) - h / 2; o = { ...o, sc: (o.sc === undefined ? 1 : o.sc) * GR.sc } }
@@ -1264,7 +1268,7 @@ const ISLANDS = (site) => {
   const svSet = (s, v, t) => { if (Math.abs(v - s.v) > 1e-6) { s.L.push([t, v - s.v]); s.v = v } }
   const svAt = (s, t) => { let v = s.v0; for (const [a, d] of s.L) v += d * spL(t - a); return v }
   const svPrune = (s, t) => { if (s.L.length && s.L[s.L.length - 1][0] < t - 4) { s.v0 = s.v; s.L.length = 0 } }
-  const S = { card: Wn(), N: Wn(), B: Wn(), menu: Wn(), srch: Wn(0.78), res: Wn(), acct: Wn(), hov: Wn(), dhov: Wn(), heartH: Wn(), hiW: Wn(),
+  const S = { card: Wn(), N: Wn(), B: Wn(), menu: Wn(), srch: Wn(0.78, SCF), res: Wn(), acct: Wn(), hov: Wn(), dhov: Wn(), heartH: Wn(), hiW: Wn(),
     mute: Tg(true), night: Tg(false), pause: Tg(false), favG: Tg(false), visB: Tg(false), visF: Tg(false), hasQ: Tg(false), green: Tg(false), back: Tg(false),
     hiY: Sv(0), resH: Sv(0), kicks: [], press: {}, pressP: {}, drag: null, dragA: -1e9, dragB: -1e9, muteT: -1e9, leaveT: null,
     bag: { T: -1e9, add: true, n0: 0, n: 0, green0: false, inBag: false }, fav: { T: -1e9, add: true, n0: 0, n: 0, on: false }, nSw: null, bSw: null, hover: {}, later: [], acctTouch: false }
@@ -1316,6 +1320,16 @@ const ISLANDS = (site) => {
   // the dots menu, phased: the grid turns first (a diamond half-way), a moment later the dots flow into ×; closing the reverse
   const spR = (x) => sp(x, TAU * PSP.SR[0], PSP.SR[1])
   const dotK = (w, t, pre = 0) => { let a = 0, b = 0; for (const [p, q] of w.L) { a += spR(t - p - pre) - spR(t - q - 0.09); b += spE(t - p - pre - 0.13) - spC(t - q) } return [Math.max(0, a), Math.max(0, b)] }
+  // (V50.16, the desk's left capsule, the owner: «когда вот это все переворачивается в крестик, мне вот это нравится.
+  // Только оно должно сначала дойти до конца и таким еще дотягиваться, типа как тетива»): the grid turns all the way in
+  // DKT s without the spring's 16 % past it (s5), the dots run into × as it turns, and once it is there the ×'s arms reach
+  // DKB of their length further out and spring back past rest (a push of DKP s on a 2.2 Hz spring, damping 0.4: −25 % of
+  // it back, settled in ~0.75 s). The phone's ⠿ at the foot keeps dotK
+  const DKT = 0.42, DKB = 0.16, DKP = 0.14, DKW = TAU * 2.2, DKZ = 0.4
+  const dkBow = (x) => DKB * (sp(x, DKW, DKZ) - sp(x - DKP, DKW, DKZ))
+  const dotKD = (w, t) => { let a = 0, b = 0, c = 0
+    for (const [p, q] of w.L) { a += s5((t - p) / DKT) - s5((t - q - 0.09) / DKT); b += s5((t - p - 0.1) / (DKT - 0.06)) - s5((t - q) / 0.32); c += dkBow(t - p - DKT + 0.03) }
+    return [Math.max(0, a), Math.max(0, b), c] }
   const blink = (t, a) => { const p = ((t - a) % 1.06 + 1.06) % 1.06; return 1 - ss(0.5, 0.58, p) + ss(0.98, 1.06, p) }
   const ptr = { x: -1e4, y: -1e4, on: false, down: false, touch: false, upT: -1e9 }
   const near = (p, r = 16) => HOV && ptr.on ? ss(0, 1, cl(1.6 - Math.hypot(ptr.x - p[0], ptr.y - p[1]) / r)) : 0
@@ -1752,19 +1766,26 @@ const ISLANDS = (site) => {
     const tq = (q) => { const s = tS(q), sx = sKn(s, 0.04); return T0.map((v, i) => v + (T1[i] - v) * sx) }
     const tBw = onT ? bend(tq, t) : null, tG = onT ? strB(tq(t), tq(t + DH), tq(t - DH)).map(S2) : null
     const gT = onT && (kTq > 0 || gap(tG, tBw, T0) < 4) ? 3 : 0
-    if (PH) phoneBars(t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT)
-    else { const LW = lwG(t), lg = strB([lX0, yT, lX0 + LW, yB], [lX0, yT, lX0 + lwG(t + DH), yB], [lX0, yT, lX0 + lwG(t - DH), yB]).map(S2), lw = lg[2] - lg[0]
+    // (V50.16, the audit: a drop or a redrawn word left mid-way by a switch of layout (a tablet turned, a window resized
+    // across the phone's width) is put away by the other layout, else it stayed there)
+    if (PH) { if (DK.V) sfOff1(DK.V); phoneBars(t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) }
+    else { for (const k in FLV) if (FLV[k].vis) { FLV[k].vis = false; put(FLV[k].el, 'display', 'none') }
+      const LW = lwG(t), lg = strB([lX0, yT, lX0 + LW, yB], [lX0, yT, lX0 + lwG(t + DH), yB], [lX0, yT, lX0 + lwG(t - DH), yB]).map(S2), lw = lg[2] - lg[0]
       mat(lg[0], lg[1], lw, lg[3] - lg[1], (lg[3] - lg[1]) / 2, { op: pOp, k: 'L', gid: gM, mk: kMq, bow: srchBow(bend((q) => [lX0, yT, lX0 + lwG(q), yB], t), yB - yT, t) })
       hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp })
       const dX = mix(g.dotC, lX0 + LW - R, kSc), pM = tapK('menu'), hD = HOV ? win(S.dhov, t) : pressK('menu', t, 0.2, 0.3, 0.55)
-      const dkM = dotK(S.menu, t), dkS = dotK(S.srch, t), dRot = Math.max(dkM[0], dkS[0]), dOpen = Math.max(dkM[1], dkS[1])
-      P('dots', dX, CY, { t: hD * (1 - cl(dOpen)) > 0.002 ? t : 0, hover: hD, open: dOpen }, { sc: 1 - 0.1 * pM, op: pOp, rot: 90 * dRot })
-      const [ma, mb] = wLast(S.menu), mT1 = ma + TIN, mX = g.labXk(kMc) + (dX - g.dotC), [aO, aY] = away(S.srch, t), mO = pOp * aO, mY = CY + aY
-      if (t >= mb) wordSw(LW_, 'l.menu', t, 'CLOSE', 'MENU', mX, mY, mb, { op: mO })
-      else if (t >= mT1) wordSw(LW_, 'l.menu', t, 'MENU', 'CLOSE', mX, mY, mT1, { op: mO })
-      else wordSw(LW_, 'l.menu', t, 'CLOSE', 'MENU', mX, mY, wPrev(S.menu)[1], { op: mO })
+      // (V50.16: the turn all the way, then the ×'s arms a bowstring, dotKD)
+      const dkM = dotKD(S.menu, t), dkS = dotKD(S.srch, t), dRot = Math.max(dkM[0], dkS[0]), dOpen = Math.max(dkM[1], dkS[1]), dSt = dkM[2] + dkS[2]
+      P('dots', dX, CY, { t: hD * (1 - cl(dOpen)) > 0.002 ? t : 0, hover: hD, open: dOpen, stretch: dSt }, { sc: 1 - 0.1 * pM, op: pOp, rot: 90 * dRot })
+      const mX = g.labXk(kMc) + (dX - g.dotC)
       P('sch', g.schP[0], CY, { hover: near(g.schP) * (1 - kSc), fold: schFold(t - sw0), back: backK(t) }, { sc: 1 - 0.1 * tapK('sch'), op: pOp })
       const sP = wPrev(S.srch), kq = winQ(S.srch, t), c = both(CO(kq, t, sw0, sw1), CO(kq, t, sP[0], sP[1])), px = g.schP[0] + INK.search[2] + LG
+      // (V50.16: the word redrawn letter by letter, dkMorph; at rest the label as it reads, the placeholder in the field)
+      dkStep(t, kq)
+      // (with text typed in the field (hq) the placeholder is not there to be redrawn: the label comes back as the field
+      // closes, as V50.15's did (the audit: it was gone for ~1 s and came in at once); typed text stays until the field opens again)
+      const dkD = dkMorph(mX, CY, px, CY + c.dy, pOp * gOp() * (DK.su > 0 ? 1 - hq : 1)), lab = DK.mu >= 0.5 ? 'CLOSE' : 'MENU'
+      if (DK.su <= 0) { if (!dkD) word(LW_, 'l.menu', lab, mX, CY, { op: pOp }) } else if (hq * (1 - DK.su) > 0.004) word(LW_, 'l.menu', lab, mX, CY, { op: pOp * hq * (1 - DK.su) })
       searchText(lg, px, CY, c, hq, qU, sw0)
       const sOpen = wIsOpen(S.srch, t)
       if (!sOpen) { hit('sch', lg[0], lg[1], g.schP[0] + 17, lg[3], (lg[3] - lg[1]) / 2, S.back.v ? 'All watches' : 'Search', { op: pOp, expanded: false }); hit('menu', g.schP[0] + 17, lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, wIsOpen(S.menu, t) ? 'Close menu' : 'Menu', { op: pOp, expanded: wIsOpen(S.menu, t) }) }
@@ -1831,9 +1852,41 @@ const ISLANDS = (site) => {
   // moon: each travels to the sign it becomes (FLQ[1] of the drop in), smaller (FLS), and is given up to it as it lands
   // (gone from FLQ[0] to FLQ[1]), the sign taking a beat of it (FLB, over the drop's last part from FLQ[2]); out of the card
   // the same way back. Where the sign itself is covered (the menu over it) the lens and the photo go in as before)
-  const FLW = { sx: 0, mx: 0, oS: 0, oT: 0 }, FLQ = [0.55, 0.92, 0.6], FLS = 0.5, FLB = 0.14
-  const flowTo = (d, m, tx, w, s1) => { const q = cl(m), e = ss(0, FLQ[1], q) * w
-    return { x: mix(d.cx, tx, e), y: mix(d.cy, CY, e), sc: mix(d.sc, mix(1, s1, ss(0.15, FLQ[1], q)), w), op: mix(d.so, 1 - ss(FLQ[0], FLQ[1], q), w) } }
+  // (V50.16, the beat FLQ[2] 0.6 → 0.72: on the drop's draining into the sign, below)
+  const FLW = { sx: 0, mx: 0, oS: 0, oT: 0 }, FLQ = [0.55, 0.92, 0.72], FLS = 0.5, FLB = 0.14
+  const flowTo = (d, m, tx, w, s1, ty = CY, fo = FLQ) => { const q = cl(m), e = ss(0, FLQ[1], q) * w
+    return { x: mix(d.cx, tx, e), y: mix(d.cy, ty, e), sc: mix(d.sc, mix(1, s1, ss(0.15, FLQ[1], q)), w), op: mix(d.so, 1 - ss(fo[0], fo[1], q), w) } }
+  // (V50.16, the owner: «мне не нравится, как переливается. Оно должно соединяться с другим вектором, там, с другими
+  // иконками, именно соединяться, как будто сливаться… воедино. Вот эта иконка поиска… И фотка тоже вот эта, она может
+  // типа а-ля побелеть, типа из там краев… и слиться… воедино с чем-то другим… когда… главный островок открывается… И
+  // как-то плавнее… но… чтобы момент тетивы и такого прыгучести он был, но в меру»): no longer a crossfade. The lens
+  // fills with white as it sets off, its ring a drop (over FLL of its way); the photo whitens from its rim in (FLP) and is
+  // a white drop. The drop goes on, smaller (FLR px), to the sign's nearest mark (the sound's first bar, the moon's body),
+  // which puts out a bud (FLC) to meet it; a liquid neck joins them (IC20.neck, as the dots' own) and the drop drains into
+  // the sign, which takes the beat (FLB). Out of the card the same backwards: the bud, the drop drawn out of it on a neck
+  // that stretches thin and lets go, back to its circle, the ring or the photo coming back out of the white
+  const FLL = [0.24, 0.48], FLP = [0.06, 0.4], FLR = 2.3, FLC = 1.5, FLV = {}
+  // (the photo, white all over by FLP[1], hands over to its drop at once: the drop, the same white circle, is there (FLPD)
+  // just before the disc goes (FLPH), so nothing shows the swap. A fade there was a grey ghost of the face for 2 frames)
+  const FLPD = [0.43, 0.435, 0.7], FLPH = [0.44, 0.441]
+  const flMk = (key) => { const NS = 'http://www.w3.org/2000/svg', el = document.createElementNS(NS, 'svg'); el.setAttribute('aria-hidden', 'true'); el.dataset.flv = key
+    el.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;display:none'; LI_.appendChild(el)
+    const pk = () => { const p = document.createElementNS(NS, 'path'); p.setAttribute('fill', '#fff'); el.appendChild(p); return p }
+    return { el, dr: pk(), nk: pk(), k: {}, vis: false } }
+  const flCirc = (x, y, r) => r > 0.05 ? `M${(x - r).toFixed(2)} ${y.toFixed(2)}a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(2 * r).toFixed(2)} 0a${r.toFixed(2)} ${r.toFixed(2)} 0 1 0 ${(-2 * r).toFixed(2)} 0Z` : ''
+  // (key: the side; c0, r0: where the drop is and how large as it takes over, over a[0]–a[1] of the way, down to FLR by a[2]
+  // (0.85; the photo's large drop by 0.7, FLPD, else it still covers the moon's bud as it gets there and no neck forms); T: the mark it goes into;
+  // m: the flow; w: how far the sign is there to take it (else the lens and the photo go in as before))
+  const flLiq = (key, c0, r0, a, T, m, w, op) => { const q = cl(m), on = w > 0.01 && op > 0.004 && q > a[0] && q < 0.999
+    const V = FLV[key] || (on ? (FLV[key] = flMk(key)) : null); if (!V) return
+    if (!on) { if (V.vis) { V.vis = false; put(V.el, 'display', 'none') } return }
+    const e = ss(0, FLQ[1], q), x = mix(c0[0], T[0], e), y = mix(c0[1], T[1], e)
+    let r = mix(r0, FLR, ss(a[1], a[2] || 0.85, q)) * ss(a[0], a[1], q) * (1 - ss(0.86, 1, q)), rc = FLC * GSC * ss(0.6, 0.8, q) * (1 - ss(0.9, 1, q))
+    const X = GX(x), Y = GY(y) + GR.dy, X1 = GX(T[0]), Y1 = GY(T[1]) + GR.dy, gs = GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1)
+    r *= gs; rc *= gs    // (sized as box() sizes the photo: the group's scale, the scroll's press)
+    sfAt(V, 'd', V.dr, 'd', flCirc(X, Y, r) + flCirc(X1, Y1, rc)); sfAt(V, 'n', V.nk, 'd', r > 0.05 && rc > 0.05 ? IC20.neck([X, Y], r, [X1, Y1], rc, 2.5) : '')
+    if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
+    const o = op * w; put(V.el, 'opacity', o > 0.999 ? '' : o.toFixed(3)) }
   const phoneBars = (t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
     // (a circle drawn into the card: m of the way in, it is (1 − m) of its size, its centre m·0.6 of its diameter inward; drawn
     // back out (m < 0), it swells past its size once; its sign shrinks to half and is gone at 0.6)
@@ -1846,10 +1899,12 @@ const ISLANDS = (site) => {
     // Before, a search opened in the second the drop was settling stayed a circle, then jumped to the field)
     const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2, dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
     if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: srchBow(bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t), y1 - y0, t) })
-    const fL = flowTo(dL, LQ.fL, FLW.sx, FLW.oS, FLS)
+    // (V50.16: to the sound's first bar, filling into a drop on the way, flLiq)
+    const TL = [FLW.sx - 6.6 * GSC, CY], fL = flowTo(dL, LQ.fL, TL[0], FLW.oS, FLS, CY, FLL)
     // (V50.14: «не нравится, как пропадает знак поиска»: the lens keeps its handle and lights up as the search opens)
     const sgA = t - sw0, sgN = sgA > 0 && sgA < 1 ? ss(0, 0.12, sgA) * (1 - ss(0.3, 1, sgA)) : 0
     P('sch', fL.x, fL.y, { back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * fL.sc, op: pOp * fL.op, ng: sgN })
+    flLiq('L', [dL.cx - 1.25 * GSC * fL.sc, dL.cy - 1.25 * GSC * fL.sc], 4.7 * GSC * fL.sc, FLL, TL, LQ.fL, FLW.oS, pOp)
     const sP = wPrev(S.srch), kq = winQ(S.srch, t), c = both(CO(kq, t, sw0, sw1), CO(kq, t, sP[0], sP[1])), px = g.schP[0] + INK.search[2] + g.LG
     searchText(fb, px, CY, c, hq, qU, sw0)
     if (wIsOpen(S.srch, t)) { hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp }); hit('sch', lg[0], lg[1], lg[0] + g.TD, lg[3], g.TD / 2, 'Close search', { op: pOp, expanded: true }); placeInput(lg[0] + g.TD, lg[1], lg[2] - 8, lg[3]) }
@@ -1857,8 +1912,12 @@ const ISLANDS = (site) => {
     GR = gi(t, 2, -1, g.phoP[0], CY)
     const hA = win(S.acct, t), dR = drop(LQ.mR, g.phoP[0], -1), kR = gT ? kTq : LQ.kR, gR = gT ? 3 : LQ.kR > 0 ? 1 : 0
     if (dR.rr > 1 && LQ.mR <= 0.95) mat(dR.cx - dR.rr, dR.cy - dR.rr, 2 * dR.rr, 2 * dR.rr, dR.rr, { op: pOp, k: 'R', gid: gR, mk: kR })
-    const fR = flowTo(dR, LQ.fR, FLW.mx, FLW.oT, 12 / g.PHOm)
-    box(LI_, 'pho', fR.x - g.PHOm / 2, fR.y - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: pOp * fR.op, sc: (1 - 0.1 * cl(hA)) * fR.sc })
+    // (V50.16: white from its rim in, then a drop into the moon's body, flLiq)
+    const TR = [FLW.mx - 2.65 * GSC, CY + 2.65 * GSC], fR = flowTo(dR, LQ.fR, TR[0], FLW.oT, 12 / g.PHOm, TR[1], FLPH), phS = (1 - 0.1 * cl(hA)) * fR.sc
+    box(LI_, 'pho', fR.x - g.PHOm / 2, fR.y - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: pOp * fR.op, sc: phS })
+    const wh = ss(FLP[0], FLP[1], cl(LQ.fR)) * FLW.oT, wE = 135 * (1 - wh)
+    if (wh > 0.004) box(LI_, 'phow', fR.x - g.PHOm / 2, fR.y - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: `radial-gradient(circle closest-side, rgba(255,255,255,0) ${(wE - 35).toFixed(1)}%, #fff ${wE.toFixed(1)}%)`, a: 0, glow: false }, { op: pOp * fR.op, sc: phS })
+    flLiq('R', [dR.cx, dR.cy], g.PHOm / 2 * phS, FLPD, TR, LQ.fR, FLW.oT, pOp)
     P('ring', fR.x, fR.y, { k: hA }, { op: pOp * cl(hA * 3) * fR.op, sc: fR.sc })
     hit('acct', g.rX0, y0, g.rX1, y1, g.TD / 2, 'Account', { op: pOp * dR.so })
     // the foot: each its own floating circle; a tap swells its circle a little (the +1 pop)
@@ -1916,7 +1975,8 @@ const ISLANDS = (site) => {
   // inside the field (V50.10: clipped to its glass fb, so the field's end carries them in)
   const searchText = (fb, px, yc, c, hq, qU, s0) => { const qw = qU ? t9(qU).r - t9(qU).l : 0, cx = qU ? px + qw + 2.5 : px - 3, par = GW.srch
     // (V50.11: on the phone the caret and the placeholder come as the flow brings them (sfSet), the query with the field)
-    const fl = PH && SF.ok, cF = fl ? { op: SF.on ? 1 : 0, dy: c.dy } : c, cOp = fl ? Math.max(c.op, cF.op) : c.op
+    // (V50.16: on the desk the placeholder stands aside while its letters are redrawn (dkMorph), there as they land)
+    const fl = PH && SF.ok, cF = fl ? { op: SF.on ? 1 : 0, dy: c.dy } : !PH ? { op: DK.su >= 1 ? 1 : 0, dy: c.dy } : c, cOp = fl ? Math.max(c.op, cF.op) : c.op
     setClip(par, cOp * GR.op >= 0.004 ? sq(fb[0], fb[1] + GR.dy, fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2) : '')
     if (cOp * GR.op >= 0.004) perp = true            // the caret blinks for as long as the field is open: no rest
     // (V50.15, the owner: «где вот эта полосочка мигает, ее сделать неоново-зеленой … чтобы она как бы переливалась»): the
@@ -2137,10 +2197,11 @@ const ISLANDS = (site) => {
   const SFM = 0.5, SFD = 0.06, SFC = 0.05, SFH = 0.06
   const SFI = [...SFT].map((_, i) => SFG.findIndex(([a, b]) => i >= a && i <= b))   // each letter's group (the space none)
   // (the wordmark's five letters the first five, the moon the last: SF.mm is its m)
-  const SF = { on: false, ok: false, was: false, hN: null, p: SFG.map(() => 0), pd: 0, pm: 0, m: SFG.map(() => 0), md: 0, mm: 0, cx: 0, lm: null, mo: null, wh: '#fff' }
+  const SF = { on: false, ok: false, was: false, hN: null, p: SFG.map(() => 0), pd: 0, pm: 0, m: SFG.map(() => 0), sd: 1, md: 0, mm: 0, cx: 0, lm: null, mo: null, wh: '#fff' }
   // (V50.15: and back no faster than SFMC s from end to end: the field closes in ~0.2 s, and following it at once the
-  // letters turned back in 3–4 frames, a flash; the island's things stay in the flow until each is back)
-  const SFMC = 0.3
+  // letters turned back in 3–4 frames, a flash; the island's things stay in the flow until each is back. V50.16: 0.42 s, with
+  // the field's slower close, SCF)
+  const SFMC = 0.42
   const sfM = (m, p) => (p <= m ? Math.max(p, m - SFDT / SFMC) : Math.min(p, m + SFDT / SFM))
   // (V50.12, «нигде ничего не переключается резко»: the field closes faster than it opens, and its end swept over a
   // letter's way in 3 frames, the placeholder's letters out in 2 (0.95 → 0.42 → gone) while the wordmark's letters came up
@@ -2155,7 +2216,13 @@ const ISLANDS = (site) => {
   const sfOK = () => !!SFE && !SFE.gone && SFE.s.length === SFG.length - 1    // (else the field's words come as before V50.11)
   // (the words' letter i: how far its own turn has gone, 0 … 1; a share's letters SFD of its way apart, the last ending
   // with it)
-  const sfU = (i) => { const g = SFI[i]; return g < 0 ? 1 : cl((SF.m[g] - SFD * (i - SFG[g][0])) / (1 - SFD * (SFG[g][1] - SFG[g][0]))) }
+  // (V50.16, the owner: «когда текст возвращается… микрозависание… плавнее»: going back, a share's letters landed one
+  // after another on the same place, its last one (the farthest) a full shape behind the others, «SSSEIKO» for 0.1 s.
+  // SF.sd: the share apart, SFD as it opens, none as it closes, eased over SFSD s when the way turns; a share's letters
+  // now go back together and close into one, as one thing)
+  const SFSD = 0.12
+  const sfU1 = (g, j, n) => { const d = SFD * SF.sd; return cl((SF.m[g] - d * j) / (1 - d * n)) }
+  const sfU = (i) => { const g = SFI[i]; return g < 0 ? 1 : sfU1(g, i - SFG[g][0], SFG[g][1] - SFG[g][0]) }
   // (each thing's way, from pre px before the field's end reaches it to post px past, ending before the field's own end:
   // the last ones land on the field's slow end, as it settles)
   const sfR = (x, e, eF) => { const b = Math.min(x + SFL.post, eF - 2); return ss(Math.min(x - SFL.pre, b - 20), b, e) }
@@ -2171,13 +2238,16 @@ const ISLANDS = (site) => {
     // (the frame it turns ok (the intro's wordmark all in) the flow is taken where it is, as before V50.14: a search opened
     // during the intro is not run through again from its start)
     if (!SF.was) { SF.was = true; SF.m = SF.p.slice(); SF.md = SF.pd }
+    const back = SF.m.some((v, i) => SF.p[i] < v - 1e-4), out = SF.m.some((v, i) => SF.p[i] > v + 1e-4), sdT = back ? 0 : out ? 1 : SF.sd
+    SF.sd = sdT > SF.sd ? Math.min(sdT, SF.sd + SFDT / SFSD) : Math.max(sdT, SF.sd - SFDT / SFSD)
     for (let i = 0; i < SF.m.length; i++) { SF.m[i] = sfM(SF.m[i], SF.p[i]); if (Math.abs(SF.m[i] - SF.p[i]) > 1e-4) liqBusy = true }
     SF.md = sfM(SF.md, SF.pd); SF.mm = SF.m[M5]; if (Math.abs(SF.md - SF.pd) > 1e-4) liqBusy = true
     // (the copy takes over 30 px before anything sets off, while it still lies just over the wordmark, and keeps it
     // until all is back; never at rest)
     // (audit: «still back» is a thing behind its own place, not above 0: on a phone under ~327 px the sound sign's place is
     // a little way in even with the field shut, and the flow never ended)
-    SF.on = e > Math.max(g.lX0 + g.TD + 4, Math.min(x0 + SFE.s[0].xm * w, g.sndP[0]) - SFL.pre - 30) || SF.md > SF.pd + 1e-3 || SF.m.some((v, i) => v > SF.p[i] + 1e-3) }
+    SF.on = e > Math.max(g.lX0 + g.TD + 4, Math.min(x0 + SFE.s[0].xm * w, g.sndP[0]) - SFL.pre - 30) || SF.md > SF.pd + 1e-3 || SF.m.some((v, i) => v > SF.p[i] + 1e-3)
+    if (!SF.on) sfWarm() }
   // the wordmark's copy while the flow is on: each letter as it is until its outline sets off over it (gone over the first
   // SFC of its way, under that outline, sfMorph). Past the flow's end the copy stays until the GL texts have read the
   // header's opacity again (site.textsN): they read it on drawn frames only, which on a phone at 30 come every other
@@ -2202,7 +2272,7 @@ const ISLANDS = (site) => {
   // ---- (V50.15) the outlines: SFSH, made by tools/sf-shapes.py from the page's wordmark (its viewBox units) and the words'
   // font, Syncopate (1/1000 em from the pen at the baseline), SFSH.n points round each contour, the corners among them ----
   // @SFSH
-  const SFSH = {n:64,vb:[0.0,0.0,500.0,98.4],g:{A:{a:813.0,c:[[0,727.1,0.0,708.6,-35.4,690.1,-70.7,671.7,-106.1,653.2,-141.4,634.8,-176.8,593.4,-176.8,551.9,-176.8,510.5,-176.8,469.1,-176.8,427.7,-176.8,386.3,-176.8,344.9,-176.8,303.4,-176.8,262.0,-176.8,220.6,-176.8,179.2,-176.8,160.7,-141.4,142.3,-106.1,123.8,-70.7,105.4,-35.4,86.9,0.0,53.5,0.0,20.0,0.0,38.5,-35.3,57.0,-70.6,75.5,-105.9,93.9,-141.2,112.4,-176.6,130.9,-211.9,149.4,-247.2,167.8,-282.5,186.3,-317.8,204.8,-353.1,223.3,-388.4,241.8,-423.7,260.2,-459.0,278.7,-494.3,297.2,-529.7,315.7,-565.0,334.1,-600.3,352.6,-635.6,371.1,-670.9,407.0,-670.9,442.9,-670.9,461.3,-635.6,479.8,-600.3,498.3,-565.0,516.8,-529.7,535.3,-494.3,553.7,-459.0,572.2,-423.7,590.7,-388.4,609.2,-353.1,627.6,-317.8,646.1,-282.5,664.6,-247.2,683.1,-211.9,701.6,-176.6,720.0,-141.2,738.5,-105.9,757.0,-70.6,775.5,-35.3,793.9,0.0],[1,407.2,-611.8,398.2,-594.6,389.2,-577.4,380.2,-560.1,371.2,-542.9,362.2,-525.7,353.2,-508.5,344.1,-491.3,335.1,-474.0,326.1,-456.8,317.1,-439.6,308.1,-422.4,299.1,-405.1,290.1,-387.9,281.1,-370.7,272.1,-353.5,263.1,-336.2,254.0,-319.0,245.0,-301.8,236.0,-284.6,227.0,-267.4,218.0,-250.1,209.0,-232.9,228.8,-232.9,248.6,-232.9,268.4,-232.9,288.2,-232.9,308.0,-232.9,327.8,-232.9,347.6,-232.9,367.4,-232.9,387.2,-232.9,407.0,-232.9,426.8,-232.9,446.6,-232.9,466.4,-232.9,486.2,-232.9,506.0,-232.9,525.8,-232.9,545.6,-232.9,565.4,-232.9,585.2,-232.9,605.0,-232.9,596.0,-250.1,587.0,-267.4,578.0,-284.6,569.0,-301.8,560.0,-319.0,551.0,-336.2,542.1,-353.5,533.1,-370.7,524.1,-387.9,515.1,-405.1,506.1,-422.4,497.1,-439.6,488.1,-456.8,479.1,-474.0,470.1,-491.3,461.2,-508.5,452.2,-525.7,443.2,-542.9,434.2,-560.1,425.2,-577.4,416.2,-594.6]]},C:{a:869.1,c:[[0,800.8,-53.2,746.2,-31.8,690.5,-13.4,633.5,0.2,575.6,9.0,517.1,12.8,458.4,12.4,400.1,7.0,342.5,-4.0,286.6,-21.5,233.4,-46.0,184.5,-78.3,141.9,-118.5,107.9,-166.1,83.9,-219.5,70.1,-276.5,65.9,-334.9,70.1,-393.3,83.8,-450.2,107.8,-503.7,141.8,-551.3,184.4,-591.5,233.2,-623.8,286.4,-648.4,342.4,-665.9,399.9,-676.9,458.3,-682.3,516.9,-682.8,575.4,-678.9,633.4,-670.2,690.4,-656.6,746.2,-638.5,800.8,-617.2,800.8,-543.9,751.2,-572.1,699.1,-595.3,644.8,-612.5,588.9,-623.8,532.2,-629.3,475.2,-629.4,418.3,-625.2,362.1,-615.6,307.5,-599.2,256.0,-574.9,210.1,-541.3,173.0,-498.1,147.5,-447.3,133.3,-392.2,128.9,-335.4,133.2,-278.5,147.3,-223.4,172.8,-172.5,209.8,-129.3,255.7,-95.7,307.3,-71.5,361.9,-55.2,418.1,-45.7,475.0,-41.5,532.0,-41.6,588.7,-47.0,644.7,-58.0,699.1,-74.8,751.4,-97.5,800.8,-126.0]]},E:{a:754.9,c:[[0,112.8,0.0,112.8,-67.1,112.8,-134.2,112.8,-201.3,112.8,-268.4,112.8,-335.4,112.8,-402.5,112.8,-469.6,112.8,-536.7,112.8,-603.8,112.8,-670.9,182.7,-670.9,252.6,-670.9,322.4,-670.9,392.3,-670.9,462.2,-670.9,532.1,-670.9,602.0,-670.9,671.9,-670.9,671.9,-613.8,601.5,-613.8,531.1,-613.8,460.7,-613.8,390.3,-613.8,320.0,-613.8,249.6,-613.8,179.2,-613.8,179.2,-536.8,179.2,-459.8,179.2,-382.8,246.0,-382.8,312.8,-382.8,379.7,-382.8,446.5,-382.8,513.3,-382.8,580.1,-382.8,647.0,-382.8,647.0,-326.2,580.1,-326.2,513.3,-326.2,446.5,-326.2,379.7,-326.2,312.8,-326.2,246.0,-326.2,179.2,-326.2,179.2,-258.9,179.2,-191.7,179.2,-124.4,179.2,-57.1,250.6,-57.1,322.1,-57.1,393.5,-57.1,464.9,-57.1,536.3,-57.1,607.8,-57.1,679.2,-57.1,679.2,0.0,608.4,0.0,537.6,0.0,466.8,0.0,396.0,0.0,325.2,0.0,254.4,0.0,183.6,0.0]]},H:{a:949.2,c:[[0,774.9,0.0,774.9,-65.0,774.9,-130.1,774.9,-195.1,774.9,-260.2,774.9,-325.2,708.1,-325.2,641.3,-325.2,574.5,-325.2,507.8,-325.2,441.0,-325.2,374.2,-325.2,307.4,-325.2,240.6,-325.2,173.8,-325.2,173.8,-260.2,173.8,-195.1,173.8,-130.1,173.8,-65.0,173.8,0.0,112.8,0.0,112.8,-61.0,112.8,-122.0,112.8,-183.0,112.8,-244.0,112.8,-305.0,112.8,-365.9,112.8,-426.9,112.8,-487.9,112.8,-548.9,112.8,-609.9,112.8,-670.9,173.8,-670.9,173.8,-613.1,173.8,-555.3,173.8,-497.5,173.8,-439.6,173.8,-381.8,240.6,-381.8,307.4,-381.8,374.2,-381.8,441.0,-381.8,507.8,-381.8,574.5,-381.8,641.3,-381.8,708.1,-381.8,774.9,-381.8,774.9,-439.6,774.9,-497.5,774.9,-555.3,774.9,-613.1,774.9,-670.9,835.9,-670.9,835.9,-609.9,835.9,-548.9,835.9,-487.9,835.9,-426.9,835.9,-365.9,835.9,-305.0,835.9,-244.0,835.9,-183.0,835.9,-122.0,835.9,-61.0,835.9,0.0]]},R:{a:833.0,c:[[0,173.8,-287.1,173.8,-239.3,173.8,-191.4,173.8,-143.6,173.8,-95.7,173.8,-47.9,173.8,0.0,112.8,0.0,112.8,-47.9,112.8,-95.8,112.8,-143.8,112.8,-191.7,112.8,-239.6,112.8,-287.5,112.8,-335.4,112.8,-383.4,112.8,-431.3,112.8,-479.2,112.8,-527.1,112.8,-575.1,112.8,-623.0,112.8,-670.9,163.0,-670.9,213.2,-670.9,263.4,-670.9,313.5,-670.9,363.7,-670.9,413.9,-670.9,464.1,-670.7,514.2,-668.2,564.0,-661.8,612.6,-649.5,658.2,-628.9,696.7,-597.0,722.2,-554.1,733.5,-505.3,733.9,-455.2,723.5,-406.3,699.4,-362.5,661.8,-329.7,616.4,-308.5,567.9,-295.9,596.5,-258.9,625.1,-221.9,653.7,-184.9,682.4,-147.9,711.0,-111.0,739.6,-74.0,768.2,-37.0,796.9,0.0,720.2,0.0,689.3,-41.3,658.4,-82.6,627.5,-123.9,596.6,-165.2,565.7,-206.5,534.8,-247.8,503.9,-289.1,456.8,-287.2,409.6,-287.1,362.5,-287.1,315.3,-287.1,268.1,-287.1,221.0,-287.1],[1,173.8,-613.8,173.8,-591.3,173.8,-568.8,173.8,-546.4,173.8,-523.9,173.8,-501.5,173.8,-479.0,173.8,-456.5,173.8,-434.1,173.8,-411.6,173.8,-389.2,173.8,-366.7,173.8,-344.2,195.9,-344.2,217.9,-344.2,240.0,-344.2,262.0,-344.2,284.1,-344.2,306.1,-344.2,328.2,-344.2,350.2,-344.2,372.2,-344.2,394.3,-344.3,416.3,-344.5,438.4,-344.9,460.4,-345.6,482.4,-346.6,504.4,-348.0,526.4,-349.8,548.3,-352.6,569.9,-356.7,591.2,-362.4,611.8,-370.3,630.9,-381.2,647.3,-395.8,659.5,-414.1,667.1,-434.8,670.8,-456.5,671.9,-478.5,670.7,-500.5,666.8,-522.2,659.2,-542.9,647.1,-561.2,630.8,-575.9,611.7,-587.0,591.1,-594.9,569.9,-600.7,548.2,-604.8,526.4,-607.8,504.4,-609.8,482.4,-611.2,460.4,-612.3,438.4,-613.1,416.3,-613.5,394.3,-613.7,372.2,-613.8,350.2,-613.8,328.2,-613.8,306.1,-613.8,284.1,-613.8,262.0,-613.8,240.0,-613.8,217.9,-613.8,195.9,-613.8]]},S:{a:787.1,c:[[0,654.8,-571.8,595.5,-597.6,533.2,-615.3,469.4,-625.9,404.8,-629.8,340.2,-628.4,275.9,-621.1,213.7,-603.6,161.6,-566.3,144.4,-505.6,177.2,-451.9,233.6,-420.6,294.8,-399.5,357.2,-382.5,419.9,-366.6,482.5,-350.1,544.3,-330.8,604.3,-306.6,659.0,-272.4,699.6,-222.6,710.6,-159.5,693.3,-97.8,650.7,-49.7,593.9,-19.1,531.9,-0.9,467.9,9.0,403.4,12.9,338.6,12.5,274.1,8.0,210.1,-1.4,146.9,-15.6,85.0,-34.2,85.0,-108.9,142.8,-79.8,204.2,-59.4,267.8,-47.6,332.3,-41.4,397.0,-40.2,461.6,-43.8,525.6,-53.9,586.5,-75.5,634.5,-117.8,645.9,-180.2,612.8,-234.3,557.3,-267.3,496.3,-288.9,433.9,-306.1,370.9,-321.4,308.1,-337.0,246.0,-355.4,185.6,-378.8,130.7,-412.7,90.7,-463.0,81.7,-526.4,102.8,-586.9,149.2,-631.5,207.8,-658.6,270.7,-673.9,335.0,-681.3,399.7,-683.0,464.3,-679.4,528.5,-670.7,591.9,-657.7,654.8,-642.1]]},T:{a:709.0,c:[[0,384.8,-615.2,384.8,-574.2,384.8,-533.2,384.8,-492.2,384.8,-451.2,384.8,-410.2,384.8,-369.1,384.8,-328.1,384.8,-287.1,384.8,-246.1,384.8,-205.1,384.8,-164.1,384.8,-123.0,384.8,-82.0,384.8,-41.0,384.8,0.0,354.5,0.0,324.2,0.0,324.2,-41.0,324.2,-82.0,324.2,-123.0,324.2,-164.1,324.2,-205.1,324.2,-246.1,324.2,-287.1,324.2,-328.1,324.2,-369.1,324.2,-410.2,324.2,-451.2,324.2,-492.2,324.2,-533.2,324.2,-574.2,324.2,-615.2,280.6,-615.2,237.0,-615.2,193.4,-615.2,149.8,-615.2,106.2,-615.2,62.6,-615.2,19.0,-615.2,19.0,-670.9,61.0,-670.9,102.9,-670.9,144.8,-670.9,186.8,-670.9,228.7,-670.9,270.6,-670.9,312.6,-670.9,354.5,-670.9,396.4,-670.9,438.4,-670.9,480.3,-670.9,522.2,-670.9,564.1,-670.9,606.1,-670.9,648.0,-670.9,689.9,-670.9,689.9,-615.2,646.3,-615.2,602.7,-615.2,559.2,-615.2,515.6,-615.2,472.0,-615.2,428.4,-615.2]]},W:{a:1266.1,c:[[0,673.8,-670.9,708.0,-582.0,742.2,-493.2,776.4,-404.3,810.5,-315.4,844.7,-226.6,878.9,-137.7,913.1,-48.8,944.1,-126.6,975.1,-204.3,1006.1,-282.1,1037.1,-359.9,1068.1,-437.6,1099.1,-515.4,1130.1,-593.1,1161.1,-670.9,1229.0,-670.9,1195.3,-587.0,1161.5,-503.2,1127.7,-419.3,1094.0,-335.4,1060.2,-251.6,1026.5,-167.7,992.7,-83.9,959.0,0.0,868.2,0.0,834.5,-86.6,800.9,-173.1,767.3,-259.7,733.7,-346.3,700.1,-432.8,666.4,-519.4,632.8,-606.0,599.3,-519.4,565.7,-432.8,532.2,-346.3,498.6,-259.7,465.1,-173.1,431.5,-86.6,397.9,0.0,307.1,0.0,273.4,-83.9,239.6,-167.7,205.9,-251.6,172.1,-335.4,138.4,-419.3,104.6,-503.2,70.9,-587.0,37.1,-670.9,105.0,-670.9,140.4,-582.0,175.9,-493.2,211.3,-404.3,246.7,-315.4,282.2,-226.6,317.6,-137.7,353.0,-48.8,387.1,-137.7,421.2,-226.6,455.4,-315.4,489.5,-404.3,523.6,-493.2,557.7,-582.0,591.8,-670.9]]}},L:[[[0,23.4,63.3,7.0,63.3,7.0,73.8,7.0,84.4,7.0,94.9,22.8,94.9,22.8,89.3,32.8,93.4,43.3,96.1,54.1,97.4,64.9,97.4,75.7,96.2,86.2,93.4,95.1,87.5,100.9,78.3,102.8,67.7,100.0,57.3,93.1,49.1,83.4,44.3,72.7,42.7,61.9,42.5,51.1,42.4,40.2,41.7,29.5,40.5,21.4,34.0,22.4,23.5,31.3,17.6,41.9,15.5,52.8,15.5,63.5,17.1,73.8,20.4,83.0,25.9,85.1,36.3,101.0,36.3,101.0,25.5,101.0,14.8,101.0,4.0,85.1,4.0,85.1,10.6,75.2,6.3,64.7,3.5,53.9,2.2,43.0,2.1,32.2,3.2,21.8,6.1,12.8,12.0,6.8,21.0,5.0,31.6,8.0,42.0,15.4,49.7,25.5,53.6,36.3,55.2,47.1,56.0,57.9,56.5,68.8,57.0,79.5,58.6,87.1,65.6,85.6,76.0,76.6,81.8,66.0,83.9,55.2,84.1,44.4,82.6,34.0,79.7,25.0,73.8]],[[0,110.7,4.0,110.7,17.8,126.5,17.8,126.5,30.6,126.5,43.3,126.5,56.1,126.5,68.8,126.5,81.6,110.7,81.6,110.7,95.4,122.2,95.4,133.7,95.4,145.2,95.4,156.7,95.4,168.3,95.4,179.8,95.4,191.3,95.4,202.8,95.4,214.3,95.4,214.3,85.0,214.3,74.7,214.3,64.3,198.5,64.3,198.5,73.0,198.5,81.7,187.3,81.7,176.1,81.7,164.8,81.7,153.6,81.7,142.4,81.7,142.4,69.4,142.4,57.1,154.9,57.1,167.4,57.1,167.4,66.3,183.2,66.3,183.2,55.1,183.2,43.8,183.2,32.6,167.4,32.6,167.4,43.3,154.9,43.3,142.4,43.3,142.4,30.5,142.4,17.8,153.6,17.8,164.8,17.8,176.1,17.8,187.3,17.8,198.5,17.8,198.5,27.0,198.5,36.2,214.3,36.2,214.3,25.5,214.3,14.7,214.3,4.0,202.8,4.0,191.3,4.0,179.8,4.0,168.3,4.0,156.7,4.0,145.2,4.0,133.7,4.0,122.2,4.0]],[[0,270.9,17.8,270.9,13.2,270.9,8.6,270.9,4.0,265.7,4.0,260.6,4.0,255.4,4.0,250.3,4.0,245.1,4.0,240.0,4.0,234.8,4.0,229.7,4.0,224.5,4.0,224.5,8.6,224.5,13.2,224.5,17.8,229.6,17.8,234.7,17.8,239.8,17.8,239.8,23.1,239.8,28.4,239.8,33.8,239.8,39.1,239.8,44.4,239.8,49.7,239.8,55.0,239.8,60.3,239.8,65.6,239.8,71.0,239.8,76.3,239.8,81.6,234.7,81.6,229.6,81.6,224.5,81.6,224.5,88.5,224.5,95.4,229.7,95.4,234.8,95.4,240.0,95.4,245.1,95.4,250.3,95.4,255.4,95.4,260.6,95.4,265.7,95.4,270.9,95.4,270.9,88.5,270.9,81.6,265.8,81.6,260.7,81.6,255.6,81.6,255.6,76.3,255.6,71.0,255.6,65.6,255.6,60.3,255.6,55.0,255.6,49.7,255.6,44.4,255.6,39.1,255.6,33.8,255.6,28.4,255.6,23.1,255.6,17.8,260.7,17.8,265.8,17.8]],[[0,347.5,95.4,359.2,95.4,371.0,95.4,382.8,95.4,394.5,95.4,394.5,81.6,381.2,81.6,374.6,73.6,367.9,65.7,361.3,57.7,354.6,49.8,348.0,41.8,355.9,35.8,363.8,29.8,371.7,23.8,379.6,17.8,392.9,17.8,392.9,4.0,381.6,4.0,370.2,4.0,358.9,4.0,347.5,4.0,347.5,17.8,357.2,17.8,348.1,24.8,339.0,31.9,330.0,38.9,320.9,46.0,311.8,53.0,311.8,41.3,311.8,29.5,311.8,17.8,319.5,17.8,327.1,17.8,327.1,4.0,315.4,4.0,303.6,4.0,291.9,4.0,280.1,4.0,280.1,17.8,295.4,17.8,295.4,28.4,295.4,39.1,295.4,49.7,295.4,60.3,295.4,71.0,295.4,81.6,280.1,81.6,280.1,95.4,291.9,95.4,303.6,95.4,315.4,95.4,327.1,95.4,327.1,81.6,311.8,81.6,311.8,69.9,319.6,63.8,327.5,57.6,335.3,51.5,341.6,59.0,347.8,66.6,354.1,74.1,360.3,81.6,347.5,81.6]],[[0,443.4,97.5,448.3,97.3,453.2,96.7,458.0,95.8,462.7,94.3,467.3,92.5,471.7,90.2,475.8,87.5,479.6,84.4,483.1,81.0,486.2,77.1,488.8,73.0,491.0,68.6,492.8,64.0,494.0,59.2,494.7,54.4,495.0,49.4,494.7,44.5,494.0,39.7,492.8,34.9,491.1,30.3,489.0,25.8,486.4,21.7,483.3,17.8,479.9,14.3,476.1,11.1,472.0,8.4,467.7,6.1,463.1,4.3,458.4,2.8,453.6,1.9,448.7,1.3,443.8,1.0,438.9,1.1,434.0,1.7,429.1,2.6,424.4,4.1,419.9,5.9,415.5,8.2,411.4,10.9,407.6,14.0,404.2,17.5,401.1,21.4,398.5,25.5,396.3,30.0,394.6,34.6,393.3,39.3,392.7,44.2,392.4,49.1,392.6,54.0,393.2,58.9,394.4,63.7,396.0,68.3,398.2,72.8,400.8,76.9,403.8,80.8,407.3,84.3,411.0,87.5,415.2,90.1,419.5,92.5,424.1,94.3,428.8,95.7,433.6,96.7,438.5,97.3],[1,407.7,49.0,407.9,45.5,408.4,42.1,409.3,38.8,410.4,35.5,412.0,32.4,413.8,29.5,415.9,26.7,418.3,24.2,420.9,21.9,423.7,19.9,426.7,18.2,429.9,16.8,433.2,15.7,436.5,14.9,440.0,14.5,443.4,14.3,446.9,14.5,450.3,14.9,453.7,15.7,457.0,16.8,460.1,18.2,463.1,20.0,465.9,22.0,468.6,24.2,470.9,26.8,473.0,29.5,474.8,32.5,476.4,35.6,477.5,38.8,478.4,42.2,478.9,45.6,479.1,49.1,478.9,52.5,478.4,55.9,477.5,59.3,476.3,62.5,474.7,65.6,472.9,68.5,470.7,71.3,468.3,73.8,465.7,76.0,462.9,78.0,459.9,79.8,456.7,81.2,453.5,82.3,450.1,83.1,446.7,83.5,443.2,83.7,439.8,83.5,436.3,83.1,432.9,82.3,429.7,81.2,426.5,79.9,423.5,78.2,420.6,76.2,418.0,73.9,415.7,71.4,413.6,68.6,411.8,65.6,410.3,62.5,409.2,59.2,408.3,55.9,407.9,52.5]]]}
+  const SFSH = {n:64,vb:[0.0,0.0,500.0,98.4],g:{A:{a:813.0,c:[[0,727.1,0.0,708.6,-35.4,690.1,-70.7,671.7,-106.1,653.2,-141.4,634.8,-176.8,593.4,-176.8,551.9,-176.8,510.5,-176.8,469.1,-176.8,427.7,-176.8,386.3,-176.8,344.9,-176.8,303.4,-176.8,262.0,-176.8,220.6,-176.8,179.2,-176.8,160.7,-141.4,142.3,-106.1,123.8,-70.7,105.4,-35.4,86.9,0.0,53.5,0.0,20.0,0.0,38.5,-35.3,57.0,-70.6,75.5,-105.9,93.9,-141.2,112.4,-176.6,130.9,-211.9,149.4,-247.2,167.8,-282.5,186.3,-317.8,204.8,-353.1,223.3,-388.4,241.8,-423.7,260.2,-459.0,278.7,-494.3,297.2,-529.7,315.7,-565.0,334.1,-600.3,352.6,-635.6,371.1,-670.9,407.0,-670.9,442.9,-670.9,461.3,-635.6,479.8,-600.3,498.3,-565.0,516.8,-529.7,535.3,-494.3,553.7,-459.0,572.2,-423.7,590.7,-388.4,609.2,-353.1,627.6,-317.8,646.1,-282.5,664.6,-247.2,683.1,-211.9,701.6,-176.6,720.0,-141.2,738.5,-105.9,757.0,-70.6,775.5,-35.3,793.9,0.0],[1,407.2,-611.8,398.2,-594.6,389.2,-577.4,380.2,-560.1,371.2,-542.9,362.2,-525.7,353.2,-508.5,344.1,-491.3,335.1,-474.0,326.1,-456.8,317.1,-439.6,308.1,-422.4,299.1,-405.1,290.1,-387.9,281.1,-370.7,272.1,-353.5,263.1,-336.2,254.0,-319.0,245.0,-301.8,236.0,-284.6,227.0,-267.4,218.0,-250.1,209.0,-232.9,228.8,-232.9,248.6,-232.9,268.4,-232.9,288.2,-232.9,308.0,-232.9,327.8,-232.9,347.6,-232.9,367.4,-232.9,387.2,-232.9,407.0,-232.9,426.8,-232.9,446.6,-232.9,466.4,-232.9,486.2,-232.9,506.0,-232.9,525.8,-232.9,545.6,-232.9,565.4,-232.9,585.2,-232.9,605.0,-232.9,596.0,-250.1,587.0,-267.4,578.0,-284.6,569.0,-301.8,560.0,-319.0,551.0,-336.2,542.1,-353.5,533.1,-370.7,524.1,-387.9,515.1,-405.1,506.1,-422.4,497.1,-439.6,488.1,-456.8,479.1,-474.0,470.1,-491.3,461.2,-508.5,452.2,-525.7,443.2,-542.9,434.2,-560.1,425.2,-577.4,416.2,-594.6]]},C:{a:869.1,c:[[0,800.8,-53.2,746.2,-31.8,690.5,-13.4,633.5,0.2,575.6,9.0,517.1,12.8,458.4,12.4,400.1,7.0,342.5,-4.0,286.6,-21.5,233.4,-46.0,184.5,-78.3,141.9,-118.5,107.9,-166.1,83.9,-219.5,70.1,-276.5,65.9,-334.9,70.1,-393.3,83.8,-450.2,107.8,-503.7,141.8,-551.3,184.4,-591.5,233.2,-623.8,286.4,-648.4,342.4,-665.9,399.9,-676.9,458.3,-682.3,516.9,-682.8,575.4,-678.9,633.4,-670.2,690.4,-656.6,746.2,-638.5,800.8,-617.2,800.8,-543.9,751.2,-572.1,699.1,-595.3,644.8,-612.5,588.9,-623.8,532.2,-629.3,475.2,-629.4,418.3,-625.2,362.1,-615.6,307.5,-599.2,256.0,-574.9,210.1,-541.3,173.0,-498.1,147.5,-447.3,133.3,-392.2,128.9,-335.4,133.2,-278.5,147.3,-223.4,172.8,-172.5,209.8,-129.3,255.7,-95.7,307.3,-71.5,361.9,-55.2,418.1,-45.7,475.0,-41.5,532.0,-41.6,588.7,-47.0,644.7,-58.0,699.1,-74.8,751.4,-97.5,800.8,-126.0]]},E:{a:754.9,c:[[0,112.8,0.0,112.8,-67.1,112.8,-134.2,112.8,-201.3,112.8,-268.4,112.8,-335.4,112.8,-402.5,112.8,-469.6,112.8,-536.7,112.8,-603.8,112.8,-670.9,182.7,-670.9,252.6,-670.9,322.4,-670.9,392.3,-670.9,462.2,-670.9,532.1,-670.9,602.0,-670.9,671.9,-670.9,671.9,-613.8,601.5,-613.8,531.1,-613.8,460.7,-613.8,390.3,-613.8,320.0,-613.8,249.6,-613.8,179.2,-613.8,179.2,-536.8,179.2,-459.8,179.2,-382.8,246.0,-382.8,312.8,-382.8,379.7,-382.8,446.5,-382.8,513.3,-382.8,580.1,-382.8,647.0,-382.8,647.0,-326.2,580.1,-326.2,513.3,-326.2,446.5,-326.2,379.7,-326.2,312.8,-326.2,246.0,-326.2,179.2,-326.2,179.2,-258.9,179.2,-191.7,179.2,-124.4,179.2,-57.1,250.6,-57.1,322.1,-57.1,393.5,-57.1,464.9,-57.1,536.3,-57.1,607.8,-57.1,679.2,-57.1,679.2,0.0,608.4,0.0,537.6,0.0,466.8,0.0,396.0,0.0,325.2,0.0,254.4,0.0,183.6,0.0]]},H:{a:949.2,c:[[0,774.9,0.0,774.9,-65.0,774.9,-130.1,774.9,-195.1,774.9,-260.2,774.9,-325.2,708.1,-325.2,641.3,-325.2,574.5,-325.2,507.8,-325.2,441.0,-325.2,374.2,-325.2,307.4,-325.2,240.6,-325.2,173.8,-325.2,173.8,-260.2,173.8,-195.1,173.8,-130.1,173.8,-65.0,173.8,0.0,112.8,0.0,112.8,-61.0,112.8,-122.0,112.8,-183.0,112.8,-244.0,112.8,-305.0,112.8,-365.9,112.8,-426.9,112.8,-487.9,112.8,-548.9,112.8,-609.9,112.8,-670.9,173.8,-670.9,173.8,-613.1,173.8,-555.3,173.8,-497.5,173.8,-439.6,173.8,-381.8,240.6,-381.8,307.4,-381.8,374.2,-381.8,441.0,-381.8,507.8,-381.8,574.5,-381.8,641.3,-381.8,708.1,-381.8,774.9,-381.8,774.9,-439.6,774.9,-497.5,774.9,-555.3,774.9,-613.1,774.9,-670.9,835.9,-670.9,835.9,-609.9,835.9,-548.9,835.9,-487.9,835.9,-426.9,835.9,-365.9,835.9,-305.0,835.9,-244.0,835.9,-183.0,835.9,-122.0,835.9,-61.0,835.9,0.0]]},L:{a:701.2,c:[[0,112.8,0.0,112.8,-37.3,112.8,-74.5,112.8,-111.8,112.8,-149.1,112.8,-186.4,112.8,-223.6,112.8,-260.9,112.8,-298.2,112.8,-335.4,112.8,-372.7,112.8,-410.0,112.8,-447.3,112.8,-484.5,112.8,-521.8,112.8,-559.1,112.8,-596.4,112.8,-633.6,112.8,-670.9,143.3,-670.9,173.8,-670.9,173.8,-632.5,173.8,-594.2,173.8,-555.8,173.8,-517.5,173.8,-479.1,173.8,-440.7,173.8,-402.4,173.8,-364.0,173.8,-325.7,173.8,-287.3,173.8,-248.9,173.8,-210.6,173.8,-172.2,173.8,-133.9,173.8,-95.5,173.8,-57.1,211.5,-57.1,249.2,-57.1,287.0,-57.1,324.7,-57.1,362.4,-57.1,400.1,-57.1,437.8,-57.1,475.5,-57.1,513.2,-57.1,550.9,-57.1,588.6,-57.1,626.4,-57.1,664.1,-57.1,664.1,0.0,624.7,0.0,585.3,0.0,545.9,0.0,506.6,0.0,467.2,0.0,427.8,0.0,388.4,0.0,349.1,0.0,309.7,0.0,270.3,0.0,230.9,0.0,191.5,0.0,152.2,0.0]]},M:{a:1139.2,c:[[0,965.8,0.0,965.8,-95.1,965.8,-190.3,965.8,-285.4,965.8,-380.5,965.8,-475.7,965.8,-570.8,919.7,-499.5,873.7,-428.1,827.6,-356.8,781.5,-285.4,735.4,-214.1,689.3,-142.7,643.2,-71.4,597.2,0.0,543.0,0.0,496.8,-71.7,450.7,-143.3,404.5,-215.0,358.4,-286.6,312.3,-358.3,266.1,-429.9,220.0,-501.6,173.8,-573.2,173.8,-477.7,173.8,-382.2,173.8,-286.6,173.8,-191.1,173.8,-95.5,173.8,0.0,112.8,0.0,112.8,-83.9,112.8,-167.7,112.8,-251.6,112.8,-335.4,112.8,-419.3,112.8,-503.2,112.8,-587.0,112.8,-670.9,178.2,-670.9,227.4,-594.9,276.6,-518.9,325.8,-442.9,375.0,-366.9,424.2,-291.0,473.4,-215.0,522.6,-139.0,571.8,-63.0,620.4,-139.0,669.1,-215.0,717.7,-291.0,766.4,-366.9,815.0,-442.9,863.6,-518.9,912.3,-594.9,960.9,-670.9,1025.9,-670.9,1025.9,-575.1,1025.9,-479.2,1025.9,-383.4,1025.9,-287.5,1025.9,-191.7,1025.9,-95.8,1025.9,0.0]]},N:{a:936.0,c:[[0,756.8,0.0,708.3,-49.2,659.7,-98.5,611.1,-147.7,562.5,-196.9,513.9,-246.2,465.3,-295.4,416.7,-344.6,368.2,-393.9,319.6,-443.1,271.0,-492.4,222.4,-541.6,173.8,-590.8,173.8,-517.0,173.8,-443.1,173.8,-369.3,173.8,-295.4,173.8,-221.6,173.8,-147.7,173.8,-73.9,173.8,0.0,112.8,0.0,112.8,-67.1,112.8,-134.2,112.8,-201.3,112.8,-268.4,112.8,-335.4,112.8,-402.5,112.8,-469.6,112.8,-536.7,112.8,-603.8,112.8,-670.9,180.2,-670.9,228.8,-621.5,277.3,-572.1,325.9,-522.7,374.5,-473.3,423.1,-423.9,471.7,-374.5,520.3,-325.1,568.8,-275.7,617.4,-226.3,666.0,-176.9,714.6,-127.5,763.2,-78.1,763.2,-152.2,763.2,-226.3,763.2,-300.4,763.2,-374.5,763.2,-448.6,763.2,-522.7,763.2,-596.8,763.2,-670.9,823.2,-670.9,823.2,-603.8,823.2,-536.7,823.2,-469.6,823.2,-402.5,823.2,-335.4,823.2,-268.4,823.2,-201.3,823.2,-134.2,823.2,-67.1,823.2,0.0]]},O:{a:983.9,c:[[0,918.0,-335.0,916.3,-296.1,911.1,-257.5,901.7,-219.8,887.5,-183.6,868.6,-149.5,845.7,-118.1,818.8,-90.0,788.5,-65.6,755.6,-44.9,720.6,-27.8,684.2,-14.2,646.7,-3.8,608.5,3.9,570.0,9.2,531.1,12.2,492.2,13.2,453.3,12.1,414.5,9.0,376.0,3.7,337.8,-4.1,300.3,-14.5,263.9,-28.0,228.9,-45.0,195.8,-65.6,165.5,-89.9,138.5,-117.9,115.5,-149.3,96.6,-183.3,82.3,-219.5,72.8,-257.2,67.6,-295.8,65.9,-334.6,67.6,-373.5,73.0,-412.0,82.8,-449.7,97.0,-485.9,115.6,-520.1,138.6,-551.5,165.6,-579.5,196.1,-603.6,229.1,-624.2,264.1,-641.3,300.4,-655.1,337.9,-665.8,376.0,-673.7,414.5,-679.0,453.3,-682.1,492.2,-683.1,531.1,-682.1,570.0,-679.1,608.5,-673.8,646.7,-666.1,684.2,-655.7,720.6,-642.1,755.6,-625.1,788.5,-604.4,818.8,-579.9,845.7,-551.8,868.6,-520.4,887.5,-486.3,901.7,-450.1,911.1,-412.4,916.3,-373.8],[1,855.0,-335.0,853.6,-368.2,849.4,-401.1,841.7,-433.4,830.2,-464.6,814.8,-494.0,795.4,-521.0,772.4,-544.9,746.4,-565.6,718.0,-582.8,687.9,-596.7,656.5,-607.7,624.4,-616.1,591.7,-622.1,558.7,-626.0,525.6,-628.2,492.3,-628.9,459.1,-628.2,426.0,-625.8,393.0,-621.8,360.3,-615.6,328.2,-607.1,296.9,-596.1,266.8,-582.1,238.3,-564.9,212.2,-544.4,189.2,-520.5,169.7,-493.6,154.1,-464.3,142.5,-433.2,134.7,-400.9,130.3,-368.0,128.9,-334.8,130.3,-301.6,134.6,-268.6,142.4,-236.4,154.0,-205.2,169.6,-175.9,189.1,-149.0,212.1,-125.1,238.2,-104.6,266.7,-87.4,296.8,-73.5,328.2,-62.5,360.3,-54.1,393.0,-48.1,426.0,-44.0,459.1,-41.8,492.3,-41.0,525.6,-41.7,558.7,-43.9,591.7,-47.9,624.4,-53.8,656.5,-62.2,687.9,-73.2,718.0,-87.1,746.4,-104.3,772.4,-125.0,795.4,-149.0,814.8,-175.9,830.2,-205.4,841.7,-236.5,849.4,-268.8,853.6,-301.8]]},R:{a:833.0,c:[[0,173.8,-287.1,173.8,-239.3,173.8,-191.4,173.8,-143.6,173.8,-95.7,173.8,-47.9,173.8,0.0,112.8,0.0,112.8,-47.9,112.8,-95.8,112.8,-143.8,112.8,-191.7,112.8,-239.6,112.8,-287.5,112.8,-335.4,112.8,-383.4,112.8,-431.3,112.8,-479.2,112.8,-527.1,112.8,-575.1,112.8,-623.0,112.8,-670.9,163.0,-670.9,213.2,-670.9,263.4,-670.9,313.5,-670.9,363.7,-670.9,413.9,-670.9,464.1,-670.7,514.2,-668.2,564.0,-661.8,612.6,-649.5,658.2,-628.9,696.7,-597.0,722.2,-554.1,733.5,-505.3,733.9,-455.2,723.5,-406.3,699.4,-362.5,661.8,-329.7,616.4,-308.5,567.9,-295.9,596.5,-258.9,625.1,-221.9,653.7,-184.9,682.4,-147.9,711.0,-111.0,739.6,-74.0,768.2,-37.0,796.9,0.0,720.2,0.0,689.3,-41.3,658.4,-82.6,627.5,-123.9,596.6,-165.2,565.7,-206.5,534.8,-247.8,503.9,-289.1,456.8,-287.2,409.6,-287.1,362.5,-287.1,315.3,-287.1,268.1,-287.1,221.0,-287.1],[1,173.8,-613.8,173.8,-591.3,173.8,-568.8,173.8,-546.4,173.8,-523.9,173.8,-501.5,173.8,-479.0,173.8,-456.5,173.8,-434.1,173.8,-411.6,173.8,-389.2,173.8,-366.7,173.8,-344.2,195.9,-344.2,217.9,-344.2,240.0,-344.2,262.0,-344.2,284.1,-344.2,306.1,-344.2,328.2,-344.2,350.2,-344.2,372.2,-344.2,394.3,-344.3,416.3,-344.5,438.4,-344.9,460.4,-345.6,482.4,-346.6,504.4,-348.0,526.4,-349.8,548.3,-352.6,569.9,-356.7,591.2,-362.4,611.8,-370.3,630.9,-381.2,647.3,-395.8,659.5,-414.1,667.1,-434.8,670.8,-456.5,671.9,-478.5,670.7,-500.5,666.8,-522.2,659.2,-542.9,647.1,-561.2,630.8,-575.9,611.7,-587.0,591.1,-594.9,569.9,-600.7,548.2,-604.8,526.4,-607.8,504.4,-609.8,482.4,-611.2,460.4,-612.3,438.4,-613.1,416.3,-613.5,394.3,-613.7,372.2,-613.8,350.2,-613.8,328.2,-613.8,306.1,-613.8,284.1,-613.8,262.0,-613.8,240.0,-613.8,217.9,-613.8,195.9,-613.8]]},S:{a:787.1,c:[[0,654.8,-571.8,595.5,-597.6,533.2,-615.3,469.4,-625.9,404.8,-629.8,340.2,-628.4,275.9,-621.1,213.7,-603.6,161.6,-566.3,144.4,-505.6,177.2,-451.9,233.6,-420.6,294.8,-399.5,357.2,-382.5,419.9,-366.6,482.5,-350.1,544.3,-330.8,604.3,-306.6,659.0,-272.4,699.6,-222.6,710.6,-159.5,693.3,-97.8,650.7,-49.7,593.9,-19.1,531.9,-0.9,467.9,9.0,403.4,12.9,338.6,12.5,274.1,8.0,210.1,-1.4,146.9,-15.6,85.0,-34.2,85.0,-108.9,142.8,-79.8,204.2,-59.4,267.8,-47.6,332.3,-41.4,397.0,-40.2,461.6,-43.8,525.6,-53.9,586.5,-75.5,634.5,-117.8,645.9,-180.2,612.8,-234.3,557.3,-267.3,496.3,-288.9,433.9,-306.1,370.9,-321.4,308.1,-337.0,246.0,-355.4,185.6,-378.8,130.7,-412.7,90.7,-463.0,81.7,-526.4,102.8,-586.9,149.2,-631.5,207.8,-658.6,270.7,-673.9,335.0,-681.3,399.7,-683.0,464.3,-679.4,528.5,-670.7,591.9,-657.7,654.8,-642.1]]},T:{a:709.0,c:[[0,384.8,-615.2,384.8,-574.2,384.8,-533.2,384.8,-492.2,384.8,-451.2,384.8,-410.2,384.8,-369.1,384.8,-328.1,384.8,-287.1,384.8,-246.1,384.8,-205.1,384.8,-164.1,384.8,-123.0,384.8,-82.0,384.8,-41.0,384.8,0.0,354.5,0.0,324.2,0.0,324.2,-41.0,324.2,-82.0,324.2,-123.0,324.2,-164.1,324.2,-205.1,324.2,-246.1,324.2,-287.1,324.2,-328.1,324.2,-369.1,324.2,-410.2,324.2,-451.2,324.2,-492.2,324.2,-533.2,324.2,-574.2,324.2,-615.2,280.6,-615.2,237.0,-615.2,193.4,-615.2,149.8,-615.2,106.2,-615.2,62.6,-615.2,19.0,-615.2,19.0,-670.9,61.0,-670.9,102.9,-670.9,144.8,-670.9,186.8,-670.9,228.7,-670.9,270.6,-670.9,312.6,-670.9,354.5,-670.9,396.4,-670.9,438.4,-670.9,480.3,-670.9,522.2,-670.9,564.1,-670.9,606.1,-670.9,648.0,-670.9,689.9,-670.9,689.9,-615.2,646.3,-615.2,602.7,-615.2,559.2,-615.2,515.6,-615.2,472.0,-615.2,428.4,-615.2]]},U:{a:891.1,c:[[0,106.9,-670.9,168.0,-670.9,168.0,-614.2,168.0,-557.5,168.0,-500.8,168.0,-444.0,168.0,-387.3,168.0,-330.6,168.0,-273.9,168.0,-217.2,176.4,-161.5,207.5,-114.6,253.2,-81.4,305.6,-59.9,360.8,-47.1,417.2,-41.6,473.9,-41.6,530.3,-47.1,585.5,-59.9,637.9,-81.4,683.6,-114.6,714.8,-161.5,723.1,-217.2,723.1,-273.9,723.1,-330.6,723.1,-387.3,723.1,-444.0,723.1,-500.8,723.1,-557.5,723.1,-614.2,723.1,-670.9,784.2,-670.9,784.2,-615.4,784.2,-559.9,784.2,-504.3,784.2,-448.8,784.2,-393.3,784.2,-337.8,784.2,-282.3,784.2,-226.7,780.6,-171.4,762.8,-119.1,730.2,-74.4,686.6,-40.2,636.6,-16.3,583.4,-0.5,528.7,8.7,473.4,12.7,417.9,12.7,362.5,8.7,307.8,-0.6,254.6,-16.4,204.6,-40.3,161.0,-74.4,128.3,-119.1,110.5,-171.4,106.9,-226.7,106.9,-282.3,106.9,-337.8,106.9,-393.3,106.9,-448.8,106.9,-504.3,106.9,-559.9,106.9,-615.4]]},W:{a:1266.1,c:[[0,673.8,-670.9,708.0,-582.0,742.2,-493.2,776.4,-404.3,810.5,-315.4,844.7,-226.6,878.9,-137.7,913.1,-48.8,944.1,-126.6,975.1,-204.3,1006.1,-282.1,1037.1,-359.9,1068.1,-437.6,1099.1,-515.4,1130.1,-593.1,1161.1,-670.9,1229.0,-670.9,1195.3,-587.0,1161.5,-503.2,1127.7,-419.3,1094.0,-335.4,1060.2,-251.6,1026.5,-167.7,992.7,-83.9,959.0,0.0,868.2,0.0,834.5,-86.6,800.9,-173.1,767.3,-259.7,733.7,-346.3,700.1,-432.8,666.4,-519.4,632.8,-606.0,599.3,-519.4,565.7,-432.8,532.2,-346.3,498.6,-259.7,465.1,-173.1,431.5,-86.6,397.9,0.0,307.1,0.0,273.4,-83.9,239.6,-167.7,205.9,-251.6,172.1,-335.4,138.4,-419.3,104.6,-503.2,70.9,-587.0,37.1,-670.9,105.0,-670.9,140.4,-582.0,175.9,-493.2,211.3,-404.3,246.7,-315.4,282.2,-226.6,317.6,-137.7,353.0,-48.8,387.1,-137.7,421.2,-226.6,455.4,-315.4,489.5,-404.3,523.6,-493.2,557.7,-582.0,591.8,-670.9]]}},L:[[[0,23.4,63.3,7.0,63.3,7.0,73.8,7.0,84.4,7.0,94.9,22.8,94.9,22.8,89.3,32.8,93.4,43.3,96.1,54.1,97.4,64.9,97.4,75.7,96.2,86.2,93.4,95.1,87.5,100.9,78.3,102.8,67.7,100.0,57.3,93.1,49.1,83.4,44.3,72.7,42.7,61.9,42.5,51.1,42.4,40.2,41.7,29.5,40.5,21.4,34.0,22.4,23.5,31.3,17.6,41.9,15.5,52.8,15.5,63.5,17.1,73.8,20.4,83.0,25.9,85.1,36.3,101.0,36.3,101.0,25.5,101.0,14.8,101.0,4.0,85.1,4.0,85.1,10.6,75.2,6.3,64.7,3.5,53.9,2.2,43.0,2.1,32.2,3.2,21.8,6.1,12.8,12.0,6.8,21.0,5.0,31.6,8.0,42.0,15.4,49.7,25.5,53.6,36.3,55.2,47.1,56.0,57.9,56.5,68.8,57.0,79.5,58.6,87.1,65.6,85.6,76.0,76.6,81.8,66.0,83.9,55.2,84.1,44.4,82.6,34.0,79.7,25.0,73.8]],[[0,110.7,4.0,110.7,17.8,126.5,17.8,126.5,30.6,126.5,43.3,126.5,56.1,126.5,68.8,126.5,81.6,110.7,81.6,110.7,95.4,122.2,95.4,133.7,95.4,145.2,95.4,156.7,95.4,168.3,95.4,179.8,95.4,191.3,95.4,202.8,95.4,214.3,95.4,214.3,85.0,214.3,74.7,214.3,64.3,198.5,64.3,198.5,73.0,198.5,81.7,187.3,81.7,176.1,81.7,164.8,81.7,153.6,81.7,142.4,81.7,142.4,69.4,142.4,57.1,154.9,57.1,167.4,57.1,167.4,66.3,183.2,66.3,183.2,55.1,183.2,43.8,183.2,32.6,167.4,32.6,167.4,43.3,154.9,43.3,142.4,43.3,142.4,30.5,142.4,17.8,153.6,17.8,164.8,17.8,176.1,17.8,187.3,17.8,198.5,17.8,198.5,27.0,198.5,36.2,214.3,36.2,214.3,25.5,214.3,14.7,214.3,4.0,202.8,4.0,191.3,4.0,179.8,4.0,168.3,4.0,156.7,4.0,145.2,4.0,133.7,4.0,122.2,4.0]],[[0,270.9,17.8,270.9,13.2,270.9,8.6,270.9,4.0,265.7,4.0,260.6,4.0,255.4,4.0,250.3,4.0,245.1,4.0,240.0,4.0,234.8,4.0,229.7,4.0,224.5,4.0,224.5,8.6,224.5,13.2,224.5,17.8,229.6,17.8,234.7,17.8,239.8,17.8,239.8,23.1,239.8,28.4,239.8,33.8,239.8,39.1,239.8,44.4,239.8,49.7,239.8,55.0,239.8,60.3,239.8,65.6,239.8,71.0,239.8,76.3,239.8,81.6,234.7,81.6,229.6,81.6,224.5,81.6,224.5,88.5,224.5,95.4,229.7,95.4,234.8,95.4,240.0,95.4,245.1,95.4,250.3,95.4,255.4,95.4,260.6,95.4,265.7,95.4,270.9,95.4,270.9,88.5,270.9,81.6,265.8,81.6,260.7,81.6,255.6,81.6,255.6,76.3,255.6,71.0,255.6,65.6,255.6,60.3,255.6,55.0,255.6,49.7,255.6,44.4,255.6,39.1,255.6,33.8,255.6,28.4,255.6,23.1,255.6,17.8,260.7,17.8,265.8,17.8]],[[0,347.5,95.4,359.2,95.4,371.0,95.4,382.8,95.4,394.5,95.4,394.5,81.6,381.2,81.6,374.6,73.6,367.9,65.7,361.3,57.7,354.6,49.8,348.0,41.8,355.9,35.8,363.8,29.8,371.7,23.8,379.6,17.8,392.9,17.8,392.9,4.0,381.6,4.0,370.2,4.0,358.9,4.0,347.5,4.0,347.5,17.8,357.2,17.8,348.1,24.8,339.0,31.9,330.0,38.9,320.9,46.0,311.8,53.0,311.8,41.3,311.8,29.5,311.8,17.8,319.5,17.8,327.1,17.8,327.1,4.0,315.4,4.0,303.6,4.0,291.9,4.0,280.1,4.0,280.1,17.8,295.4,17.8,295.4,28.4,295.4,39.1,295.4,49.7,295.4,60.3,295.4,71.0,295.4,81.6,280.1,81.6,280.1,95.4,291.9,95.4,303.6,95.4,315.4,95.4,327.1,95.4,327.1,81.6,311.8,81.6,311.8,69.9,319.6,63.8,327.5,57.6,335.3,51.5,341.6,59.0,347.8,66.6,354.1,74.1,360.3,81.6,347.5,81.6]],[[0,443.4,97.5,448.3,97.3,453.2,96.7,458.0,95.8,462.7,94.3,467.3,92.5,471.7,90.2,475.8,87.5,479.6,84.4,483.1,81.0,486.2,77.1,488.8,73.0,491.0,68.6,492.8,64.0,494.0,59.2,494.7,54.4,495.0,49.4,494.7,44.5,494.0,39.7,492.8,34.9,491.1,30.3,489.0,25.8,486.4,21.7,483.3,17.8,479.9,14.3,476.1,11.1,472.0,8.4,467.7,6.1,463.1,4.3,458.4,2.8,453.6,1.9,448.7,1.3,443.8,1.0,438.9,1.1,434.0,1.7,429.1,2.6,424.4,4.1,419.9,5.9,415.5,8.2,411.4,10.9,407.6,14.0,404.2,17.5,401.1,21.4,398.5,25.5,396.3,30.0,394.6,34.6,393.3,39.3,392.7,44.2,392.4,49.1,392.6,54.0,393.2,58.9,394.4,63.7,396.0,68.3,398.2,72.8,400.8,76.9,403.8,80.8,407.3,84.3,411.0,87.5,415.2,90.1,419.5,92.5,424.1,94.3,428.8,95.7,433.6,96.7,438.5,97.3],[1,407.7,49.0,407.9,45.5,408.4,42.1,409.3,38.8,410.4,35.5,412.0,32.4,413.8,29.5,415.9,26.7,418.3,24.2,420.9,21.9,423.7,19.9,426.7,18.2,429.9,16.8,433.2,15.7,436.5,14.9,440.0,14.5,443.4,14.3,446.9,14.5,450.3,14.9,453.7,15.7,457.0,16.8,460.1,18.2,463.1,20.0,465.9,22.0,468.6,24.2,470.9,26.8,473.0,29.5,474.8,32.5,476.4,35.6,477.5,38.8,478.4,42.2,478.9,45.6,479.1,49.1,478.9,52.5,478.4,55.9,477.5,59.3,476.3,62.5,474.7,65.6,472.9,68.5,470.7,71.3,468.3,73.8,465.7,76.0,462.9,78.0,459.9,79.8,456.7,81.2,453.5,82.3,450.1,83.1,446.7,83.5,443.2,83.7,439.8,83.5,436.3,83.1,432.9,82.3,429.7,81.2,426.5,79.9,423.5,78.2,420.6,76.2,418.0,73.9,415.7,71.4,413.6,68.6,411.8,65.6,410.3,62.5,409.2,59.2,408.3,55.9,407.9,52.5]]]}
   // @SFSH
   const SFN = SFSH.n
   const sfArea = (p) => { let a = 0; for (let i = 0, n = p.length; i < n; i += 2) { const j = (i + 2) % n; a += p[i] * p[j + 1] - p[j] * p[i + 1] } return a / 2 }
@@ -2242,11 +2312,54 @@ const ISLANDS = (site) => {
       for (; i < r.length - 1; i++) { const g = hy(r[i - 1], r[i]); if (d <= g) break; d -= g }
       const g = hy(r[i - 1], r[i]), u = g < 1e-12 ? 0 : Math.min(1, d / g); out[o++] = r[i - 1][0] + (r[i][0] - r[i - 1][0]) * u; out[o++] = r[i - 1][1] + (r[i][1] - r[i - 1][1]) * u } })
     return out }
-  let SFMS = null     // (an svg out of sight the moon's outlines are measured in)
+  // (V50.16: the moon's outlines walked here rather than by the browser. getPointAtLength took ~0.2 ms a call on the
+  // emulator, 240 calls for the ring alone and the whole measure 65 ms, on one of the intro's last frames (sfWarm) and
+  // again at rest after each night toggle. The sign draws them of moves, lines, circular arcs and quadratic or cubic
+  // curves: an arc walked by its angle (exact), a curve by a table of 64 steps of its length, the points the browser's to
+  // a few thousandths of a unit (tests/isl-v516.cjs, against getPointAtLength). Anything it does not read (an ellipse, a
+  // command it does not know, nothing to walk): measured by the browser as before)
+  const SFWK = /^[MmLlAaQqCcZz]$/
+  const sfWalk = (q, dense) => {
+    const tk = q.match(/[MmLlAaQqCcZz]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/g); if (!tk) return null
+    const S = []; let i = 0, x = 0, y = 0, x0 = 0, y0 = 0, c = ''
+    const num = () => { const v = i < tk.length && !SFWK.test(tk[i]) ? +tk[i++] : NaN; if (!Number.isFinite(v)) throw new Error('sfWalk'); return v }
+    const lin = (ax, ay, bx, by) => { const L = Math.hypot(bx - ax, by - ay); if (L > 1e-9) S.push({ L, at: (u) => [ax + (bx - ax) * u, ay + (by - ay) * u] }) }
+    const crv = (f) => { const T = [0]; let p = f(0), L = 0
+      for (let k = 1; k <= 64; k++) { const r = f(k / 64); L += Math.hypot(r[0] - p[0], r[1] - p[1]); T.push(L); p = r }
+      if (L > 1e-9) S.push({ L, at: (u) => { const s = u * L; let k = 1; while (k < 64 && T[k] < s) k++; const g = T[k] - T[k - 1]; return f((k - 1 + (g > 1e-12 ? cl((s - T[k - 1]) / g) : 0)) / 64) } }) }
+    // (the arc from its ends to its centre as SVG's own notes give it, F.6.5, for a circle: the radius grown if too short)
+    const arc = (x1, y1, r, fa, fs, x2, y2) => { if (Math.abs(x2 - x1) < 1e-12 && Math.abs(y2 - y1) < 1e-12) return
+      if (r < 1e-12) { lin(x1, y1, x2, y2); return }
+      const hx = (x1 - x2) / 2, hy = (y1 - y2) / 2, h2 = hx * hx + hy * hy; if (h2 > r * r) r = Math.sqrt(h2)
+      const k = (fa !== fs ? 1 : -1) * Math.sqrt(Math.max(0, (r * r - h2) / h2)), cx = k * hy + (x1 + x2) / 2, cy = -k * hx + (y1 + y2) / 2
+      const a1 = Math.atan2(y1 - cy, x1 - cx); let da = Math.atan2(y2 - cy, x2 - cx) - a1
+      if (fs && da < 0) da += TAU; else if (!fs && da > 0) da -= TAU
+      S.push({ L: r * Math.abs(da), at: (u) => [cx + r * Math.cos(a1 + da * u), cy + r * Math.sin(a1 + da * u)] }) }
+    try { while (i < tk.length) {
+        if (SFWK.test(tk[i])) c = tk[i++]; else if (!c) return null
+        const C = c.toUpperCase(), ox = c === C ? 0 : x, oy = c === C ? 0 : y
+        if (C === 'M') { x0 = x = num() + ox; y0 = y = num() + oy; c = c === C ? 'L' : 'l' }
+        else if (C === 'L') { const nx = num() + ox, ny = num() + oy; lin(x, y, nx, ny); x = nx; y = ny }
+        else if (C === 'Z') { lin(x, y, x0, y0); x = x0; y = y0; c = '' }
+        else if (C === 'A') { const rx = Math.abs(num()), ry = Math.abs(num()); num(); const fa = num() !== 0, fs = num() !== 0, nx = num() + ox, ny = num() + oy
+          if (Math.abs(rx - ry) > 1e-9 * Math.max(1, rx)) return null
+          arc(x, y, rx, fa, fs, nx, ny); x = nx; y = ny }
+        else if (C === 'Q') { const px = x, py = y, ax = num() + ox, ay = num() + oy, bx = num() + ox, by = num() + oy
+          crv((u) => { const v = 1 - u; return [v * v * px + 2 * v * u * ax + u * u * bx, v * v * py + 2 * v * u * ay + u * u * by] }); x = bx; y = by }
+        else if (C === 'C') { const px = x, py = y, ax = num() + ox, ay = num() + oy, bx = num() + ox, by = num() + oy, ex = num() + ox, ey = num() + oy
+          crv((u) => { const v = 1 - u; return [v * v * v * px + 3 * v * v * u * ax + 3 * v * u * u * bx + u * u * u * ex, v * v * v * py + 3 * v * v * u * ay + 3 * v * u * u * by + u * u * u * ey] }); x = ex; y = ey }
+        else return null } } catch (e) { return null }
+    let T = 0; for (const g of S) T += g.L; if (!(T > 1e-9)) return null
+    const P = []; let j = 0, s0 = 0
+    for (let n = 0; n < dense; n++) { const s = T * n / dense; while (j < S.length - 1 && s0 + S[j].L < s) { s0 += S[j].L; j++ } P.push(S[j].at(cl((s - s0) / S[j].L))) }
+    return P }
+  let SFMS = null     // (an svg out of sight the moon's outlines are measured in, when sfWalk cannot)
   const sfMeasure = (d, n, dense) => { if (!d) return []
-    if (!SFMS) { SFMS = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); SFMS.setAttribute('aria-hidden', 'true'); SFMS.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; LW_.appendChild(SFMS) }
-    return (d.match(/M[^M]+/g) || []).map((q) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', q); SFMS.appendChild(e)
-      const T = e.getTotalLength(), P = []; for (let i = 0; i < dense; i++) { const v = e.getPointAtLength(T * i / dense); P.push([v.x, v.y]) } e.remove(); return sfRes(P, n) }) }
+    return (d.match(/M[^M]+/g) || []).map((q) => { let P = sfWalk(q, dense)
+      if (!P) { if (!SFMS) { SFMS = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); SFMS.setAttribute('aria-hidden', 'true'); SFMS.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none'; LW_.appendChild(SFMS) }
+        const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', q); SFMS.appendChild(e)
+        const T = e.getTotalLength(); P = []; for (let i = 0; i < dense; i++) { const v = e.getPointAtLength(T * i / dense); P.push([v.x, v.y]) } e.remove() }
+      return sfRes(P, n) }) }
   // (the moon as the sign draws it now, in its own units: its ring or crescent the shape, its dots and stars the extras;
   // measured again only when the sign has changed)
   const sfMoon = (mo) => { const Q = sfQ(), key = `${mo.body}|${mo.dots}|${mo.stars}|${mo.dx}|${mo.dy}`
@@ -2262,7 +2375,10 @@ const ISLANDS = (site) => {
   // (V50.15: a shape's way to another bulges a little towards a rounded square half way (SFBW of the way there at the
   // middle, sin): a straight blend of two letters' points crosses itself in spikes and slivers, measured on all twelve
   // pairs (exp/morph.py); pulled towards one round shape they stay one smooth body that deforms, as a mesh does)
-  const SFBW = 0.35, SFGL = 0.6
+  // (V50.16: a letter's shape goes with its way (SFSE of it done), not ahead of it: V50.15's shape, from SFH to 0.8 of
+  // its turn, was 64 % the words' letter half way and still 73 % the thing's a fifth of the way out, so the three letters of
+  // a share sat in a row as three S's by the wordmark, coming and going (SSSEIKO))
+  const SFBW = 0.35, SFGL = 0.6, SFSE = 0.88
   let SFBL = null
   const sfBlob = () => { if (SFBL) return SFBL; const P = []
     for (let i = 0; i < 480; i++) { const a = TAU * i / 480 - Math.PI / 2, c = Math.cos(a), q = Math.sin(a); P.push([0.5 + 0.5 * Math.sign(c) * Math.sqrt(Math.abs(c)), 0.5 + 0.5 * Math.sign(q) * Math.sqrt(Math.abs(q))]) }
@@ -2274,6 +2390,26 @@ const ISLANDS = (site) => {
       const mkP = (st) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('fill', '#fff'); p.setAttribute('stroke', st ? '#fff' : 'none'); p.setAttribute('stroke-linejoin', 'round'); p.setAttribute('stroke-linecap', 'round'); p.setAttribute('visibility', 'hidden'); el.appendChild(p); return p }
       const ps = []; for (let j = a; j <= b; j++) if (SFT[j] !== ' ') { const p = mkP(true); p.dataset.j = String(j); ps.push({ el: p, j, d: j - a }) }
       return { el, ps, x: i === SFG.length - 1 ? mkP(false) : null, k: {}, vis: false } }) }
+  // (V50.16: the owner's iPhone, V50.15's first search of a visit: a 546 ms frame, then one with 34 ms of script, as the
+  // field opened (198–276 ms in V50.8 … V50.13: the keyboard's own pause). Its outlines' svgs were made, the moon measured
+  // (its path's lengths: a layout of the page) and each letter's start against its thing found, all on that frame. Now done
+  // at rest beforehand, a step a frame; the moon measured again, at rest, once it has changed (the night)
+  let SFW = 0
+  // (the audit: measured every 60 drawn frames, the moon was measured mid-way through the night's toggle, a frame each
+  // second, its result dropped the next; now only once it has held the same for 30 frames)
+  let SFMK = ''
+  const sfWarm = () => { if (SFW > 3) { if (FR % 30 === 0 && SF.mo && SF.mo.mo) { const mo = SF.mo.mo, k = `${mo.body}|${mo.dots}|${mo.stars}|${mo.dx}|${mo.dy}`
+      if (k === SFMK && k !== sfQ().moK) sfMoon(mo); SFMK = k } return }
+    const Q = sfQ()
+    if (SFW === 0) sfBlob()
+    else if (SFW === 1) { if (!SFV) sfMk() }
+    else if (SFW === 2) { if (SF.mo && SF.mo.mo) sfMoon(SF.mo.mo) }
+    else { const BL = sfBlob(), M5 = SFG.length - 1
+      SFG.forEach(([a, b], gi) => { const moon = gi === M5, S = moon ? Q.mo : Q.L[gi]; if (!S) return
+        const bk = (moon ? 'm' : '') + 'b' + gi; if (Q.off[bk] === undefined) Q.off[bk] = sfOff(S.o, BL)
+        for (let j = a; j <= b; j++) { const ch = SFT[j], T = Q.g[ch]; if (!T) continue
+          const ok = (moon ? 'm' : '') + gi + ch; if (Q.off[ok] === undefined) Q.off[ok] = sfOff(S.o, T.o) } }) }
+    SFW++ }
   const sfAt = (V, key, e, a, v) => { if (V.k[key] !== v) { V.k[key] = v; e.setAttribute(a, v) } }
   const sfOff1 = (V) => { if (V.vis) { V.vis = false; put(V.el, 'display', 'none'); put(V.el, 'filter', '') } }
   // the letters on their way, each out of its thing: its points from the thing's outline to its own (both over their
@@ -2297,7 +2433,7 @@ const ISLANDS = (site) => {
         if (P.d === 0) u0 = u
         if (u <= 0 || u >= 1 || !T) { sfAt(V, 'v' + P.j, P.el, 'visibility', 'hidden'); continue }
         const ok = (moon ? 'm' : '') + gi + ch, off = Q.off[ok] !== undefined ? Q.off[ok] : (Q.off[ok] = sfOff(S.o, T.o))
-        const uh = cl((u - SFH) / (1 - 2 * SFH)), e = 0.5 - 0.5 * Math.cos(Math.PI * uh), s = ss(SFH, 0.8, u), pen = w.lx + sfX(P.j), lift = SFL.lift * Math.sin(Math.PI * e)
+        const uh = cl((u - SFH) / (1 - 2 * SFH)), e = 0.5 - 0.5 * Math.cos(Math.PI * uh), s = ss(0, SFSE, e), pen = w.lx + sfX(P.j), lift = SFL.lift * Math.sin(Math.PI * e)
         const tb = [pen + T.b[0] * k9, by + T.b[1] * k9, pen + T.b[2] * k9, by + T.b[3] * k9], B = [mix(sb[0], tb[0], e), mix(sb[1], tb[1], e) - lift, mix(sb[2], tb[2], e), mix(sb[3], tb[3], e) - lift]
         if (P.d === 0) B0 = B
         const wB = SFBW * Math.sin(Math.PI * s)
@@ -2332,6 +2468,83 @@ const ISLANDS = (site) => {
       const gl = SFGL * (moon ? ss(0.03, 0.2, m) * (1 - ss(0.6, 0.95, m)) : ss(0.05, 0.3, m) * (1 - ss(0.6, 0.95, m))), xs = (B0[0] + B0[2]) / 2
       const kk = gl * N.gain * N.white * (1 - N.sh + N.sh * (0.5 + 0.5 * Math.sin(TAU * (tNow / N.shT - xs / N.shL)))), wq = 1 + N.wide * gl
       put(V.el, 'filter', kk < 0.005 ? '' : N.r.map(([rr, aa]) => `drop-shadow(0 0 ${(rr * wq).toFixed(2)}px rgba(255,255,255,${Math.min(1, aa * kk).toFixed(3)}))`).join(' ')) }) }
+  // ---- (V50.16) the desk's left capsule redrawn letter by letter, as the phone's search (sfMorph); the owner: «на
+  // десктопной версии поиски меню, они должны перерисовываться. То есть, допустим, поиск открывается, и там текст
+  // перерисовывается и все остальное… когда вот это все переворачивается в крестик… А текст, он должен перерисовываться
+  // в это время». MENU ↔ CLOSE as the dots turn into × (DK.mu, DKMT s from end to end), MENU (or CLOSE) → SEARCH WATCHES
+  // as the field opens (DK.su, following it, never faster than DKST s). Each new letter comes out of the old one DKMAP
+  // gives it and turns from its outline into its own as it travels, one solid body, lit as the intro lights them; the
+  // shares DKG of the way apart from the left, a share's letters DKL as it opens and together as it closes (SFSD). While
+  // it runs the label and the placeholder stand aside; they are back, under the same ink, as it ends ----
+  const DKMAP = { 'MENU>CLOSE': [0, 1, 2, 3, 3], 'MENU>SEARCH WATCHES': [0, 0, 0, 1, 1, 1, -1, 2, 2, 2, 3, 3, 3, 3], 'CLOSE>SEARCH WATCHES': [0, 0, 0, 1, 1, 1, -1, 2, 2, 3, 3, 3, 4, 4] }
+  const DKMT = 0.45, DKST = 0.5, DKG = 0.3, DKL = 0.06
+  const DK = { mu: 0, su: 0, src: 'MENU', sdm: 1, sds: 1, V: null, w: 0 }
+  const dkFol = (v, T, d) => (T > v ? Math.min(T, v + SFDT / d) : Math.max(T, v - SFDT / d))
+  // (the field's way held at 1 from 0.9 while it is open: its spring's little overshoot and back would hand the letters
+  // over to the placeholder and back again)
+  const dkStep = (t, kq) => { const mT = wIsOpen(S.menu, t) ? 1 : 0, sT = wIsOpen(S.srch, t) ? cl(kq / 0.9) : cl(kq)
+    DK.sdm = dkFol(DK.sdm, mT > DK.mu ? 1 : mT < DK.mu ? 0 : DK.sdm, SFSD); DK.sds = dkFol(DK.sds, sT > DK.su ? 1 : sT < DK.su ? 0 : DK.sds, SFSD)
+    // (one word redrawn at a time, each from a whole word (the audit: toggled fast, the letters jumped a frame between the
+    // two): the field's starts only from MENU or CLOSE whole, and while it runs MENU ↔ CLOSE waits; while the field stands
+    // open, where nothing of the label shows, the label takes the menu's state unseen. The word the field's leaves from:
+    // the label's as it sets off, and again while it stands open)
+    if (DK.su > 0 || ((DK.mu === 0 || DK.mu === 1) && sT > 0)) DK.su = dkFol(DK.su, sT, DKST)
+    if (DK.su >= 1) DK.mu = mT
+    if (DK.su <= 0 || DK.su >= 1) DK.src = DK.mu >= 0.5 ? 'CLOSE' : 'MENU'
+    if (DK.su <= 0) DK.mu = dkFol(DK.mu, mT, DKMT)
+    if (DK.mu !== mT || DK.su !== sT) liqBusy = true
+    // (made at rest beforehand, a step a frame, as sfWarm: none of it on the frame it sets off. The steps keep the frames
+    // whole until the last (liqBusy): the desk's capsule runs while the page still loads and rests after 2 frames, and the
+    // rest were left to the first frame something moved (the intro's), or made in a frame that should have been at rest)
+    if (DK.w < 3 && DK.mu === mT && DK.su === sT) { const Q = sfQ(), BL = sfBlob(); liqBusy = true
+      if (DK.w === 1 && !DK.V) DK.V = dkMk()
+      if (DK.w === 2) for (const [k, M] of Object.entries(DKMAP)) { const [A, B] = k.split('>')
+        M.forEach((i, j) => { if (i < 0) return; const a = A[i], b = B[j], Sg = Q.g[a], Tg = Q.g[b]; if (!Sg || !Tg) return
+          if (Q.off['d' + a + b] === undefined) Q.off['d' + a + b] = sfOff(Sg.o, Tg.o); if (Q.off['db' + a] === undefined) Q.off['db' + a] = sfOff(Sg.o, BL) }) }
+      DK.w++ } }
+  const dkMk = () => { const NS = 'http://www.w3.org/2000/svg', el = document.createElementNS(NS, 'svg'); el.setAttribute('aria-hidden', 'true'); el.dataset.dkm = '1'
+    el.style.cssText = 'position:absolute;left:0;top:0;overflow:visible;pointer-events:none;display:none'; LW_.appendChild(el)
+    const ps = [...SFT].map(() => { const p = document.createElementNS(NS, 'path'); p.setAttribute('fill', '#fff'); p.setAttribute('visibility', 'hidden'); el.appendChild(p); return p })
+    return { el, ps, k: {}, vis: false } }
+  // (a word's pen and baseline as word() sets it)
+  const dkPen = (s, x, yc) => { const k = t9(s); return [S2(GX(x) - k.l), S2(GY(yc) + GR.dy + CAP9 / 2 - BO9) + BO9] }
+  // (lx, ly: the label's place; px, py: the placeholder's. Returns whether it drew)
+  const dkMorph = (lx, ly, px, py, op) => { const srch = DK.su > 0, m = srch ? DK.su : DK.mu
+    if (!(m > 0 && m < 1) || op < 0.004) { if (DK.V) sfOff1(DK.V); return false }
+    const V = DK.V || (DK.V = dkMk()), A = srch ? DK.src : 'MENU', W = srch ? SFT : 'CLOSE', map = DKMAP[A + '>' + W], sd = srch ? DK.sds : DK.sdm
+    const Q = sfQ(), BL = sfBlob(), k9 = 0.009, n = SFN * 2, f2 = (v) => v.toFixed(2), pt = SFP || (SFP = new Float64Array(n))
+    const [la, ba] = dkPen(A, lx, ly), [lb, bb] = srch ? dkPen(W, px, py) : dkPen(W, lx, ly), first = []
+    map.forEach((i, j) => { if (i >= 0 && first[i] === undefined) first[i] = j })
+    let aM = 0; const aj = map.map((i, j) => { if (i < 0) return 0; const a = DKG * i / (A.length - 1) + DKL * sd * (j - first[i]); if (a > aM) aM = a; return a })
+    let X0 = Infinity, Y0 = Infinity, X1 = -Infinity, Y1 = -Infinity
+    const ring = (p, B, c, g) => { const bw = B[2] - B[0], bh = B[3] - B[1]; let d = 'M'
+      for (let i = 0; i < p.length; i += 2) { const x = B[0] + (c ? c[0] + (p[i] - c[0]) * g : p[i]) * bw, y = B[1] + (c ? c[1] + (p[i + 1] - c[1]) * g : p[i + 1]) * bh
+        if (x < X0) X0 = x; if (x > X1) X1 = x; if (y < Y0) Y0 = y; if (y > Y1) Y1 = y; d += (i ? ' ' : '') + f2(x) + ' ' + f2(y) }
+      return d + 'Z' }
+    map.forEach((i, j) => { const P = V.ps[j], Sg = i >= 0 ? Q.g[A[i]] : null, Tg = i >= 0 ? Q.g[W[j]] : null
+      if (!Sg || !Tg) { sfAt(V, 'v' + j, P, 'visibility', 'hidden'); return }
+      const u = cl((m - aj[j]) / (1 - aM)), uh = cl((u - SFH) / (1 - 2 * SFH)), e = 0.5 - 0.5 * Math.cos(Math.PI * uh), s = ss(0, SFSE, e)
+      const pa = la + t9(A.slice(0, i)).w, pb = lb + t9(W.slice(0, j)).w, lift = SFL.lift * Math.sin(Math.PI * e)
+      const sb = [pa + Sg.b[0] * k9, ba + Sg.b[1] * k9, pa + Sg.b[2] * k9, ba + Sg.b[3] * k9], tb = [pb + Tg.b[0] * k9, bb + Tg.b[1] * k9, pb + Tg.b[2] * k9, bb + Tg.b[3] * k9]
+      const B = [mix(sb[0], tb[0], e), mix(sb[1], tb[1], e) - lift, mix(sb[2], tb[2], e), mix(sb[3], tb[3], e) - lift]
+      const ok = 'd' + A[i] + W[j], off = Q.off[ok] !== undefined ? Q.off[ok] : (Q.off[ok] = sfOff(Sg.o, Tg.o))
+      const bk = 'db' + A[i], ob = Q.off[bk] !== undefined ? Q.off[bk] : (Q.off[bk] = sfOff(Sg.o, BL)), wB = SFBW * Math.sin(Math.PI * s)
+      for (let k = 0; k < n; k += 2) { const jj = (k + off) % n, b = (k + ob) % n, x = mix(Sg.o[k], Tg.o[jj], s), y = mix(Sg.o[k + 1], Tg.o[jj + 1], s); pt[k] = x + (BL[b] - x) * wB; pt[k + 1] = y + (BL[b + 1] - y) * wB }
+      let d = ring(pt, B)
+      for (const H of Sg.h) { const g = 1 - ss(0.1, 0.6, s); if (g > 0.02) d += ring(H.p, B, H.c, g) }    // (the O's ring closes)
+      for (const H of Tg.h) { const g = ss(0.35, 0.9, s); if (g > 0.02) d += ring(H.p, B, H.c, g) }    // (the A's and the R's open)
+      sfAt(V, 'v' + j, P, 'visibility', 'visible'); sfAt(V, 'd' + j, P, 'd', d) })
+    for (let j = map.length; j < V.ps.length; j++) sfAt(V, 'v' + j, V.ps[j], 'visibility', 'hidden')    // (the audit: a search's last letters stayed over MENU ↔ CLOSE)
+    if (!(X1 > X0)) { sfOff1(V); return false }
+    const pd = 16, x0 = Math.floor(X0 - pd), y0 = Math.floor(Y0 - pd), ww = Math.ceil(X1 + pd) - x0, hh = Math.ceil(Y1 + pd) - y0
+    if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
+    put(V.el, 'transform', `translate(${x0}px,${y0}px)`); put(V.el, 'width', ww + 'px'); put(V.el, 'height', hh + 'px'); sfAt(V, 'vb', V.el, 'viewBox', `${x0} ${y0} ${ww} ${hh}`)
+    put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
+    // (the neon as the phone's: rising as they set off, gone as they land)
+    const gl = SFGL * ss(0.05, 0.3, m) * (1 - ss(0.6, 0.95, m)), xs = (X0 + X1) / 2
+    const kk = gl * N.gain * N.white * (1 - N.sh + N.sh * (0.5 + 0.5 * Math.sin(TAU * (tNow / N.shT - xs / N.shL)))), wq = 1 + N.wide * gl
+    put(V.el, 'filter', kk < 0.005 ? '' : N.r.map(([rr, aa]) => `drop-shadow(0 0 ${(rr * wq).toFixed(2)}px rgba(255,255,255,${Math.min(1, aa * kk).toFixed(3)}))`).join(' '))
+    return true }
   let OUT = []
   // ---- the page under the glass frosted (V50.3, option В; the owner: «почему текст не размывается под кнопками, под
   // другими элементами стекла»). The site's words are elements under #gl: the GL glass can neither bend nor blur them.
@@ -48640,7 +48853,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.14", () => ni.report()) : null;
+  Os = ni ? new CC("V50.16", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
