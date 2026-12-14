@@ -945,6 +945,10 @@ const ISLANDS = (site) => {
   // (TSW: a word swapped in place, nothing opening (the card's SOUND OFF after a mute), keeps V50.6's 0.405 s; TIN: when
   // the words are in for what goes on the clock (the caret's blink, the desk's MENU → CLOSE, the bag's dot))
   const KI = 0.45, KD = 0.4, TIN = 0.35, T90C = tReach(cC, 0.9), TSW = 0.405
+  // (V50.18: the menu's rows, one after another from its button: the first MFL.t0 s after it opens, MFL.row s apart, a row's
+  // letters MFL.span s from its first to its last, each in over MFL.dur s, the row's drift MFL.rise px over MFL.rd s; the
+  // panel's spring at least MFL.k0 + MFL.kd of its way for all of it (as the words' KI before); leaving, MFL.out s apart)
+  const MFL = { t0: 0.18, row: 0.06, span: 0.15, dur: 0.36, rd: 0.6, rise: 5, out: 0.025, k0: 0.15, kd: 0.3 }
   const P2I = (x) => cl(x) ** 2
   const TXT = PSP.TXT
   const CO = (k, t, s0, w1) => { const a = P2O((k - KI) / KD) * P2O((t - s0) / 0.25), b = w1 === undefined ? 0 : P2I((t - w1) / TXT.dout)
@@ -1751,9 +1755,12 @@ const ISLANDS = (site) => {
       // from a notice, and held a stream of water still over the bag's notice opened from the card)
       const open = wIsOpen(S.card, t) || wIsOpen(S.N, t) || wIsOpen(S.B, t)
       // (back to the phone's layout (from the computer's, where none of this is drawn): where it is now, no pour played)
-      if (!FLW.ph) { FLW.ph = true; FLW.qL = FLW.pL = qL; FLW.qR = FLW.pR = qR }
-      FLW.qL = open ? Math.max(FLW.qL, qL) : Math.min(FLW.qL, qL)
-      FLW.qR = open ? Math.max(FLW.qR, qR) : Math.min(FLW.qR, qR)
+      if (!FLW.ph) { FLW.ph = true; FLW.tL = FLW.qL = FLW.pL = qL; FLW.tR = FLW.qR = FLW.pR = qR; FLW.sL = FLEi(qL); FLW.sR = FLEi(qR) }
+      FLW.tL = open ? Math.max(FLW.tL, qL) : Math.min(FLW.tL, qL)
+      FLW.tR = open ? Math.max(FLW.tR, qR) : Math.min(FLW.tR, qR)
+      // (V50.18: the water follows the sign on its own eased clock (flF), never ahead of it)
+      FLW.sL = flF(FLW.sL, FLW.tL, ldt); FLW.qL = FLE(FLW.sL); FLW.sR = flF(FLW.sR, FLW.tR, ldt); FLW.qR = FLE(FLW.sR)
+      if (FLW.sL !== FLEi(FLW.tL) || FLW.sR !== FLEi(FLW.tR)) liqBusy = true   // (its own clock: drawn until it is with the sign)
       // (the bars drink and the moon beats as the water comes in, each from that moment on its own clock: a pour as fast as
       // the card's closing or a notice's end put the moon's beat in 3 frames, 28.8 → 32.7 → 30.3 → 28.8 px, isl-jumps;
       // drawn back out, neither)
@@ -1761,7 +1768,7 @@ const ISLANDS = (site) => {
       if (FLW.qR >= FLBQ && FLW.pR < FLBQ) FLW.bT = t
       if (FLW.qR >= FLJQ && FLW.pR < FLJQ) FLW.jT = t
       if ((FLW.qR >= VNQ[0] && FLW.pR < VNQ[0]) || (FLW.qR <= VNQ[1] && FLW.pR > VNQ[1])) FLW.vT = t
-      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = 0; FLW.ph = false }
+      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = FLW.tL = FLW.tR = FLW.sL = FLW.sR = 0; FLW.ph = false }
     if (sfF) sx = mix(sx, SF.cx, eio(SF.md))
     FLW.sx = sx; FLW.mx = mx; FLW.oS = opS; FLW.oT = opT
     // (V50.17: the sound's bars drink the water, a wave through the four from the first; the moon takes a beat of its own)
@@ -1929,14 +1936,37 @@ const ISLANDS = (site) => {
       hit('P', mg[0], mg[1], mg[2], mg[3], MR, '', { body: 1, op: po })
       // (the rows ride the panel: the open panel's places onto the box it has now, out of its button and past its place)
       const B = mbx(t), RX = (x) => B[0] + (x - mX0) * (B[2] - B[0]) / MW, RY = (y) => B[1] + (y - mY0) * (B[3] - B[1]) / g.mHt
-      const c = both(CO(kM, t, ma, mb), CO(kM, t, mp[0], mp[1])), hiO = (PH ? 0 : cl(win(S.hiW, t) / 0.9)) * kMc * po, hy = RY(svAt(S.hiY, t)), hx0 = RX(mX0 + MHL)
+      const hiO = (PH ? 0 : cl(win(S.hiW, t) / 0.9)) * kMc * po, hy = RY(svAt(S.hiY, t)), hx0 = RX(mX0 + MHL)
       box(GW.menu, 'm.hi', hx0, hy - RH / 2, RX(mX0 + MW - MHL) - hx0, RH, { r: (MR - MHL) + 'px', bg: 'rgba(255,255,255,.14)', a: 0.14 }, { op: hiO })
       const mL = RX(g.mLX), gc = RX(g.gcX)
-      g.ROWS.forEach((key, i) => { const y = RY(g.rowY(i)), o = c.op * ss(-2, 6, Math.min(y - 7 - mg[1], mg[3] - (y + 7)))
-        if (key === 'legal') { word(GW.menu, 'm.priv', 'PRIVACY', mL, y, { c: SEC, op: o }); word(GW.menu, 'm.terms', 'TERMS', mL + w9('PRIVACY') + g.LEG, y, { c: SEC, op: o }); return }
-        if (key === 'search') { P('msch', gc, y, { hover: 0 }, { op: o }); word(GW.menu, 'm.r' + i, 'SEARCH', mL, y, { c: SEC, op: o }) }
-        else { if (key === 'navW') P('cur', gc, y, { k: 1 }, { op: o }); word(GW.menu, 'm.r' + i, g.NAMES[key], mL, y, { op: o }) }
-        hit('row:' + key, mX0 + MHL, g.rowY(i) - RH / 2, mX0 + MW - MHL, g.rowY(i) + RH / 2, MR - MHL, key === 'search' ? 'Search' : g.NAMES[key][0] + g.NAMES[key].slice(1).toLowerCase(), { op: o }) }) }
+      // (V50.18, the owner: «когда открывается меню, буквы … и все остальное появляются там … надо это все нежнее … больше
+      // такое перетекание»: the rows come in one after another from the panel's button (the phone's foot: from the bottom up;
+      // the desk's capsule: from the top down), each word letter by letter from its left (MFL.span over the row), the row
+      // drifting its last MFL.rise px in from the button's side and its sign growing in with its first letter; they leave the
+      // farthest first, MFL.out apart. V50.17: all of them at once, in ~0.1 s, while the panel was still growing)
+      const nR = g.ROWS.length, ord = (i) => (PH ? nR - 1 - i : i), sgR = PH ? 1 : -1, gate = P2O((kM - MFL.k0) / MFL.kd)
+      const rIn = (i) => t - ma - MFL.t0 - MFL.row * ord(i), lvK = (i) => 1 - P2I((t - mb - MFL.out * (nR - 1 - ord(i))) / TXT.dout)
+      // (reopened while it was closing: each letter of the last opening held as it was at the tap, under this opening's own,
+      // so nothing seen goes out and comes back (the audit: the old words all left together and the new ones came 0.18 s
+      // later, a gap with none); long closed, nothing held)
+      const lsOf = (nL) => MFL.span / Math.max(1, nL - 1)
+      const held = (i, jj) => P2O((ma - mp[0] - MFL.t0 - MFL.row * ord(i) - jj) / MFL.dur) * (1 - P2I((ma - mp[1] - MFL.out * (nR - 1 - ord(i))) / TXT.dout))
+      const lt = (i, jj) => gate * lvK(i) * Math.max(P2O((rIn(i) - jj) / MFL.dur), held(i, jj))
+      // (a word of row i, nL letters in its row, its own from the j0-th on, k its share where the panel cuts it; the word as
+      // its first letter, its letters to it)
+      const mWord = (key, str, x, y, i, j0, nL, k, o) => { const n = str.length, ls = lsOf(nL), Lo = []; let mx = 0
+        for (let j = 0; j < n; j++) { const v = lt(i, ls * (j0 + j)) * k; Lo.push(v); if (v > mx) mx = v }
+        const w = word(GW.menu, key, str, x, y, { ...o, op: mx })
+        if (w && w.el._L) w.el._L.forEach((sp, j) => { const r = mx > 1e-4 ? Lo[j] / mx : 0; put(sp, 'opacity', r > 0.999 ? '' : r.toFixed(3)) })
+        return mx }
+      g.ROWS.forEach((key, i) => { const y0 = RY(g.rowY(i)), k = ss(-2, 6, Math.min(y0 - 7 - mg[1], mg[3] - (y0 + 7)))
+        const cu = P2O(rIn(i) / MFL.dur), hd = held(i, 0), cs = cu > 1e-4 ? cu / (cu + hd) : 0, e = P3O(rIn(i) / MFL.rd), y = y0 + cs * sgR * MFL.rise * (1 - e)
+        const sgO = lt(i, 0) * k, sgS = mix(1, 0.8 + 0.2 * e, cs)
+        let o
+        if (key === 'legal') { o = Math.max(mWord('m.priv', 'PRIVACY', mL, y, i, 0, 13, k, { c: SEC }), mWord('m.terms', 'TERMS', mL + w9('PRIVACY') + g.LEG, y, i, 8, 13, k, { c: SEC })) }
+        else if (key === 'search') { P('msch', gc, y, { hover: 0 }, { op: sgO, sc: sgS }); o = mWord('m.r' + i, 'SEARCH', mL, y, i, 0, 6, k, { c: SEC }) }
+        else { if (key === 'navW') P('cur', gc, y, { k: 1 }, { op: sgO, sc: sgS }); o = mWord('m.r' + i, g.NAMES[key], mL, y, i, 0, g.NAMES[key].length, k, {}) }
+        if (key !== 'legal') hit('row:' + key, mX0 + MHL, g.rowY(i) - RH / 2, mX0 + MW - MHL, g.rowY(i) + RH / 2, MR - MHL, key === 'search' ? 'Search' : g.NAMES[key][0] + g.NAMES[key].slice(1).toLowerCase(), { op: o }) }) }
     // ================= the search's results (the menu's look), under the search field =================
     const kR = winS(S.res, t)
     if (kR > 0.02) { const top = g.sY0, rbx = (q) => [g.sX0, top, g.sX0 + g.sW, top + rsG(q)], rg = strB(rbx(t), rbx(t + DH), rbx(t - DH), 0).map(S2), po = cl(kR * 3), [ra, rb] = wLast(S.res), rp = wPrev(S.res)
@@ -1986,7 +2016,15 @@ const ISLANDS = (site) => {
   // How far the water has run (FLW.qL, qR) is how far the sign has come to its place (WQ: from where it comes within reach);
   // closing, the same backwards: the water drawn back out of the sign and gathered into the lens, the photo coming back.
   // Where the sign itself is covered (the menu over it) the lens and the photo go in with their circle as before
-  const FLW = { sx: 0, mx: 0, oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, lr: 1, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, bw: 0, ph: false, th: false, vT: -1e9 }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.62, FLR = 0.18
+  const FLW = { sx: 0, mx: 0, oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, lr: 1, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, bw: 0, ph: false, th: false, vT: -1e9, tL: 0, tR: 0, sL: 0, sR: 0 }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.62, FLR = 0.18
+  // (V50.18, the owner: «когда они объединяются со значком музыки и поиск, как-то получается очень быстро … Надо это все
+  // плавнее сделать. И с другой стороны тоже плавнее … как вода, условно, перетекающая»: tied to the sign's way alone, the
+  // lens melted in 3 frames and all its water ran in 0.37 s while the sign was still on its way (closing 0.18 s). The way
+  // the sign has come (FLW.tL, tR) is now where the water may run to; the water (qL, qR) goes there on its own clock, an
+  // ease in and out (FLE) over FLD s opening, FLD[1] closing, and waits for the sign where it is ahead: the lens melts over
+  // ~0.15 s, the water runs on as the sign settles and comes in softly, and is drawn back out as softly)
+  const FLD = [0.7, 0.5], FLE = (s) => s * s * (3 - 2 * s), FLEi = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3))
+  const flF = (s, q, dt) => { const g = FLEi(q); return g > s ? Math.min(g, s + dt / FLD[0]) : Math.max(g, s - dt / FLD[1]) }
   // (the bars' wave and the moon's beat each on its own clock from the moment the water reaches them: WVD, FLBD s; the
   // moon's beat at FLBQ of the photo's way)
   const WVD = 0.3, FLBD = 0.32, FLBQ = 0.7
@@ -2116,8 +2154,11 @@ const ISLANDS = (site) => {
     const wL = FLW.oS, qL = FLW.qL, lsc = mix(dL.sc, 1, wL), lop = mix(dL.so, FLW.lr, wL)
     // (V50.14: «не нравится, как пропадает знак поиска»: the lens keeps its handle and lights up as the search opens)
     const sgA = t - sw0, sgN = sgA > 0 && sgA < 1 ? ss(0, 0.12, sgA) * (1 - ss(0.3, 1, sgA)) : 0
-    P('sch', dL.cx, dL.cy, { back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * lsc, op: pOp * lop, ng: sgN })
-    { const sx0 = dL.cx - 1.25 * GSC * lsc, sy0 = dL.cy - 1.25 * GSC * lsc, hk = ss(0, 0.25, qL), hd = (1 - hk) * 5.2 * GSC * lsc
+    // (V50.18: as the card opens the lens stays where it is, and its water with it: its circle went on into the card as the
+    // water ran, and with the water's own slower clock the tail left the lens before the head was at the bar)
+    const lcx = mix(dL.cx, g.lX0 + g.TD / 2, wL), lcy = mix(dL.cy, CY, wL)
+    P('sch', lcx, lcy, { back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * lsc, op: pOp * lop, ng: sgN })
+    { const sx0 = lcx - 1.25 * GSC * lsc, sy0 = lcy - 1.25 * GSC * lsc, hk = ss(0, 0.25, qL), hd = (1 - hk) * 5.2 * GSC * lsc
       // (its handle runs into the ring as the ring fills; the water lands just short of the bar's middle, which buds out to it)
       let n = qL > 0.001 && qL < 0.999 ? wPut(0, sx0 + hd, sy0 + hd, GSC * lsc * (1 - ss(0.15, 0.3, qL)) * ss(0, 0.03, qL)) : 0
       if (n) n = pour(n, sx0, sy0, 4.7 * GSC * lsc, FLW.sx - (8 + FLW.bw) * GSC, CY, qL, WPL)
@@ -48979,7 +49020,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.17", () => ni.report()) : null;
+  Os = ni ? new CC("V50.18", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
