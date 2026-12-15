@@ -260,9 +260,8 @@ window.IC20 = (() => {
   const KINDS = {
     // ---- sound: • ▮ ▮ • ----
     sound(me) { const N = 4, P = 4.4, w = 2.6, HI = [7.2, 12.4, 10.2, 5.8], bars = HI.map(() => E('rect', { ...solid, width: w, rx: w / 2 }, me.g)); me.pad = 0
-      // (V50.17) bow: the first bar's middle drawn out towards the lens's water (units, to the left), a stroked curve with
-      // round ends while it bows, the bar itself (the same picture) once straight again
-      const bw0 = E('path', { 'stroke-linecap': 'round', display: 'none' }, me.g)
+      // (V50.19) me.b0: the first bar as drawn (its middle x, height h, width w, units), for the islands' join of the lens to it
+      const b0 = me.b0 = { x: 0, h: w, w }
       // (V50.14) gather 0 → 1: the four marks run together into one line q.cw wide and q.ch high (the search's caret)
       me.set = (q = {}) => { const t = q.t || 0, m = cl(q.mute || 0), play = q.play === undefined ? 1 : q.play, hv = q.hover || 0, gq = cl(q.gather || 0)
         bars.forEach((b, i) => { let h
@@ -274,9 +273,7 @@ window.IC20 = (() => {
           let x = (i - (N - 1) / 2) * (P + 0.3 * hv), bw = w
           if (gq > 0) { x = mix(x, 0, gq); h = mix(h, q.ch || 14, gq); bw = mix(w, q.cw || 1.5, gq) }
           setA(b, 'x', f(x - bw / 2)); setA(b, 'y', f(-h / 2)); setA(b, 'height', f(h)); setA(b, 'width', f(bw)); setA(b, 'rx', f(bw / 2))
-          if (i === 0) { const bo = (q.bow || 0) * (1 - gq), on = Math.abs(bo) > 0.01, hy = Math.max(0, h / 2 - bw / 2)
-            setA(bw0, 'display', on ? '' : 'none'); setA(b, 'display', on ? 'none' : '')
-            if (on) { setA(bw0, 'd', `M${f(x)} ${f(-hy)}Q${f(x - 2 * bo)} 0 ${f(x)} ${f(hy)}`); setA(bw0, 'stroke-width', f(bw)) } } }); return me } },
+          if (i === 0) { b0.x = +f(x); b0.h = +f(h); b0.w = +f(bw) } }); return me } },
     // ---- theme O (round 20): sun with dot rays ↔ crescent ----
     themeO(me) { const RO = 6.3, RI = 5.3, OFF = 2.9, D = OFF * Math.SQRT2, A0 = -45
       const phi = Math.acos((RO * RO + D * D - RI * RI) / (2 * RO * D)) / RAD, psi = Math.acos((RI * RI + D * D - RO * RO) / (2 * RI * D)) / RAD
@@ -345,11 +342,18 @@ window.IC20 = (() => {
         const same = (x, y) => [x, y], d = dotsD(same)
         dots.setAttribute('d', bent ? dotsD(bend, true) : d)
         const e = ss(0.15, 1, kc) + (k - kc) * 0.6, dd = Math.max(RS - R + 0.4, mix(R + RS + 0.5, DE, e)), bd = cres(0, 0, R, dd, TH, RS)
-        let bb = bd; if (bent && bd) { const Q = cresPts(0, 0, R, dd, TH, RS, 96); bb = ''; for (let i = 0; i < Q.length; i++) { const [x, y] = bend(Q[i][0], Q[i][1], ox, oy); bb += (i ? 'L' : 'M') + f(x) + ' ' + f(y) } if (bb) bb += 'Z' }
+        const mo = me.mo || (me.mo = { body: '', dots: '', stars: '', dx: 0, dy: 0, lw: LW, np: 0, pu: new Float64Array(256), pb: new Float64Array(256) })
+        // (V50.19: q.pts, the outline as points for the islands' join of the photo's drop, in units with the crescent's shift:
+        // mo.pu as it is, mo.pb as it is drawn, bent; mo.np of them)
+        const Q = bd && (bent || q.pts) ? cresPts(0, 0, R, dd, TH, RS, 96) : null; mo.np = 0
+        let bb = bd; if (bent && Q) { bb = ''; for (let i = 0; i < Q.length; i++) { const [x, y] = bend(Q[i][0], Q[i][1], ox, oy); bb += (i ? 'L' : 'M') + f(x) + ' ' + f(y) } if (bb) bb += 'Z' }
+        if (q.pts && Q) { const n = Math.min(Q.length, 128), U = mo.pu, B = mo.pb; mo.np = n
+          for (let i = 0; i < n; i++) { const x = Q[i][0], y = Q[i][1]; U[2 * i] = x + ox; U[2 * i + 1] = y + oy
+            if (bent) { const p = bend(x, y, ox, oy); B[2 * i] = p[0] + ox; B[2 * i + 1] = p[1] + oy } else { B[2 * i] = x + ox; B[2 * i + 1] = y + oy } } }
         body.setAttribute('d', bb); nt.setAttribute('transform', sl > 0.001 ? `translate(${f(DX * sl)} ${f(DY * sl)})` : '')
         // (V50.15: what is drawn, for the islands to turn it into the search's last letter: the ring or crescent (stroked),
         // the dots, the stars and the shift the crescent and the stars take, in the glyph's own units)
-        const mo = me.mo || (me.mo = { body: '', dots: '', stars: '', dx: 0, dy: 0, lw: LW }); mo.body = bd; mo.dots = d; mo.dx = sl > 0.001 ? DX * sl : 0; mo.dy = sl > 0.001 ? DY * sl : 0
+        mo.body = bd; mo.dots = d; mo.dx = sl > 0.001 ? DX * sl : 0; mo.dy = sl > 0.001 ? DY * sl : 0
         // the stars: four-point sparkles (concave sides), one larger; they open after the crescent has formed, twinkle on hover
         const st = ss(0.55, 1, kc)
         const starsD = (bn) => st < 0.02 ? '' : [[3.6, -3.9, 2.3 * (1 + 0.25 * bump(hv))], [6.4, -0.4, 1.4 * (1 - 0.25 * bump(hv))]].map(([x, y, a]) => { a *= st; const b = a * 0.28; [x, y] = bn(x, y, ox, oy)
@@ -1021,7 +1025,7 @@ const ISLANDS = (site) => {
   // on the same grid (mv); the pointer's bump and the neon are not moves (they never shift a rim or a word), so a pointer
   // gliding along a rim at rest does not flip the grid 2 / 8 every other frame (the review of V50.3)
   let SG = 2, fine = false, RAW = 0, NC = 0, RAWp = NaN, NCp = -1, SGp = 2, mv = false
-  const S2 = (v) => { RAW += v * (1 + (NC++ % 7) * 1e-3); return Math.round(v * SG) / SG }, H2 = (v) => Math.round(v * 2) / 2
+  const S2 = (v) => { RAW += v * (1 + (NC++ % 7) * 1e-3); return Math.round(v * SG) / SG }, R2 = (v) => Math.round(v * SG) / SG, H2 = (v) => Math.round(v * 2) / 2
   // toggles (mute, night, pause): the glyph's spring summed over the turns, from the state before the first
   const Tg = (v) => ({ v0: v ? 1 : 0, v: !!v, L: [] })
   const tgSet = (g, v, t) => { if (!!v === g.v) return false; g.v = !!v; g.L.push([t, v ? 1 : -1]); return true }
@@ -1756,8 +1760,10 @@ const ISLANDS = (site) => {
       const open = wIsOpen(S.card, t) || wIsOpen(S.N, t) || wIsOpen(S.B, t)
       // (back to the phone's layout (from the computer's, where none of this is drawn): where it is now, no pour played)
       if (!FLW.ph) { FLW.ph = true; FLW.tL = FLW.qL = FLW.pL = qL; FLW.tR = FLW.qR = FLW.pR = qR; FLW.sL = FLEi(qL); FLW.sR = FLEi(qR) }
-      FLW.tL = open ? Math.max(FLW.tL, qL) : Math.min(FLW.tL, qL)
-      FLW.tR = open ? Math.max(FLW.tR, qR) : Math.min(FLW.tR, qR)
+      // (closing, the joins come apart from the tap on their own clock (FLD[1]): held back to the sign's way, the lens stayed
+      // in the bar for 7 frames, came out in 3 and its neck snapped 2 later as the bar left)
+      FLW.tL = open ? Math.max(FLW.tL, qL) : 0
+      FLW.tR = open ? Math.max(FLW.tR, qR) : 0
       // (V50.18: the water follows the sign on its own eased clock (flF), never ahead of it)
       FLW.sL = flF(FLW.sL, FLW.tL, ldt); FLW.qL = FLE(FLW.sL); FLW.sR = flF(FLW.sR, FLW.tR, ldt); FLW.qR = FLE(FLW.sR)
       if (FLW.sL !== FLEi(FLW.tL) || FLW.sR !== FLEi(FLW.tR)) liqBusy = true   // (its own clock: drawn until it is with the sign)
@@ -1770,24 +1776,27 @@ const ISLANDS = (site) => {
       if ((FLW.qR >= VNQ[0] && FLW.pR < VNQ[0]) || (FLW.qR <= VNQ[1] && FLW.pR > VNQ[1])) FLW.vT = t
       FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = FLW.tL = FLW.tR = FLW.sL = FLW.sR = 0; FLW.ph = false }
     if (sfF) sx = mix(sx, SF.cx, eio(SF.md))
-    FLW.sx = sx; FLW.mx = mx; FLW.oS = opS; FLW.oT = opT
+    FLW.oS = opS; FLW.oT = opT
     // (V50.17: the sound's bars drink the water, a wave through the four from the first; the moon takes a beat of its own)
     const wx = (t - FLW.wT) / WVD, bx = (t - FLW.bT) / FLBD, wv = PH && wx > 0 && wx < 1 ? wx : 0
     const bR = PH && bx > 0 && bx < 1 ? FLB * Math.sin(Math.PI * (1 - (1 - bx) * (1 - bx))) * opT : 0; if (wv || bR) liqBusy = true
     // (V50.17, the owner: «та иконка … тоже должна как-то деформироваться при слитии … они вместе должны сливаться»; «и с
     // другой стороны тоже … не сильно»): the moon (by day the sun's ring) draws its outline out towards the photo's drop as
     // it comes, and the drop lands on that tip (FLW.pu, units); taken in, the moon gives a jelly's squash and stretch on its
-    // own clock (FLJD s from FLJQ of the way). The sound's first bar the same, less: it bows to the lens's water (FLW.bw)
-    // and sways back as the bars drink. Closing, the reach plays back; neither jelly nor sway
+    // own clock (FLJD s from FLJQ of the way). Closing, the reach plays back; no jelly. (V50.19: the first bar's bow to the
+    // lens's water is gone: the bar reaches out to the lens in the join itself)
     const jx = (t - FLW.jT) / FLJD, jel = PH && jx > 0 && jx < 1 ? -FLJ * Math.sin(TAU * 2.2 * jx) * Math.pow(1 - jx, 1.4) * opT : 0
-    const nkF = PH ? ss(0, 1, tgAt(S.night, t)) : 0, pT = [mix(3.5, -1.96, nkF), mix(0, 1.16, nkF)]
-    FLW.pu = PH ? mix(FLPU[0], FLPU[1], nkF) * ss(0.3, 0.68, FLW.qR) * (1 - ss(0.78, 0.97, FLW.qR)) * opT : 0
-    const bjx = (t - FLW.wT) / FLBJ, bj = PH && bjx > 0 && bjx < 1 ? 0.7 * FLBW * Math.sin(TAU * 2 * bjx) * Math.pow(1 - bjx, 1.4) * opS : 0
-    FLW.bw = PH ? FLBW * ss(0.12, 0.38, FLW.qL) * (1 - ss(0.5, 0.85, FLW.qL)) * opS - bj : 0
-    if (jel || FLW.pu > 1e-3 || FLW.bw) liqBusy = true
+    // (V50.19: the moon reaches out from its line's point nearest the drop, towards it (FLW.pp, from the drop's last frame);
+    // the joins drawn are frames of their own: the bars dance under the lens's, and a neck lets go on its own clock)
+    FLW.pu = PH && FLW.pp ? FPU * ss(0.25, 0.6, FLW.qR) * (1 - ss(0.7, 0.97, FLW.qR)) * opT : 0
+    const pp = FLW.pp || FPP
+    if (jel || FLW.pu > 1e-3 || FLW.jL.on || FLW.jR.on) liqBusy = true
     // (V50.14: in the search's flow the sound's marks run together into the caret, taking its colour, V50.15 the accent)
     const gS = sfF ? eio(ss(0.1, 0.8, SF.md)) : 0, gk = GSC * GR.sc, bK = sfF ? ss(0.35, 0.85, SF.md) : 0, sfMm = sfF ? SF.mm : 0
-    P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS, gather: gS, cw: 1.5 / gk, ch: 14 / gk, wave: wv, bow: FLW.bw }, { sc: 1 - 0.1 * tapK('snd'), op: sfF ? 1 - ss(0.82, 1, SF.md) : opS, c: bK > 0 ? (accU(bK), mixc('#ffffff', acc(3, t), bK)) : undefined, nm: bK > 0 ? mixc('#ffffff', accN(3), bK) : undefined })
+    const sSc = 1 - 0.1 * tapK('snd'), sI = P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS, gather: gS, cw: 1.5 / gk, ch: 14 / gk, wave: wv }, { sc: sSc, op: sfF ? 1 - ss(0.82, 1, SF.md) : opS, c: bK > 0 ? (accU(bK), mixc('#ffffff', acc(3, t), bK)) : undefined, nm: bK > 0 ? mixc('#ffffff', accN(3), bK) : undefined })
+    // (V50.19: the first bar where it is drawn (px), for the lens's join: its middle, half its width, half its straight length)
+    FLW.bar = null; if (PH && sI && sI.ic.b0) { const b = sI.ic.b0, k = sSc * GSC * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1)
+      FB.x = R2(GX(sx)) + b.x * k; FB.y = R2(GY(CY) + GR.dy); FB.rw = b.w / 2 * k; FB.hy = Math.max(0, b.h - b.w) / 2 * k; FLW.bar = FB }
     // (V50.15: in the search's flow the moon stays where it is and gives way to its own outline, which goes into the words'
     // last S (sfMorph): where the sign is drawn, how large, and what it draws)
     const thS = (1 - 0.1 * tapK('thm')) * (1 + bR)
@@ -1796,7 +1805,7 @@ const ISLANDS = (site) => {
     // ven 0 → 1 on its own clock (VND) from the drop's coming (or going): the sun's dots joining its ring as one body with it,
     // the water drawing their threads (venSun))
     const vx = (t - FLW.vT) / VND, ven = PH && vx > 0 && vx < 1 ? vx : 0
-    FLW.th = P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3), pullX: pT[0], pullY: pT[1], pullDX: FLW.pu, pullDY: 0, jel, jelAng: 0, ven, venA: 0 }, { sc: thS, op: sfF ? 1 - ss(0, SF.mo && SF.mo.mo ? SFC : 0.5, sfMm) : opT }) !== null && ven > 0
+    FLW.th = P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3), pullX: pp[0], pullY: pp[1], pullDX: FLW.pu * pp[2], pullDY: FLW.pu * pp[3], jel, jelAng: 0, ven, venA: 0, pts: PH && FLW.qR > 0.001 && opT > 0.004 ? 1 : 0 }, { sc: thS, op: sfF ? 1 - ss(0, SF.mo && SF.mo.mo ? SFC : 0.5, sfMm) : opT }) !== null && ven > 0
     if (FLW.th && ICO.thm.ic.ven && ICO.thm.ic.ven.r > 0.04) liqBusy = true
     if (big < 0.5) { hit('snd', x0, y0, LOGI[0] - 6, y1, r, 'Sound', { op: opS, expanded: false }); hit('thm', LOGI[1] + 6, y0, x1, y1, r, S.night.v ? 'Light version' : 'Dark version', { op: opT, pressed: S.night.v }) }
     else { hit('snd', sx - 18, CY - 18, sx + 18, CY + 18, 18, 'Close sound', { op: opS, expanded: true }); hit('thm', mx - 18, CY - 18, mx + 18, CY + 18, 18, S.night.v ? 'Light version' : 'Dark version', { op: opT, pressed: S.night.v }) }
@@ -1903,6 +1912,7 @@ const ISLANDS = (site) => {
     // across the phone's width) is put away by the other layout, else it stayed there)
     if (PH) { if (DK.V) sfOff1(DK.V); phoneBars(t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) }
     else { for (const k in FLV) if (FLV[k].vis) { FLV[k].vis = false; put(FLV[k].el, 'display', 'none') }
+      jIdle(FLW.jL); jIdle(FLW.jR); FLW.jR.ah = false
       const LW = lwG(t), lg = strB([lX0, yT, lX0 + LW, yB], [lX0, yT, lX0 + lwG(t + DH), yB], [lX0, yT, lX0 + lwG(t - DH), yB]).map(S2), lw = lg[2] - lg[0]
       mat(lg[0], lg[1], lw, lg[3] - lg[1], (lg[3] - lg[1]) / 2, { op: pOp, k: 'L', gid: gM, mk: kMq, bow: srchBow(bend((q) => [lX0, yT, lX0 + lwG(q), yB], t), yB - yT, t) })
       hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp })
@@ -2016,43 +2026,35 @@ const ISLANDS = (site) => {
   // How far the water has run (FLW.qL, qR) is how far the sign has come to its place (WQ: from where it comes within reach);
   // closing, the same backwards: the water drawn back out of the sign and gathered into the lens, the photo coming back.
   // Where the sign itself is covered (the menu over it) the lens and the photo go in with their circle as before
-  const FLW = { sx: 0, mx: 0, oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, lr: 1, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, bw: 0, ph: false, th: false, vT: -1e9, tL: 0, tR: 0, sL: 0, sR: 0 }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.62, FLR = 0.18
+  // (V50.19: no water now: the two join as the islands do (lensJoin, photoJoin below), qL and qR their clocks. FLW.bar the
+  // first bar where it is drawn, pp the moon's reach (its point and way, units) for its next frame, dp the photo's drop
+  // (px) for the sun's threads; jL, jR the two joins' own states)
+  const FLW = { oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, ph: false, th: false, vT: -1e9, tL: 0, tR: 0, sL: 0, sR: 0, bar: null, pp: null, dp: null,
+    jL: { on: false, jn: false, sT: -1e9, sL: 0, A: 0, pJ: 0 }, jR: { on: false, jn: false, sT: -1e9, sL: 0, A: 0, pJ: 0, ah: false, ax: 0, ay: 0, cx: 0, cy: 0, rd: 0 } }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.85
+  const FB = { x: 0, y: 0, rw: 0, hy: 0 }, FPP = [0, 0, 0, 0], FDP = [0, 0, 0], JO = new Float64Array(256), JOB = new Float64Array(256)
+  const GXi = (X) => GR.sc === 1 ? X : GR.cx + (X - GR.cx) / GR.sc, GYi = (Y) => GR.sc === 1 ? Y : GR.cy + (Y - GR.cy) / GR.sc
   // (V50.18, the owner: «когда они объединяются со значком музыки и поиск, как-то получается очень быстро … Надо это все
   // плавнее сделать. И с другой стороны тоже плавнее … как вода, условно, перетекающая»: tied to the sign's way alone, the
   // lens melted in 3 frames and all its water ran in 0.37 s while the sign was still on its way (closing 0.18 s). The way
   // the sign has come (FLW.tL, tR) is now where the water may run to; the water (qL, qR) goes there on its own clock, an
   // ease in and out (FLE) over FLD s opening, FLD[1] closing, and waits for the sign where it is ahead: the lens melts over
   // ~0.15 s, the water runs on as the sign settles and comes in softly, and is drawn back out as softly)
-  const FLD = [0.7, 0.5], FLE = (s) => s * s * (3 - 2 * s), FLEi = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3))
+  // (V50.19: the joins on it, 0.75 s opening (as long as the islands' own), 0.5 s closing from the tap: drawn out of the
+  // sign and apart before the card's island and the search's part (the lens 4 frames before them; from the tap on 0.32 s
+  // it was 7 frames before them, its neck living 2)
+  const FLD = [0.75, 0.5], FLE = (s) => s * s * (3 - 2 * s), FLEi = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3))
   const flF = (s, q, dt) => { const g = FLEi(q); return g > s ? Math.min(g, s + dt / FLD[0]) : Math.max(g, s - dt / FLD[1]) }
   // (the bars' wave and the moon's beat each on its own clock from the moment the water reaches them: WVD, FLBD s; the
-  // moon's beat at FLBQ of the photo's way)
+  // moon's beat at FLBQ of the photo's way; V50.19: the bars' wave as the lens is all but in (WVS))
   const WVD = 0.3, FLBD = 0.32, FLBQ = 0.7
-  // (the moon's reach towards the drop (FLPU units at most, as it comes: 0.4 → 0.72 of the way, back in by 0.97), its jelly
-  // as it takes it in (FLJ, FLJD s from FLJQ of the way), the first bar's bow to the lens's water (FLBW units))
-  const FLPU = [3.2, 3.8], FLJ = 0.2, FLJD = 0.75, FLJQ = 0.92, FLBW = 1.6, FLBJ = 0.6
+  // (the moon's reach towards the drop (FPU units at most, as it comes: 0.25 → 0.6 of the way, back in by 0.97; V50.19: from
+  // its line's point nearest the drop, towards it), its jelly as it takes it in (FLJ, FLJD s from FLJQ of the way))
+  const FPU = 2.4, FLJ = 0.2, FLJD = 0.75, FLJQ = 0.92
   // (the sun's dots joining its ring as one body with the drop, on their own clock: VND s from VNQ[0] of the photo's way
   // as it opens, from VNQ[1] as it is drawn back out; tied to the way itself, they joined and let go in 7 frames, the last
   // at once)
   const VND = 0.8, VNQ = [0.45, 0.95]
-  // (the two pours (WP): the water's tail drains from where it was (fill: the lens's ring first fills in from its middle),
-  // its head runs on to the sign and lands, a stream between them thinner in its middle (waist); the sign puts out a bud.
-  // The head is there before the tail lets go (head ends 0.42, the tail starts 0.45 / 0.3): for a few frames one body joins
-  // the two, poured, not a drop flown across)
-  const WPL = { fill: [0, 0.18], head: [0.04, 0.42], tail: [0.45, 0.97], drain: [0.25, 0.95], rH: 0.5, land: [0.5, 0.97], waist: 0.35, bud: 1.4, budX: 0.4, budT: [0.3, 0.55] }
-  // (the photo (shr): V50.17's first cut whitened it from its rim in, the face left as a dot in its middle that went out
-  // where it lay, and the white as large as the photo; the owner: «какая-то точка, она просто потом пропадает … уменьшай
-  // его, чтобы большим не казалось … в единое целое сливалось». It shrinks as a whole to SHR of its size as it whitens all
-  // over, face and all, and that small drop runs on as the water's tail, draining into the moon as it reaches it.
-  // Its head only a little ahead of it (head 0.15 → 0.85, the tail 0.25 → 0.97) and finer (rH): one drop, pointed at the
-  // moon, not a stream as long as the way (the second cut's head ran there by 0.4 and the tail was 60 px of white bar);
-  // the moon buds out to it as it comes (budT), the drop drains as it meets it (drain): one body, then the moon)
-  // (V50.17, the owner after the video: «тягучесть ещё больше … как будто они друг с другом сливаются … тянутся друг к другу»:
-  // the moon reaches out to meet it (FLPU above, further) and takes it in as a jelly (FLJ). The drop itself kept: a head
-  // further ahead and a fuller neck (0.12 → 0.8, rH 0.17, waist 0.08) drew it out into a bar 29 px long all the way over
-  // (the small drop's 23), not a pull where the two meet; the bud put out sooner (0.55) stood apart from the drop)
-  const WPR = { fill: null, shr: [0, 0.3, 0.24], head: [0.15, 0.85], tail: [0.25, 0.97], drain: [0.62, 0.95], rH: 0.13, land: [0.78, 0.98], waist: 0.15, bud: 1.7, budX: 0, budT: [0.6, 0.8] }
-  // ---- the water: blobs (x, y, r), each a field (1 − d²/R²)³ out to R = WK·r, the outline where their sum passes WT (a blob
+  // ---- the water (V50.19: the sun's threads only, venSun): blobs (x, y, r), each a field (1 − d²/R²)³ out to R = WK·r, the outline where their sum passes WT (a blob
   // alone is its circle of radius r; near ones run together as water does). The field is summed on a grid of WH px over
   // each blob's reach only and the outline traced through it (marching squares, a saddle by its cell's mean): ~0.2 ms a
   // pour, nothing made but the path's text ----
@@ -2088,15 +2090,6 @@ const ISLANDS = (site) => {
       if (cnt > 2) out += o + 'Z' }
     return out }
   const wPut = (n, x, y, r) => { if (n < WBN) { WB[3 * n] = x; WB[3 * n + 1] = y; WB[3 * n + 2] = r; return n + 1 } return n }
-  // a pour from S (radius rS) to T, q of the way (blobs from n on; the tail first, the sign's bud last): returns the count
-  const pour = (n, sx, sy, rS, tx, ty, q, o) => {
-    const dx = tx - sx, dy = ty - sy, h = ss(o.head[0], o.head[1], q), tl = ss(o.tail[0], o.tail[1], q)
-    const hx = sx + dx * h, hy = sy + dy * h, px = sx + dx * tl, py = sy + dy * tl
-    const rT = rS * (o.fill ? ss(o.fill[0], o.fill[1], q) : 1) * (o.shr ? mix(1, o.shr[2], ss(o.shr[0], o.shr[1], q)) : 1) * (1 - ss(o.drain[0], o.drain[1], q)), rH = rS * o.rH * ss(o.head[0], o.head[0] + 0.12, q) * (1 - ss(o.land[0], o.land[1], q))
-    n = wPut(n, px, py, rT); n = wPut(n, hx, hy, rH)
-    const L = Math.hypot(hx - px, hy - py), rm = Math.max(0.15, Math.min(rT, rH) * (1 - o.waist)), m = Math.min(20, Math.ceil(L / (1.1 * rm)))
-    for (let i = 1; i < m; i++) { const s = i / m, r = mix(rT, rH, s) * (1 - o.waist * Math.sin(Math.PI * s)); if (r > 0.08) n = wPut(n, mix(px, hx, s), mix(py, hy, s), r) }
-    return wPut(n, tx + o.budX * GSC, ty, o.bud * GSC * ss(o.budT[0], o.budT[1], q) * (1 - ss(0.82, 1, q))) }
   const FLV = {}
   const flMk = (key, before) => { const NS = 'http://www.w3.org/2000/svg', el = document.createElementNS(NS, 'svg'); el.setAttribute('aria-hidden', 'true'); el.dataset.flv = key
     el.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none;display:none'
@@ -2112,27 +2105,201 @@ const ISLANDS = (site) => {
   const venThr = (n, ax, ay, ar, bx, by, br, k) => { const L = Math.hypot(bx - ax, by - ay), m = Math.max(2, Math.ceil(L / 0.5)), w = (0.35 + 0.65 * k) * Math.min(1, 3 * k)
     for (let i = 1; i <= m; i++) { const u = i / m, r = mix(ar, br, u) * w * (1 - 0.5 * (1 - k) * Math.sin(Math.PI * u)); if (r > VTR) n = wPut(n, mix(ax, bx, u), mix(ay, by, u), r) }
     return n }
-  // (the sun's dots as they join (icons.js themeD's me.ven: their centres, the ring's points under them, each one's share), added to
-  // the photo's water after its blobs [0, n) are in screen px: each dot is water too (under the dot drawn, its own size) and
-  // runs a thread to the ring under it; those that face the drop run one to the drop's nearest blob while it is near)
-  const venSun = (n) => { const V = FLW.th && ICO.thm && ICO.thm.ic.ven, M = SF.mo
+  // (the sun's dots as they join (icons.js themeD's me.ven: their centres, the ring's points under them, each one's share), as
+  // water in screen px: each dot is water too (under the dot drawn, its own size) and runs a thread to the ring under it;
+  // those that face the drop (FLW.dp, the photo's join, V50.19) run one to it while it is near)
+  const venSun = (n) => { const V = FLW.th && ICO.thm && ICO.thm.ic.ven, M = SF.mo, D = FLW.dp
     if (!V || !M || !(V.r > 0.04)) return n
-    const s = M.s, r = V.r * s, nd = n, cx = M.x, cy = M.y
+    const s = M.s, r = V.r * s, cx = M.x, cy = M.y
     for (let i = 0; i < 8; i++) { const k = V.k[i]; if (k < 0.02) continue
       const x = cx + s * V.p[i][0], y = cy + s * V.p[i][1]
       n = wPut(n, x, y, r); n = venThr(n, x, y, r, cx + s * V.g[i][0], cy + s * V.g[i][1], 0.5 * V.lw * s, k)
-      let bj = -1, bg = Infinity; for (let j = 0; j < nd; j++) { const br = WB[3 * j + 2]; if (!(br > 0.3)) continue; const g = Math.hypot(WB[3 * j] - x, WB[3 * j + 1] - y) - br - r; if (g < bg) { bg = g; bj = j } }
-      if (bj < 0) continue
-      const bx = WB[3 * bj], by = WB[3 * bj + 1], dx = x - cx, dy = y - cy, ex = bx - cx, ey = by - cy, c = (dx * ex + dy * ey) / (Math.hypot(dx, dy) * Math.hypot(ex, ey) + 1e-6)
-      const kd = k * ss(0.55, 0.85, c) * (1 - ss(3 * s, 8 * s, bg)); if (kd > 0.02) n = venThr(n, x, y, r, bx, by, Math.min(WB[3 * bj + 2], 1.8 * s), kd) }
+      if (!D || !(D[2] > 0.3)) continue
+      const bx = D[0], by = D[1], bg = Math.hypot(bx - x, by - y) - D[2] - r, dx = x - cx, dy = y - cy, ex = bx - cx, ey = by - cy, c = (dx * ex + dy * ey) / (Math.hypot(dx, dy) * Math.hypot(ex, ey) + 1e-6)
+      const kd = k * ss(0.55, 0.85, c) * (1 - ss(3 * s, 8 * s, bg)); if (kd > 0.02) n = venThr(n, x, y, r, bx, by, Math.min(D[2], 1.8 * s), kd) }
     return n }
-  // (the blobs WB[0, n) in the island's units, drawn in the group GR is: placed as box() places, sized with its scale)
-  const flWater = (key, n, op, before, ext) => { const gs = GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1)
-    for (let i = 0; i < n; i++) { WB[3 * i] = GX(WB[3 * i]); WB[3 * i + 1] = GY(WB[3 * i + 1]) + GR.dy; WB[3 * i + 2] *= gs }
+  // (the water, V50.19 the sun's threads' alone (ext puts its blobs in WB, px): drawn before the element before, op its opacity)
+  const flWater = (key, op, before, ext) => { let n = 0
     if (ext && op > 0.004) n = ext(n)   // (the sun's threads go on after the drop is in: their water stands without it)
     const on = n > 0 && op > 0.004, V = FLV[key] || (on ? (FLV[key] = flMk(key, before)) : null); if (!V) return
     if (!on) { if (V.vis) { V.vis = false; put(V.el, 'display', 'none') } return }
     sfAt(V, 'd', V.p, 'd', water(WB, n, WH))
+    if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
+    put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3)) }
+  // ---- V50.19, the owner: «слияния долго быть как у островков! А оно так не сливается именно иконки с иконками»: the lens
+  // and the sound's first bar, the photo and the moon, join as the islands do. Each pair is one field of distances, its parts
+  // (the lens's ring and handle, the bar; the photo's drop, the moon's line where they meet) capsules, uneven at their ends,
+  // run together smoothly (smin: k the reach of the fillet between two, none two bodies, more one). They reach out to each
+  // other, touch, a neck that thickens, and the small one is drawn in along it; let go, the neck thins and snaps and each
+  // draws back into its own. Its outline (where the field is 0) is traced on a grid of JH px, only the coarse cells (JC of
+  // it a side) near the outline sampled finely, and drawn white over the signs: the lens's own SVG put away while it is
+  // here, the moon's kept (its line is the same line: the field holds only its part near the drop) ----
+  const smin = (a, b, k) => { if (k <= 1e-4) return a < b ? a : b; const h = 0.5 + 0.5 * (b - a) / k; if (h <= 0) return b; if (h >= 1) return a; return b + (a - b) * h - k * h * (1 - h) }
+  const HY = (x, y) => Math.sqrt(x * x + y * y), JSN = 16, JH = 0.3, JC = 4, JFAR = 0.75
+  // (a segment of an uneven capsule, (ax, ay) of radius ra to (bx, by) of rb, laid out at A[JSN·n]: its ends, its way, length,
+  // the cone's slope (b, a), its box grown by m)
+  const sgPut = (A, n, ax, ay, ra, bx, by, rb, m) => { const o = n * JSN, dx = bx - ax, dy = by - ay, h = HY(dx, dy)
+    A[o] = ax; A[o + 1] = ay; A[o + 2] = ra; A[o + 3] = bx; A[o + 4] = by; A[o + 5] = rb
+    if (h < 1e-6) { ra = rb = Math.max(ra, rb); A[o + 2] = A[o + 5] = ra; A[o + 6] = A[o + 7] = A[o + 8] = A[o + 10] = 0; A[o + 9] = 2 }
+    else { const b = (ra - rb) / h; A[o + 6] = dx / h; A[o + 7] = dy / h; A[o + 8] = h; A[o + 9] = b; A[o + 10] = Math.abs(b) < 1 ? Math.sqrt(1 - b * b) : 0 }
+    const r = Math.max(ra, rb) + m; A[o + 11] = Math.min(ax, bx) - r; A[o + 12] = Math.min(ay, by) - r; A[o + 13] = Math.max(ax, bx) + r; A[o + 14] = Math.max(ay, by) + r
+    return n + 1 }
+  // (the least distance from (px, py) to the segments [i0, i1); 1e3 where none has it in its box)
+  const sgMin = (A, i0, i1, px, py) => { let d = 1e3
+    for (let i = i0; i < i1; i++) { const o = i * JSN; if (px < A[o + 11] || px > A[o + 13] || py < A[o + 12] || py > A[o + 14]) continue
+      const ax = A[o], ay = A[o + 1], ra = A[o + 2], ux = A[o + 6], uy = A[o + 7], h = A[o + 8], b = A[o + 9], a = A[o + 10], X = px - ax, Y = py - ay
+      let v
+      if (b >= 1 || b <= -1) v = Math.min(HY(X, Y) - ra, HY(px - A[o + 3], py - A[o + 4]) - A[o + 5])
+      else { const qy = X * ux + Y * uy, qx = Math.abs(Y * ux - X * uy), k = a * qy - b * qx
+        v = k < 0 ? HY(qx, qy) - ra : k > a * h ? HY(qx, qy - h) - A[o + 5] : qx * a + qy * b - ra }
+      if (v < d) d = v }
+    return d }
+  // (the outline of the field D over [x0, x1] × [y0, y1], h px a step: the coarse cells' corners first (a distance field
+  // changes no faster than the distance, so a cell whose corners are all JFAR of its side away, one way, holds none of it),
+  // then the rest point by point, each crossing linked to the next as in water(). The path in hundredths of a px, whole,
+  // each point from the last (l): drawn at scale(.01). Its edge is outside: no outline is left open)
+  const JEI = new Int32Array(4), JEP = new Uint8Array(4)
+  let JV = new Float32Array(1 << 14), JVS = new Int32Array(1 << 14), JN = new Int32Array(1 << 15), JNS = new Int32Array(1 << 15), JEL = new Int32Array(1 << 14), JCV = new Float32Array(4096), JST = 0
+  const jTrace = (D, x0, y0, x1, y1, h) => {
+    const hc = JC * h, ncx = Math.ceil((x1 - x0) / hc), ncy = Math.ceil((y1 - y0) / hc), nx = ncx * JC, ny = ncy * JC, W1 = nx + 1, NP = W1 * (ny + 1), cw = ncx + 1
+    if (JV.length < NP) { JV = new Float32Array(NP * 2); JVS = new Int32Array(NP * 2); JN = new Int32Array(NP * 4); JNS = new Int32Array(NP * 4) }
+    if (JCV.length < cw * (ncy + 1)) JCV = new Float32Array(cw * (ncy + 1) * 2)
+    const V = JV, VS = JVS, N = JN, NS = JNS, CV = JCV, EI = JEI, EP = JEP, st = ++JST, far = JFAR * hc
+    for (let j = 0; j <= ncy; j++) for (let i = 0; i <= ncx; i++) CV[j * cw + i] = i === 0 || j === 0 || i === ncx || j === ncy ? 1e3 : D(x0 + i * hc, y0 + j * hc)
+    let ne = 0
+    for (let cj = 0; cj < ncy; cj++) for (let ci = 0; ci < ncx; ci++) { const a = CV[cj * cw + ci], b = CV[cj * cw + ci + 1], c = CV[(cj + 1) * cw + ci], d = CV[(cj + 1) * cw + ci + 1]
+      if ((a > far && b > far && c > far && d > far) || (a < -far && b < -far && c < -far && d < -far)) continue
+      for (let j = 0; j <= JC; j++) { const gj = cj * JC + j, row = gj * W1
+        for (let i = 0; i <= JC; i++) { const gi = ci * JC + i, g = row + gi; if (VS[g] === st) continue; VS[g] = st
+          V[g] = gi === 0 || gj === 0 || gi === nx || gj === ny ? -1e3 : -D(x0 + gi * h, y0 + gj * h) } }
+      for (let j = cj * JC, je = j + JC; j < je; j++) for (let i = ci * JC, ie = i + JC; i < ie; i++) { const g = j * W1 + i, va = V[g], vb = V[g + 1], vc = V[g + W1 + 1], vd = V[g + W1]
+        const A = va > 0, B = vb > 0, C = vc > 0, E = vd > 0
+        if (A === B && B === C && C === E) continue
+        EI[0] = 2 * g; EI[1] = 2 * (g + 1) + 1; EI[2] = 2 * (g + W1); EI[3] = 2 * g + 1; EP[0] = A ? 1 : 0; EP[1] = B ? 1 : 0; EP[2] = C ? 1 : 0; EP[3] = E ? 1 : 0
+        const mid = A === C && B === E && va + vb + vc + vd > 0
+        for (let k = 0; k < 4; k++) { if (EP[k] || !EP[(k + 1) & 3]) continue
+          for (let s = 1; s < 4; s++) { const m = mid ? (k - s + 4) & 3 : (k + s) & 3; if (EP[m] && !EP[(m + 1) & 3]) { N[EI[k]] = EI[m]; NS[EI[k]] = st; if (ne < JEL.length) JEL[ne++] = EI[k]; break } } } } }
+    let out = ''; const X0 = Math.round(x0 * 100), Y0 = Math.round(y0 * 100), H = h * 100
+    for (let q = 0; q < ne; q++) { const e0 = JEL[q]; if (NS[e0] !== st) continue
+      let e = e0, cnt = 0, o = '', px = 0, py = 0
+      while (e >= 0 && NS[e] === st) { const nn = N[e]; NS[e] = 0
+        const g = e >> 1, i = g % W1, j = (g - i) / W1, va = V[g], vb = (e & 1) ? V[g + W1] : V[g + 1], u = va / (va - vb)
+        const X = X0 + Math.round((e & 1) ? i * H : (i + u) * H), Y = Y0 + Math.round((e & 1) ? (j + u) * H : j * H)
+        if (cnt++) { if (X !== px || Y !== py) o += 'l' + (X - px) + ' ' + (Y - py) } else o = 'M' + X + ' ' + Y
+        px = X; py = Y; e = nn }
+      if (cnt > 2) out += o + 'z' }
+    return out }
+  // (the join's own state, one each side: on, drawn this frame; jn, one body; sT, sL: when the neck snapped and how long it
+  // was then (its two ends draw back over snapT s); A, how far the small one has gone in)
+  const jIdle = (S) => { S.on = false; S.jn = false; S.sT = -1e9; S.A = 0; S.pJ = 0 }
+  // (a step of its neck: joined while the reach (RR·J px) is as long as the gap and J > 0; let go past LS px or as J is 0)
+  const jNeck = (S, P, J, L, t) => {
+    if (S.sT > -1e8 && (J <= 0 || (J > S.pJ && t - S.sT >= P.snapT))) S.sT = -1e9
+    S.pJ = J
+    const rr = S.sT > -1e8 ? 0 : Math.min(L, P.RR * J)
+    if (!S.jn && S.sT < -1e8 && J > 0 && P.RR * J >= L) S.jn = true
+    if (S.jn && (L > P.LS || J <= 0)) { S.jn = false; S.sT = t; S.sL = Math.min(L, P.LS) }
+    const us = S.sT > -1e8 ? cl((t - S.sT) / P.snapT) : 0
+    return [rr, us] }
+  const JSG = new Float64Array(JSN * 192)
+  let jN = 0, jX0 = 0, jY0 = 0, jX1 = 0, jY1 = 0, jlx = 0, jly = 0, jlr = 0
+  const jPut = (ax, ay, ra, bx, by, rb, m) => { jN = sgPut(JSG, jN, ax, ay, ra, bx, by, rb, m); const o = (jN - 1) * JSN
+    if (JSG[o + 11] < jX0) jX0 = JSG[o + 11]; if (JSG[o + 12] < jY0) jY0 = JSG[o + 12]; if (JSG[o + 13] > jX1) jX1 = JSG[o + 13]; if (JSG[o + 14] > jY1) jY1 = JSG[o + 14] }
+  // (a chain of M segments along f(u) = [x, y, r], u 0 → 1)
+  const jChain = (M, m, f) => { for (let i = 0; i <= M; i++) { const p = f(i / M); if (i) jPut(jlx, jly, jlr, p[0], p[1], p[2], m); jlx = p[0]; jly = p[1]; jlr = p[2] } }
+  const jBox = () => { jN = 0; jX0 = jY0 = 1e9; jX1 = jY1 = -1e9 }
+  // ---- the lens and the first bar (px): (hx, hy) the lens's middle, sc px a unit, B the bar (its middle x, y, half its width
+  // rw, half its straight length hy), q the join's clock. The lens's body reaches out (its ring drawn out towards the bar
+  // as a drop's is, its handle turned to be the drop's point, fuller at its root), the bar puts out a round nub; they touch,
+  // a neck as water's (finest in its middle), thickening; the lens goes in along it, smaller, and the bar drinks it ----
+  const LC0 = -1.25, LRr = 4.7, LEe = LC0 + LRr * Math.SQRT1_2 + 0.15
+  const JL = { J: [0.06, 0.45], RR: 12, share: 0.75, LS: 17, rot: [0.03, 0.3], eB: 0.2, eT: [0.05, 0.42], th: [0.5, 0.7], ab: [0.56, 0.98], kT: 2.4, kF: 2.4, kB: 1.6, kA: 2, kE: 0.35, tipR: 0.5, pw: 2, snapT: 0.16 }
+  const lensJoin = (S, q, hx, hy, sc, B, t) => { const P = JL, w0 = 1.25 / 2 * sc
+    const a = ss(P.ab[0], P.ab[1], q), A = a * a * (3 - 2 * a), s = 1 - A, bx = B.x, by = B.y, brw = B.rw
+    S.A = A; S.on = q > 0.002 && s > 0.02; if (!S.on) return ''
+    const rcx = hx + LC0 * sc, rcy = hy + LC0 * sc, cx = mix(rcx, bx, A), cy = mix(rcy, by, A), R = LRr * sc * s, w = w0 * mix(1, s, 0.3)
+    // (where the neck meets the bar: a little in from its edge, at its middle as the lens is all but in)
+    const Qx = bx - brw * 0.4 * s, Qy = by
+    let vx = Qx - cx, vy = Qy - cy; const dv = HY(vx, vy) || 1; vx /= dv; vy /= dv
+    const e = P.eB * ss(P.eT[0], P.eT[1], q) * s, hb = (LEe - LC0) * Math.SQRT2 * sc * s, hl0 = (6.1 - LEe) * Math.SQRT2 * sc * s
+    const rot = ss(P.rot[0], P.rot[1], q), thP = Math.atan2(vy, vx); let dA = thP - Math.PI / 4; dA = Math.atan2(Math.sin(dA), Math.cos(dA))
+    const th0 = Math.PI / 4 + dA * rot, ux = Math.cos(th0), uy = Math.sin(th0), cg = Math.max(0, ux * vx + uy * vy), hbe = hb * (1 + e * cg * cg * cg * cg)
+    const Px = cx + ux * hbe, Py = cy + uy * hbe, L = HY(Qx - Px, Qy - Py), nx = (Qx - Px) / (L || 1), ny = (Qy - Py) / (L || 1), J = ss(P.J[0], P.J[1], q)
+    const [rr, us] = jNeck(S, P, J, L, t), rch = Math.max(rr, S.sT > -1e8 ? (1 - us) * (1 - us) * S.sL : 0)
+    const tA = Math.max(hl0 * mix(1, 0.85, rot), P.share * rch), tB = (1 - P.share) * rch, th = ss(P.th[0], P.th[1], q), rQ = brw * mix(0.62, 0.85, th)
+    const kEnd = 1 - ss(0.75, 1, a), kF = mix(S.jn ? P.kF : P.kT * ss(0, P.rot[1], q), P.kA, ss(0, 0.5, A)) * mix(P.kE, 1, kEnd), jn = S.jn, mg = kF + 0.5
+    jBox()
+    if (jn) { const rA = w * mix(1.15, 1.5, th), rm = Math.min(mix(P.tipR, 1.1, th), 7.7 / Math.max(L, 1)) * mix(1, 1.3, A)
+      jChain(6, mg, (u) => { const k = Math.pow(Math.abs(2 * u - 1), P.pw); return [mix(Px, Qx, u), mix(Py, Qy, u), rm + (mix(rA, rQ, u) - rm) * k] }) }
+    else { const ex = Px + ux * tA, ey = Py + uy * tA, kx = Px + nx * tA, ky = Py + ny * tA, b = ss(0.5, 1, rot), h2x = mix(ex, kx, b), h2y = mix(ey, ky, b)
+      const r0 = w * mix(1, 1.7, rot), r1 = mix(mix(w, P.tipR, ss(hl0, hl0 + 5, tA)), w * 1.1, S.sT > -1e8 ? ss(0, 0.6, us) : 0)
+      jChain(3, mg, (u) => [mix(Px, h2x, u), mix(Py, h2y, u), mix(r0, r1, u)]) }
+    const n0 = jN
+    if (!jn && tB > 0.05) jChain(2, mg, (u) => [Qx - nx * tB * u, Qy - ny * tB * u, mix(rQ, Math.max(P.tipR, rQ * 0.75), u)])
+    const n1 = jN, kB = Math.min(kF, P.kB), byT = by - B.hy, byB = by + B.hy, Re = R * e
+    const D = (x, y) => { const dx = x - cx, dy = y - cy, r = Math.sqrt(dx * dx + dy * dy); let c = r > 1e-6 ? (dx * vx + dy * vy) / r : 0; c = c > 0 ? c * c * c * c : 0
+      let d = Math.abs(r - R - Re * c) - w
+      const ey = y < byT ? y - byT : y > byB ? y - byB : 0, ex = x - bx; let b = Math.sqrt(ex * ex + ey * ey) - brw
+      if (n0 > 0) d = smin(d, sgMin(JSG, 0, n0, x, y), kF)
+      if (jn) return smin(d, b, kF)
+      if (n1 > n0) b = smin(b, sgMin(JSG, n0, n1, x, y), kB)
+      return A > 0 ? smin(d, b, kF * A) : Math.min(d, b) }
+    const Rm = R * (1 + e), m = 2.5
+    return jTrace(D, Math.min(jX0, cx - Rm - w) - m, Math.min(jY0, cy - Rm - w, byT - brw) - m, Math.max(jX1, cx + Rm + w, bx + brw) + m, Math.max(jY1, cy + Rm + w, byB + brw) + m, JH) }
+  // ---- the photo's drop and the moon (px): (ax, ay) where the drop is (jAnchor), rd its radius, (Qx, Qy) the moon's reach
+  // (its line's point nearest the drop, drawn out towards it), O its outline (px pairs, n of them, closed), w half its line.
+  // The drop draws out to a point as it comes, they touch, a neck, thickening; the drop runs into the moon along it ----
+  const JR = { J: [0.27, 0.5], RR: 6, share: 0.8, LS: 16, eB: 0.25, eT: [0.27, 0.5], th: [0.45, 0.7], ab: [0.55, 0.97], kT: 2.2, kF: 2.4, kA: 1.4, kE: 0.3, tipR: 0.5, pw: 2, snapT: 0.08, gap: 0.6, shr: 0.16 }
+  const photoJoin = (S, q, ax, ay, rd0, Qx, Qy, O, n, w, t) => { const P = JR
+    const a = ss(P.ab[0], P.ab[1], q), A = a * a * (3 - 2 * a), s = 1 - A
+    S.A = A; S.on = q > 0.002 && s > 0.02; if (!S.on) return ''
+    // (it goes in on the line's outer side, its middle 0.6 of its radius out from the reach as it shrinks: never into the
+    // ring's hole (the sun) or the crescent's inside; its middle onto the line put half of it there, a white lump)
+    const rd = rd0 * Math.sqrt(s); let ox = ax - Qx, oy = ay - Qy; const dO = HY(ox, oy) || 1; ox /= dO; oy /= dO
+    const cx = mix(ax, Qx + ox * 0.6 * rd, A), cy = mix(ay, Qy + oy * 0.6 * rd, A); S.cx = cx; S.cy = cy; S.rd = rd
+    let vx = Qx - cx, vy = Qy - cy; const dv = HY(vx, vy) || 1; vx /= dv; vy /= dv
+    const e = P.eB * ss(P.eT[0], P.eT[1], q) * s, L = Math.max(0, dv - rd), J = ss(P.J[0], P.J[1], q)
+    const [rr, us] = jNeck(S, P, J, L, t), rch = Math.max(rr, S.sT > -1e8 ? (1 - us) * (1 - us) * (1 - us) * S.sL : 0)
+    const th = ss(P.th[0], P.th[1], q), kEnd = 1 - ss(0.75, 1, a), kF = mix(S.jn ? P.kF : P.kT * ss(0, 0.3, q), P.kA, ss(0, 0.5, A)) * mix(P.kE, 1, kEnd), jn = S.jn, mg = kF + 0.5
+    // (as it is all but in, the neck is no wider than the line it ends on: nothing left over the moon to go at once)
+    // (the neck from the drop's edge, never past the reach: the moon drawn out into the drop puts it inside it)
+    const fe = ss(0.6, 1, A), pd = Math.min(rd * (1 + e), dv), Px = cx + vx * pd, Py = cy + vy * pd, Lq = HY(Qx - Px, Qy - Py)
+    jBox()
+    // (no fuller anywhere than its way left to the line and the line's own half: a short neck as fat as the drop reached
+    // through the line into the hole)
+    if (jn) { const rA = rd * mix(0.45, 0.7, th) + w, rB = mix(w * mix(1.2, 1.6, th), w, fe), rm = mix(Math.min(mix(P.tipR, 1.1, th), 7.7 / Math.max(Lq, 1)) * mix(1, 1.3, A), w, fe)
+      jChain(5, mg, (u) => { const k = Math.pow(Math.abs(2 * u - 1), P.pw); return [mix(Px, Qx, u), mix(Py, Qy, u), Math.min(rm + (mix(rA, rB, u) - rm) * k, w + 0.8 * (1 - u) * Lq)] }) }
+    else if (rch * P.share > 0.05) { const tA = rch * P.share, r0 = rd * 0.6, r1 = mix(P.tipR, w * 1.1, S.sT > -1e8 ? ss(0, 0.6, us) : 0)
+      jChain(3, mg, (u) => [Px + vx * tA * u, Py + vy * tA * u, mix(r0, r1, u)]) }
+    const n0 = jN, RW = 3 + kF, re = rd * (1 + e)
+    const mx0 = Math.min(cx - re, Qx) - RW, mx1 = Math.max(cx + re, Qx) + RW, my0 = Math.min(cy - re, Qy) - RW, my1 = Math.max(cy + re, Qy) + RW
+    // (the moon's line near them: its segments in reach of the drop and the neck)
+    for (let i = 0; i < n; i++) { const j = i + 1 < n ? i + 1 : 0, x0 = O[2 * i], y0 = O[2 * i + 1], x1 = O[2 * j], y1 = O[2 * j + 1]
+      if (Math.max(x0, x1) < mx0 || Math.min(x0, x1) > mx1 || Math.max(y0, y1) < my0 || Math.min(y0, y1) > my1) continue
+      if (jN < 192) jN = sgPut(JSG, jN, x0, y0, w, x1, y1, w, mg) }
+    const n1 = jN, Re = rd * e
+    const D = (x, y) => { const dx = x - cx, dy = y - cy, r = Math.sqrt(dx * dx + dy * dy); let c = r > 1e-6 ? (dx * vx + dy * vy) / r : 0; c = c > 0 ? c * c * c * c : 0
+      let d = r - rd - Re * c
+      if (n0 > 0) d = smin(d, sgMin(JSG, 0, n0, x, y), kF)
+      const m = sgMin(JSG, n0, n1, x, y)
+      return jn ? smin(d, m, kF) : A > 0 ? smin(d, m, kF * A) : Math.min(d, m) }
+    const mg2 = 1.5, h2 = RW * 0.5
+    return jTrace(D, Math.min(jX0, cx - re, mx0 + h2) - mg2, Math.min(jY0, cy - re, my0 + h2) - mg2, Math.max(jX1, cx + re, mx1 - h2) + mg2, Math.max(jY1, cy + re, my1 - h2) + mg2, JH) }
+  // (where the drop is: its circle's middle (x, y), followed (0.06 s), kept its radius and P.gap off the moon's line (O as
+  // it is unbent), held still while it is joined or going in. Returns the outline's point nearest it)
+  const jAnchor = (S, x, y, rd, O, n, w, dt) => {
+    if (!S.ah) { S.ax = x; S.ay = y; S.ah = true }
+    if (!(S.jn || S.A > 0)) { const k = 1 - Math.exp(-dt / 0.06); S.ax += (x - S.ax) * k; S.ay += (y - S.ay) * k }
+    let bi = 0
+    for (let it = 0; it < 2; it++) { let bd = 1e18
+      for (let i = 0; i < n; i++) { const dx = O[2 * i] - S.ax, dy = O[2 * i + 1] - S.ay, d = dx * dx + dy * dy; if (d < bd) { bd = d; bi = i } }
+      const d = Math.sqrt(bd), m = rd + JR.gap + w; if (d < m) { const px = O[2 * bi], py = O[2 * bi + 1]; S.ax = px + (S.ax - px) / (d || 1) * m; S.ay = py + (S.ay - py) / (d || 1) * m } }
+    return bi }
+  // (a join's outline drawn (key 'jL', 'jR'), white, op its opacity; '' puts it away)
+  const flJoin = (key, d, op) => { const on = !!d && op > 0.004, V = FLV[key] || (on ? (FLV[key] = flMk(key)) : null); if (!V) return
+    if (!on) { if (V.vis) { V.vis = false; put(V.el, 'display', 'none') } return }
+    if (!V.k.sc) { V.k.sc = 1; V.p.setAttribute('transform', 'scale(.01)') }
+    sfAt(V, 'd', V.p, 'd', d)
     if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
     put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3)) }
   const phoneBars = (t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
@@ -2147,22 +2314,18 @@ const ISLANDS = (site) => {
     // Before, a search opened in the second the drop was settling stayed a circle, then jumped to the field)
     const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2, dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
     if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: srchBow(bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t), y1 - y0, t) })
-    // (V50.17: the lens melts where it is into water that runs to the sound's first bar; under the menu it goes in with its circle)
-    // (the lens's ring goes as its water fills it, at the water's pace; it comes back no faster than in FLR s, the card
-    // shutting faster than it opens: 0.23 → 0.72 in one frame, isl-jumps)
-    const lr = 1 - ss(0.02, 0.2, FLW.qL); FLW.lr = lr < FLW.lr ? lr : Math.min(lr, FLW.lr + SFDT / FLR)
-    const wL = FLW.oS, qL = FLW.qL, lsc = mix(dL.sc, 1, wL), lop = mix(dL.so, FLW.lr, wL)
+    // (V50.19: the lens joins the sound's first bar as the islands join (lensJoin), where it is; its own SVG put away while
+    // the join draws it. Under the menu, and on a watch's page (its sign the watch), it goes in with its circle as before)
+    const bk = backK(t), wL = FLW.oS * (1 - ss(0, 0.25, bk)), qL = FLW.qL, lsc = mix(dL.sc, 1, wL), jl = FLW.jL
     // (V50.14: «не нравится, как пропадает знак поиска»: the lens keeps its handle and lights up as the search opens)
     const sgA = t - sw0, sgN = sgA > 0 && sgA < 1 ? ss(0, 0.12, sgA) * (1 - ss(0.3, 1, sgA)) : 0
     // (V50.18: as the card opens the lens stays where it is, and its water with it: its circle went on into the card as the
     // water ran, and with the water's own slower clock the tail left the lens before the head was at the bar)
-    const lcx = mix(dL.cx, g.lX0 + g.TD / 2, wL), lcy = mix(dL.cy, CY, wL)
-    P('sch', lcx, lcy, { back: backK(t) }, { sc: (1 - 0.1 * tapK('sch')) * lsc, op: pOp * lop, ng: sgN })
-    { const sx0 = lcx - 1.25 * GSC * lsc, sy0 = lcy - 1.25 * GSC * lsc, hk = ss(0, 0.25, qL), hd = (1 - hk) * 5.2 * GSC * lsc
-      // (its handle runs into the ring as the ring fills; the water lands just short of the bar's middle, which buds out to it)
-      let n = qL > 0.001 && qL < 0.999 ? wPut(0, sx0 + hd, sy0 + hd, GSC * lsc * (1 - ss(0.15, 0.3, qL)) * ss(0, 0.03, qL)) : 0
-      if (n) n = pour(n, sx0, sy0, 4.7 * GSC * lsc, FLW.sx - (8 + FLW.bw) * GSC, CY, qL, WPL)
-      flWater('L', n, pOp * wL) }
+    const lcx = mix(dL.cx, g.lX0 + g.TD / 2, wL), lcy = mix(dL.cy, CY, wL), lS = (1 - 0.1 * tapK('sch')) * lsc, jOn = !!FLW.bar && qL > 0.002
+    let jd = ''; if (jOn && wL > 0.004) jd = lensJoin(jl, qL, R2(GX(lcx)), R2(GY(lcy) + GR.dy), lS * GSC * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1), FLW.bar, t)
+    else { jl.on = false; if (qL <= 0.002) jIdle(jl) }
+    P('sch', lcx, lcy, { back: bk }, { sc: lS, op: pOp * mix(dL.so, jOn ? 0 : 1, wL), ng: sgN })
+    flJoin('jL', jd, pOp * wL * gOp())
     const sP = wPrev(S.srch), kq = winQ(S.srch, t), c = both(CO(kq, t, sw0, sw1), CO(kq, t, sP[0], sP[1])), px = g.schP[0] + INK.search[2] + g.LG
     searchText(fb, px, CY, c, hq, qU, sw0)
     if (wIsOpen(S.srch, t)) { hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp }); hit('sch', lg[0], lg[1], lg[0] + g.TD, lg[3], g.TD / 2, 'Close search', { op: pOp, expanded: true }); placeInput(lg[0] + g.TD, lg[1], lg[2] - 8, lg[3]) }
@@ -2170,22 +2333,32 @@ const ISLANDS = (site) => {
     GR = gi(t, 2, -1, g.phoP[0], CY)
     const hA = win(S.acct, t), dR = drop(LQ.mR, g.phoP[0], -1), kR = gT ? kTq : LQ.kR, gR = gT ? 3 : LQ.kR > 0 ? 1 : 0
     if (dR.rr > 1 && LQ.mR <= 0.95) mat(dR.cx - dR.rr, dR.cy - dR.rr, 2 * dR.rr, 2 * dR.rr, dR.rr, { op: pOp, k: 'R', gid: gR, mk: kR })
-    // (V50.17: the photo is the water's tail: it shrinks and whitens all over as it runs, a white stream, into the moon's
-    // line (its inner curve at night, the sun's ring by day); under the menu it goes in with its circle)
-    const wR = FLW.oT, qR = FLW.qR, R0 = g.PHOm / 2 * (1 - 0.1 * cl(hA)), nk = ss(0, 1, tgAt(S.night, t))
-    let n = 0; if (qR > 0.001 && qR < 0.999) n = pour(0, dR.cx, dR.cy, R0, FLW.mx + GSC * (mix(3.5, -1.96, nk) + FLW.pu), CY + GSC * mix(0, 1.16, nk), qR, WPR)
-    const pRx = n ? WB[0] : dR.cx, pRy = n ? WB[1] : dR.cy, pRs = n ? WB[2] / g.PHOm * 2 : qR >= 0.999 ? 0 : 1 - 0.1 * cl(hA)
-    const fx = mix(dR.cx, pRx, wR), fy = mix(dR.cy, pRy, wR), fsc = mix(dR.sc * (1 - 0.1 * cl(hA)), pRs, wR), fop = mix(dR.so, ss(0.4, 1.2, pRs * g.PHOm / 2), wR)
-    // (its disc, the water's tail, fades as it gets finer than the water's grid (WH) can draw it: 0.3 px of it was left
-    // 0.7 px past the water's end for a frame, and came back 1.8 px ahead of it closing, isl-jumps)
+    // (V50.17: the photo shrinks and whitens all over at once; V50.19: that small white drop rides its circle in, kept off the
+    // moon's line, and joins the moon as the islands join (photoJoin): the moon (the sun's ring by day) reaches out from its
+    // point nearest the drop, they touch, a neck, the drop runs into the line. Under the menu it goes in with its circle)
+    const wR = FLW.oT, qR = FLW.qR, hk = 1 - 0.1 * cl(hA), R0 = g.PHOm / 2 * hk, jr = FLW.jR, M = SF.mo, mo = M && M.mo, shr = mix(1, JR.shr, ss(0, 0.3, qR))
+    let pRx = dR.cx, pRy = dR.cy, jdR = ''; FLW.dp = null
+    if (qR > 0.001 && wR > 0.004 && mo && mo.np > 2) { const n = mo.np, U = mo.pu, B = mo.pb, ms = M.s, w = mo.lw / 2 * ms, rd = R0 * shr * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1)
+      for (let i = 0; i < 2 * n; i += 2) { JO[i] = M.x + U[i] * ms; JO[i + 1] = M.y + U[i + 1] * ms; JOB[i] = M.x + B[i] * ms; JOB[i + 1] = M.y + B[i + 1] * ms }
+      const bi = jAnchor(jr, GX(dR.cx), GY(dR.cy) + GR.dy, rd, JO, n, w, SFDT)
+      // (the moon's reach, its next frame: from that point of its line, towards the drop)
+      const ux = U[2 * bi], uy = U[2 * bi + 1], dx = (jr.ax - M.x) / ms - ux, dy = (jr.ay - M.y) / ms - uy, dl = Math.hypot(dx, dy) || 1
+      FPP[0] = ux; FPP[1] = uy; FPP[2] = dx / dl; FPP[3] = dy / dl; FLW.pp = FPP
+      const hb = ss(0.001, 0.12, qR); pRx = mix(dR.cx, GXi(jr.ax), hb); pRy = mix(dR.cy, GYi(jr.ay - GR.dy), hb)
+      // (white all over (0.26 of the way), the photo is the join's drop)
+      if (ss(0.02, 0.26, qR) * wR > 0.999) { jdR = photoJoin(jr, qR, jr.ax, jr.ay, rd, JOB[2 * bi], JOB[2 * bi + 1], JOB, n, w, t); if (jr.on) { FDP[0] = jr.cx; FDP[1] = jr.cy; FDP[2] = jr.rd; FLW.dp = FDP } } else { jr.on = jr.jn = false; jr.sT = -1e9 } }
+    else { jr.on = false; FLW.pp = null; if (qR <= 0.001) { jIdle(jr); jr.ah = false } }
+    const aR = ss(JR.ab[0], JR.ab[1], qR), fx = mix(dR.cx, pRx, wR), fy = mix(dR.cy, pRy, wR), fsc = mix(dR.sc * hk, hk * shr, wR), fop = mix(dR.so, 1 - aR * aR * (3 - 2 * aR), wR)
     // (white all over, the face is left out: its edge, half covered, showed as a grey ring between the white over it and under it.
-    // The white comes over the whole face at once, as the face shrinks: no hole closing on a dot. It is all white (0.26)
-    // before the drop's head comes out of the disc: at 0.9 of it the face's edge showed as a grey arc inside the water)
+    // The white comes over the whole face at once, as the face shrinks: no hole closing on a dot. V50.19: all white (0.26),
+    // the join draws it as its drop and the photo's two discs are put away; where the join is not drawn (the moon under the
+    // search's field) they are as far gone as its drop would be (aR, fop above))
     const wh = ss(0.02, 0.26, qR) * wR
     box(LI_, 'pho', fx - g.PHOm / 2, fy - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: wh > 0.999 ? 0 : pOp * fop, sc: fsc })
-    if (wh > 0.004) box(LI_, 'phow', fx - g.PHOm / 2, fy - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: '#fff', a: 0, glow: false }, { op: pOp * fop * wh, sc: fsc })
-    { const ph = POOL.get('pho'); flWater('R', n, pOp * wR, ph && ph.el, venSun) }
-    P('ring', fx, fy, { k: hA }, { op: pOp * cl(hA * 3) * fop, sc: fsc / (1 - 0.1 * cl(hA)) })
+    if (wh > 0.004 && wh <= 0.999) box(LI_, 'phow', fx - g.PHOm / 2, fy - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: '#fff', a: 0, glow: false }, { op: pOp * fop * wh, sc: fsc })
+    flJoin('jR', jdR, pOp * wR * gOp())
+    { const ph = POOL.get('pho'); flWater('R', pOp * wR, ph && ph.el, venSun) }
+    P('ring', fx, fy, { k: hA }, { op: pOp * cl(hA * 3) * fop * (1 - ss(0.1, 0.26, qR) * wR), sc: fsc / hk })
     hit('acct', g.rX0, y0, g.rX1, y1, g.TD / 2, 'Account', { op: pOp * dR.so })
     // the foot: each its own floating circle; a tap swells its circle a little (the +1 pop)
     let pm = 0; for (const [p, q] of S.menu.L) pm += pop(t - p) + pop(t - q)
@@ -49020,7 +49193,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.18", () => ni.report()) : null;
+  Os = ni ? new CC("V50.19", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
