@@ -1094,6 +1094,15 @@ const ISLANDS = (site) => {
   const accL = (t) => ACS.vis && (!!ACS.pk || t < ACS.T + ACT || ACS.q < 1)
   const HALO = 'rgba(0,0,0,.72)', HALO_R = 5
   const N = { rest: 0.55, gain: 1.8, bgK: 0.7, in: 2.2, out: 3, white: 0.85, core: 0.3, wide: 0.45, t: [[1, 1], [2.5, 0.9], [6, 0.6]], r: [[1.5, 1], [4, 0.8], [9, 0.4]], sh: 0.35, shT: 1.8, shL: 140, hovIn: 6, hovR: 40 }
+  // (V50.22, the owner: «сначала неоном, и оно как бы неоном сливается, а потом оно как бы обычным встает. Ну, тоже нежно»:
+  // a join (the lens or the watch and the sound, the photo and the moon or the sun) lit with the cursor's white neon while
+  // its water moves (rising over NJ.up), held NJ.hold past its last move, then gone over NJ.dn, at NJ.pk of the hover's
+  // glow; its outline, the photo's disc and the signs it joins, through the neon's own (n.own), never the pointer's (nh))
+  const NJ = { pk: 0.85, up: 0.12, hold: 0.12, dn: 0.75, out: 0.15 }
+  // (its audit: a box's glow drawn where the box is, so its wave runs with the join's drop beside it (at x = 0 the two were
+  // 0.1–0.4 of a wave apart), and as wide as the drop's however small the box is drawn: a filter goes under the box's own
+  // scale, and the photo, shrunk to 0.28 as the drop takes it over, had a glow 3.4 px wide against the drop's 12.4)
+  const njB = (b, g) => { if (b) NE.push({ o: b, kind: 'join', col: '#fff', op: 1, box: b.nb, ig: 0, own: g, nh: true, rs: 1 / Math.max(0.05, b.sx) }); return b }
 
   // ---- the icons' ink boxes round their centres, measured once on the real IC20 glyphs (as the mockup) ----
   let INK = null
@@ -1262,7 +1271,7 @@ const ISLANDS = (site) => {
   const box = (par, key, x, y, w, h, st, o = {}) => { const op = (o.op === undefined ? 1 : o.op) * gOp(); if (op < 0.004 || w < 0.3 || h < 0.3) return null
     if (GR.sc !== 1) { x = GX(x + w / 2) - w / 2; y = GY(y + h / 2) - h / 2; o = { ...o, sc: (o.sc === undefined ? 1 : o.sc) * GR.sc } }
     let sy = 1; if (GR.sq) { const k = 1 - SBS * GR.sq; sy = sqAt(x + w / 2, y + h / 2 + GR.dy) / k; o = { ...o, sc: (o.sc === undefined ? 1 : o.sc) * k } }
-    const b = used(key, () => mkHide(mk('isl-box', par))), sx = o.sc === undefined ? 1 : o.sc
+    const b = used(key, () => mkHide(mk('isl-box', par))), sx = o.sc === undefined ? 1 : o.sc; b.sx = sx; b.nb = [x, y + GR.dy, x + w, y + GR.dy + h]
     put(b.el, 'transform', `translate(${S2(x)}px,${S2(y + GR.dy)}px)` + (Math.abs(sy - 1) > 1e-4 ? ` scale(${sx.toFixed(4)},${(sx * sy).toFixed(4)})` : Math.abs(sx - 1) > 1e-4 ? ` scale(${sx.toFixed(4)})` : ''))
     put(b.el, 'width', w.toFixed(2) + 'px'); put(b.el, 'height', h.toFixed(2) + 'px'); put(b.el, 'borderRadius', st.r); put(b.el, 'background', st.bg)
     put(b.el, 'boxShadow', (st.bs ? st.bs + ',' : '') + `0 0 ${HALO_R}px rgba(0,0,0,${(0.72 * (st.a === undefined ? 1 : st.a)).toFixed(3)})`)
@@ -1767,6 +1776,10 @@ const ISLANDS = (site) => {
       // (V50.18: the water follows the sign on its own eased clock (flF), never ahead of it)
       FLW.sL = flF(FLW.sL, FLW.tL, ldt); FLW.qL = FLE(FLW.sL); FLW.sR = flF(FLW.sR, FLW.tR, ldt); FLW.qR = FLE(FLW.sR)
       if (FLW.sL !== FLEi(FLW.tL) || FLW.sR !== FLEi(FLW.tR)) liqBusy = true   // (its own clock: drawn until it is with the sign)
+      // (V50.22: each join's neon, NJ, on its own clock from the frames its water moved)
+      { const njS = (k, mv) => { if (mv) { FLW[k + 'h'] = NJ.hold; FLW[k] = Math.min(1, (FLW[k] || 0) + ldt / NJ.up) } else if (FLW[k + 'h'] > 0) FLW[k + 'h'] -= ldt; else FLW[k] = Math.max(0, (FLW[k] || 0) - ldt / NJ.dn)
+          const e = FLW[k]; return NJ.pk * e * e * (3 - 2 * e) }
+        FLW.ngL = njS('nL', Math.abs(FLW.qL - FLW.pL) > 1e-6); FLW.ngR = njS('nR', Math.abs(FLW.qR - FLW.pR) > 1e-6); if (FLW.nL > 0 || FLW.nR > 0) liqBusy = true }
       // (the bars drink and the moon beats as the water comes in, each from that moment on its own clock: a pour as fast as
       // the card's closing or a notice's end put the moon's beat in 3 frames, 28.8 → 32.7 → 30.3 → 28.8 px, isl-jumps;
       // drawn back out, neither)
@@ -1774,7 +1787,7 @@ const ISLANDS = (site) => {
       if (FLW.qR >= FLBQ && FLW.pR < FLBQ) FLW.bT = t
       if (FLW.qR >= FLJQ && FLW.pR < FLJQ) FLW.jT = t
       if ((FLW.qR >= VNQ[0] && FLW.pR < VNQ[0]) || (FLW.qR <= VNQ[1] && FLW.pR > VNQ[1])) FLW.vT = t
-      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = FLW.tL = FLW.tR = FLW.sL = FLW.sR = 0; FLW.ph = false }
+      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = FLW.tL = FLW.tR = FLW.sL = FLW.sR = 0; FLW.ph = false; FLW.ngL = FLW.ngR = FLW.nL = FLW.nR = 0 }
     if (sfF) sx = mix(sx, SF.cx, eio(SF.md))
     FLW.oS = opS; FLW.oT = opT
     // (V50.17: the sound's bars drink the water, a wave through the four from the first; the moon takes a beat of its own)
@@ -1793,7 +1806,7 @@ const ISLANDS = (site) => {
     if (jel || FLW.pu > 1e-3 || FLW.jL.on || FLW.jR.on) liqBusy = true
     // (V50.14: in the search's flow the sound's marks run together into the caret, taking its colour, V50.15 the accent)
     const gS = sfF ? eio(ss(0.1, 0.8, SF.md)) : 0, gk = GSC * GR.sc, bK = sfF ? ss(0.35, 0.85, SF.md) : 0, sfMm = sfF ? SF.mm : 0
-    const sSc = 1 - 0.1 * tapK('snd'), sI = P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS, gather: gS, cw: 1.5 / gk, ch: 14 / gk, wave: wv }, { sc: sSc, op: sfF ? 1 - ss(0.82, 1, SF.md) : opS, c: bK > 0 ? (accU(bK), mixc('#ffffff', acc(3, t), bK)) : undefined, nm: bK > 0 ? mixc('#ffffff', accN(3), bK) : undefined })
+    const sSc = 1 - 0.1 * tapK('snd'), sI = P('snd', sx, CY, { t: dance ? t : 0, mute: m, play: pz < 0.5 ? 1 : 0, level: lv, hover: hS, gather: gS, cw: 1.5 / gk, ch: 14 / gk, wave: wv }, { sc: sSc, ng: (FLW.ngL || 0) * FLW.oS, op: sfF ? 1 - ss(0.82, 1, SF.md) : opS, c: bK > 0 ? (accU(bK), mixc('#ffffff', acc(3, t), bK)) : undefined, nm: bK > 0 ? mixc('#ffffff', accN(3), bK) : undefined })
     // (V50.19: the first bar where it is drawn (px), for the lens's join: its middle, half its width, half its straight length)
     FLW.bar = null; if (PH && sI && sI.ic.b0) { const b = sI.ic.b0, k = sSc * GSC * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1)
       FB.x = R2(GX(sx)) + b.x * k; FB.y = R2(GY(CY) + GR.dy); FB.rw = b.w / 2 * k; FB.hy = Math.max(0, b.h - b.w) / 2 * k; FLW.bar = FB }
@@ -1805,7 +1818,7 @@ const ISLANDS = (site) => {
     // ven 0 → 1 on its own clock (VND) from the drop's coming (or going): the sun's dots joining its ring as one body with it,
     // the water drawing their threads (venSun))
     const vx = (t - FLW.vT) / VND, ven = PH && vx > 0 && vx < 1 ? vx : 0
-    FLW.th = P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3), pullX: pp[0], pullY: pp[1], pullDX: FLW.pu * pp[2], pullDY: FLW.pu * pp[3], jel, jelAng: 0, ven, venA: 0, pts: PH && FLW.qR > 0.001 && opT > 0.004 ? 1 : 0 }, { sc: thS, op: sfF ? 1 - ss(0, SF.mo && SF.mo.mo ? SFC : 0.5, sfMm) : opT }) !== null && ven > 0
+    FLW.th = P('thm', mx, CY, { night: nS, hover: hT + 0.6 * cl(th * 3), pullX: pp[0], pullY: pp[1], pullDX: FLW.pu * pp[2], pullDY: FLW.pu * pp[3], jel, jelAng: 0, ven, venA: 0, pts: PH && FLW.qR > 0.001 && opT > 0.004 ? 1 : 0 }, { sc: thS, ng: (FLW.ngR || 0) * FLW.oT, op: sfF ? 1 - ss(0, SF.mo && SF.mo.mo ? SFC : 0.5, sfMm) : opT }) !== null && ven > 0
     if (FLW.th && ICO.thm.ic.ven && ICO.thm.ic.ven.r > 0.04) liqBusy = true
     if (big < 0.5) { hit('snd', x0, y0, LOGI[0] - 6, y1, r, 'Sound', { op: opS, expanded: false }); hit('thm', LOGI[1] + 6, y0, x1, y1, r, S.night.v ? 'Light version' : 'Dark version', { op: opT, pressed: S.night.v }) }
     else { hit('snd', sx - 18, CY - 18, sx + 18, CY + 18, 18, 'Close sound', { op: opS, expanded: true }); hit('thm', mx - 18, CY - 18, mx + 18, CY + 18, 18, S.night.v ? 'Light version' : 'Dark version', { op: opT, pressed: S.night.v }) }
@@ -1999,7 +2012,8 @@ const ISLANDS = (site) => {
       mat(rX0 - 2.5 * pp, yT - pp, g.rW0 + 5 * pp, g.D + 2 * pp, R, { op: pOp, k: 'R', gid: gT, mk: kTq })
       hit('R', rX0 - 2.5 * pp, yT - pp, rX1 + 2.5 * pp, yB + pp, R, '', { body: 1, op: pOp })
       bagGlyph(t, g.bagP[0], CY, hB, pOp); heartGlyph(t, g.savP[0], CY, pOp)
-      box(LI_, 'pho', g.phoP[0] - g.PHO / 2, CY - g.PHO / 2, g.PHO, g.PHO, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: pOp, sc: 1 - 0.1 * cl(hA) })
+      // (V50.22: none of the phone's join neon (njB) left on it, where the layout turns while it glows)
+      njB(box(LI_, 'pho', g.phoP[0] - g.PHO / 2, CY - g.PHO / 2, g.PHO, g.PHO, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: pOp, sc: 1 - 0.1 * cl(hA) }), 0)
       P('ring', g.phoP[0], CY, { k: hA }, { op: pOp * cl(hA * 3) })
       const hx0 = g.bagP[0] - g.PTR / 2, hx1 = g.bagP[0] + g.PTR / 2, hx2 = g.savP[0] + g.PTR / 2
       hit('bag', rX0, yT, hx1, yB, R, bagLabel(), { op: pOp, pressed: S.bag.inBag }); hit('heart', hx1, yT, hx2, yB, 4, favLabel(), { op: pOp, pressed: S.fav.on }); hit('acct', hx2, yT, rX1, yB, R, 'Account', { op: pOp }) }
@@ -2120,13 +2134,15 @@ const ISLANDS = (site) => {
       const kd = k * ss(0.55, 0.85, c) * (1 - ss(3 * s, 8 * s, bg)); if (kd > 0.02) n = venThr(n, x, y, r, bx, by, Math.min(D[2], 1.8 * s), kd) }
     return n }
   // (the water, V50.19 the sun's threads' alone (ext puts its blobs in WB, px): drawn before the element before, op its opacity)
-  const flWater = (key, op, before, ext) => { let n = 0
+  // (V50.22's audit: g the sun's neon, so its threads glow with it and the drop, bx where its wave runs)
+  const flWater = (key, op, before, ext, g = 0, bx) => { let n = 0
     if (ext && op > 0.004) n = ext(n)   // (the sun's threads go on after the drop is in: their water stands without it)
     const on = n > 0 && op > 0.004, V = FLV[key] || (on ? (FLV[key] = flMk(key, before)) : null); if (!V) return
     if (!on) { if (V.vis) { V.vis = false; put(V.el, 'display', 'none') } return }
     sfAt(V, 'd', V.p, 'd', water(WB, n, WH))
     if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
-    put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3)) }
+    put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
+    if (bx) NE.push({ o: V, kind: 'join', col: '#fff', op, box: bx, ig: 0, own: g, nh: true }) }
   // ---- V50.19, the owner: «слияния долго быть как у островков! А оно так не сливается именно иконки с иконками»: the lens
   // and the sound's first bar, the photo and the moon, join as the islands do. Each pair is one field of distances, its parts
   // (the lens's ring and handle, the bar; the photo's drop, the moon's line where they meet) capsules, uneven at their ends,
@@ -2332,12 +2348,16 @@ const ISLANDS = (site) => {
       const d = Math.sqrt(bd), m = rd + JR.gap + w; if (d < m) { const px = O[2 * bi], py = O[2 * bi + 1]; S.ax = px + (S.ax - px) / (d || 1) * m; S.ay = py + (S.ay - py) / (d || 1) * m } }
     return bi }
   // (a join's outline drawn (key 'jL', 'jR'), white, op its opacity; '' puts it away)
-  const flJoin = (key, d, op) => { const on = !!d && op > 0.004, V = FLV[key] || (on ? (FLV[key] = flMk(key)) : null); if (!V) return
+  // (V50.22: g its neon, f how much of it the outline takes as it is: f by its size, its way back out of a sign no faster than
+  // NJ.out (the photo out of the moon in 4 frames put its glow on in 4); where it comes on, as it is)
+  const flJoin = (key, d, op, g = 0, f = 1, bx) => { const on = !!d && op > 0.004, V = FLV[key] || (on ? (FLV[key] = flMk(key)) : null); if (!V) return
     if (!on) { if (V.vis) { V.vis = false; put(V.el, 'display', 'none') } return }
+    V.f = V.vis ? Math.min(f, (V.f || 0) + SFDT / NJ.out) : f
     if (!V.k.sc) { V.k.sc = 1; V.p.setAttribute('transform', 'scale(.01)') }
     sfAt(V, 'd', V.p, 'd', d)
     if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
-    put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3)) }
+    put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
+    NE.push({ o: V, kind: 'join', col: '#fff', op, box: bx || [0, 0, 0, 0], ig: 0, own: g * V.f, nh: true }) }
   const phoneBars = (t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
     // (a circle drawn into the card: m of the way in, it is (1 − m) of its size, its centre m·0.6 of its diameter inward; drawn
     // back out (m < 0), it swells past its size once; its sign shrinks to half and is gone at 0.6)
@@ -2361,8 +2381,10 @@ const ISLANDS = (site) => {
     const lcx = mix(dL.cx, g.lX0 + g.TD / 2, wL), lcy = mix(dL.cy, CY, wL), lS = (1 - 0.1 * tapK('sch')) * lsc, jOn = !!FLW.bar && qL > 0.002
     let jd = ''; if (jOn && wL > 0.004) jd = lensJoin(jl, qL, R2(GX(lcx)), R2(GY(lcy) + GR.dy), lS * GSC * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1), FLW.bar, t, bk)
     else { jl.on = false; if (qL <= 0.002) jIdle(jl) }
-    P('sch', lcx, lcy, { back: bk }, { sc: lS, op: pOp * mix(dL.so, jOn ? 0 : 1, wL), ng: sgN })
-    flJoin('jL', jd, pOp * wL * gOp())
+    P('sch', lcx, lcy, { back: bk }, { sc: lS, op: pOp * mix(dL.so, jOn ? 0 : 1, wL), ng: Math.max(sgN, (FLW.ngL || 0) * wL) })
+    // (V50.22: the join's own neon goes as the lens goes into the bar (its size s, 1 − A), the bar's own glowing on: its glow
+    // over the bar's put out at once as the join ended, a step of 0.49 in a frame; and comes back as it comes out)
+    flJoin('jL', jd, pOp * wL * gOp(), FLW.ngL || 0, ss(0.02, 0.9, 1 - (jl.A || 0)), [GX(lcx) - 10, 0, GX(lcx) + 10, 0])
     const sP = wPrev(S.srch), kq = winQ(S.srch, t), c = both(CO(kq, t, sw0, sw1), CO(kq, t, sP[0], sP[1])), px = g.schP[0] + INK.search[2] + g.LG
     searchText(fb, px, CY, c, hq, qU, sw0)
     if (wIsOpen(S.srch, t)) { hit('L', lg[0], lg[1], lg[2], lg[3], (lg[3] - lg[1]) / 2, '', { body: 1, op: pOp }); hit('sch', lg[0], lg[1], lg[0] + g.TD, lg[3], g.TD / 2, 'Close search', { op: pOp, expanded: true }); placeInput(lg[0] + g.TD, lg[1], lg[2] - 8, lg[3]) }
@@ -2391,10 +2413,12 @@ const ISLANDS = (site) => {
     // the join draws it as its drop and the photo's two discs are put away; where the join is not drawn (the moon under the
     // search's field) they are as far gone as its drop would be (aR, fop above))
     const wh = ss(0.02, 0.26, qR) * wR
-    box(LI_, 'pho', fx - g.PHOm / 2, fy - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: wh > 0.999 ? 0 : pOp * fop, sc: fsc })
+    njB(box(LI_, 'pho', fx - g.PHOm / 2, fy - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: 'var(--isl-pho)', bs: 'inset 0 0 0 1px rgba(255,255,255,.5)', a: 0, glow: false }, { op: wh > 0.999 ? 0 : pOp * fop, sc: fsc }), (FLW.ngR || 0) * wR)
+    // (V50.22: the neon on the photo's disc only, the white one over it none: both lit, the two glows over each other made one
+    // twice as bright, 0.52 → 0.95 as the photo came back out of the join)
     if (wh > 0.004 && wh <= 0.999) box(LI_, 'phow', fx - g.PHOm / 2, fy - g.PHOm / 2, g.PHOm, g.PHOm, { r: '50%', bg: '#fff', a: 0, glow: false }, { op: pOp * fop * wh, sc: fsc })
-    flJoin('jR', jdR, pOp * wR * gOp())
-    { const ph = POOL.get('pho'); flWater('R', pOp * wR, ph && ph.el, venSun) }
+    flJoin('jR', jdR, pOp * wR * gOp(), FLW.ngR || 0, ss(0.02, 0.9, 1 - (jr.A || 0)), [GX(fx) - 10, 0, GX(fx) + 10, 0])
+    { const ph = POOL.get('pho'); flWater('R', pOp * wR, ph && ph.el, venSun, (FLW.ngR || 0) * FLW.oT, [GX(fx) - 10, 0, GX(fx) + 10, 0]) }
     P('ring', fx, fy, { k: hA }, { op: pOp * cl(hA * 3) * fop * (1 - ss(0.1, 0.26, qR) * wR), sc: fsc / hk })
     hit('acct', g.rX0, y0, g.rX1, y1, g.TD / 2, 'Account', { op: pOp * dR.so })
     // the foot: each its own floating circle; a tap swells its circle a little (the +1 pop)
@@ -2589,7 +2613,7 @@ const ISLANDS = (site) => {
       const [r, g, b, aC] = cv, mx = Math.max(r, g, b), mM = Math.max(mv[0], mv[1], mv[2]), mN = Math.min(mv[0], mv[1], mv[2]), cq = cl((mM - mN - 40) / 60), cK = cq * aC, wK = (1 - cq) * cl((mN - 170) / 60) * aC
       if (cK < 0.01 && wK < 0.01) { el._nl = undefined; unglow(n, el); continue }
       const base = N.rest * cK * (n.glow !== undefined ? n.glow : 1)
-      let nr = 0; if (live) { const B = n.box, dx = Math.max(B[0] - ptr.x, 0, ptr.x - B[2]), dy = Math.max(B[1] - ptr.y, 0, ptr.y - B[3]); nr = 1 - cl((Math.hypot(dx, dy) - N.hovIn) / (N.hovR - N.hovIn)) }
+      let nr = 0; if (live && !n.nh) { const B = n.box, dx = Math.max(B[0] - ptr.x, 0, ptr.x - B[2]), dy = Math.max(B[1] - ptr.y, 0, ptr.y - B[3]); nr = 1 - cl((Math.hypot(dx, dy) - N.hovIn) / (N.hovR - N.hovIn)) }
       const tg = base + (1 - base) * nr; if (el._nl === undefined) el._nl = base
       el._nl += (tg - el._nl) * (1 - Math.exp(-(tg > el._nl ? N.in : N.out) * dt))
       // (V50.11) the intro's neon (n.ig) lights it as the pointer would, as fast as its bell rises; it leaves at the
@@ -2604,7 +2628,7 @@ const ISLANDS = (site) => {
         const Ls = el._L || [], nL = Ls.length || 1
         Ls.forEach((sp, i) => { const k = k0 * shim(B[0] + (i + 0.5) * (B[2] - B[0]) / nL)
           put(sp, 'textShadow', N.t.map(([rr, aa]) => `0 0 ${(rr * w).toFixed(2)}px rgba(${gc},${Math.min(1, aa * k).toFixed(3)})`).join(',') + `,0 0 ${HALO_R}px ${HALO}`) }) }
-      else { const k = k0 * shim((B[0] + B[2]) / 2); put(el, 'filter', N.r.map(([rr, aa]) => `drop-shadow(0 0 ${(rr * w).toFixed(2)}px rgba(${gc},${Math.min(1, aa * k).toFixed(3)}))`).join(' ')) } } }
+      else { const k = k0 * shim((B[0] + B[2]) / 2), rs = n.rs || 1; put(el, 'filter', N.r.map(([rr, aa]) => `drop-shadow(0 0 ${(rr * w * rs).toFixed(2)}px rgba(${gc},${Math.min(1, aa * k).toFixed(3)}))`).join(' ')) } } }
   // ---- (V50.11) the wordmark drawn in at the intro (the owner: «не хотел бы, чтобы логотип раньше появлялся … чтобы
   // логотип как-то побуквенно начал рисоваться … И желательно неоном … как у нас работает курсор … волнами», then «именно
   // при появлении»). The header's wordmark and its GL copy stay out until its island has grown (site.logoOp × lgK); a copy
