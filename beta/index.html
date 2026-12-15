@@ -1348,7 +1348,7 @@ const ISLANDS = (site) => {
   const S = { card: Wn(), N: Wn(), B: Wn(), menu: Wn(), srch: Wn(0.78, SCF), res: Wn(), acct: Wn(), hov: Wn(), dhov: Wn(), heartH: Wn(), hiW: Wn(),
     mute: Tg(true), night: Tg(false), pause: Tg(false), favG: Tg(false), visB: Tg(false), visF: Tg(false), hasQ: Tg(false), green: Tg(false), back: Tg(false),
     hiY: Sv(0), resH: Sv(0), kicks: [], press: {}, pressP: {}, drag: null, dragA: -1e9, dragB: -1e9, muteT: -1e9, leaveT: null,
-    bag: { T: -1e9, add: true, n0: 0, n: 0, green0: false, inBag: false }, fav: { T: -1e9, add: true, n0: 0, n: 0, on: false }, nSw: null, bSw: null, hover: {}, later: [], acctTouch: false }
+    bag: { T: -1e9, add: true, n0: 0, n: 0, inBag: false }, fav: { T: -1e9, add: true, n0: 0, n: 0, on: false }, nSw: null, bSw: null, hover: {}, later: [], acctTouch: false }
   const wIsOpen = (w, t) => { const l = w.L[w.L.length - 1]; return !!l && t < l[1] }
   // open (or keep open) until `until`
   // (opened again before its close has moved the shape (its corners start 0.06 of MCL after it): the close is taken back,
@@ -2041,8 +2041,9 @@ const ISLANDS = (site) => {
   // ~0.15 s, the water runs on as the sign settles and comes in softly, and is drawn back out as softly)
   // (V50.19: the joins on it, 0.75 s opening (as long as the islands' own), 0.5 s closing from the tap: drawn out of the
   // sign and apart before the card's island and the search's part (the lens 4 frames before them; from the tap on 0.32 s
-  // it was 7 frames before them, its neck living 2)
-  const FLD = [0.75, 0.5], FLE = (s) => s * s * (3 - 2 * s), FLEi = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3))
+  // it was 7 frames before them, its neck living 2; V50.21: 0.7 s closing, the ring coming back out of the bar over ~7 frames
+  // (0.5 s: 3), still apart before they part (the lens 2 frames before them); the photo's the same)
+  const FLD = [0.75, 0.7], FLE = (s) => s * s * (3 - 2 * s), FLEi = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3))
   const flF = (s, q, dt) => { const g = FLEi(q); return g > s ? Math.min(g, s + dt / FLD[0]) : Math.max(g, s - dt / FLD[1]) }
   // (the bars' wave and the moon's beat each on its own clock from the moment the water reaches them: WVD, FLBD s; the
   // moon's beat at FLBQ of the photo's way; V50.19: the bars' wave as the lens is all but in (WVS))
@@ -2208,39 +2209,74 @@ const ISLANDS = (site) => {
   // (a chain of M segments along f(u) = [x, y, r], u 0 → 1)
   const jChain = (M, m, f) => { for (let i = 0; i <= M; i++) { const p = f(i / M); if (i) jPut(jlx, jly, jlr, p[0], p[1], p[2], m); jlx = p[0]; jly = p[1]; jlr = p[2] } }
   const jBox = () => { jN = 0; jX0 = jY0 = 1e9; jX1 = jY1 = -1e9 }
-  // ---- the lens and the first bar (px): (hx, hy) the lens's middle, sc px a unit, B the bar (its middle x, y, half its width
+  // ---- the lens and the first bar (px): (hx, hy) the glyph's origin (the lens's ring at hx + C·sc), sc px a unit, B the bar (its middle x, y, half its width
   // rw, half its straight length hy), q the join's clock. The lens's body reaches out (its ring drawn out towards the bar
-  // as a drop's is, its handle turned to be the drop's point, fuller at its root), the bar puts out a round nub; they touch,
-  // a neck as water's (finest in its middle), thickening; the lens goes in along it, smaller, and the bar drinks it ----
+  // as a drop's is, a point growing out of the ring itself, fuller at its root), the bar puts out a round nub; they touch,
+  // a neck as water's (finest in its middle), thickening; the lens goes in along it, smaller, and the bar drinks it
+  // (V50.20, the owner: «сначала наклоняется и только потом деформируется … не должна наклоняться … деформироваться и
+  // перетекать»: V50.19 turned the handle round to the bar (q 0.03–0.3) and made it the point; the handle now never turns:
+  // it stays where the glyph has it and runs into the ring as the join goes on (hA), the point grows from the ring.
+  // V50.21, the owner: «я же просил, чтобы все значки так делали, сливались воедино … там, где был поиск, оно ж меняется на
+  // часы»: on a watch's page the sign is the watch (icons.js search(), back k 1), and it joins the bar the same way: its
+  // strap runs into its case as the handle does, its two dots roll back into it (their way out, backwards), the case
+  // reaches out and goes in. k between, the glyph's own in-between: the join draws the sign as the glyph has it at k) ----
   const LC0 = -1.25, LRr = 4.7, LEe = LC0 + LRr * Math.SQRT1_2 + 0.15
-  const JL = { J: [0.06, 0.45], RR: 12, share: 0.75, LS: 17, rot: [0.03, 0.3], eB: 0.2, eT: [0.05, 0.42], th: [0.5, 0.7], ab: [0.56, 0.98], kT: 2.4, kF: 2.4, kB: 1.6, kA: 2, kE: 0.35, tipR: 0.5, pw: 2, snapT: 0.16 }
-  const lensJoin = (S, q, hx, hy, sc, B, t) => { const P = JL, w0 = 1.25 / 2 * sc
-    const a = ss(P.ab[0], P.ab[1], q), A = a * a * (3 - 2 * a), s = 1 - A, bx = B.x, by = B.y, brw = B.rw
+  const LWR = 3.6, LSX = 1.9, LSY0 = Math.sqrt(LWR * LWR - LSX * LSX), LSY1 = 6.6, LDX = 7.2, LDR = 0.95
+  const JL = { J: [0.06, 0.45], RR: 12, share: 0.75, LS: 17, gr: [0.03, 0.3], hA: [0.42, 0.82], sA: [0.1, 0.6], dA: [0.05, 0.5], eB: 0.2, eT: [0.05, 0.42], th: [0.5, 0.7], ab: [0.56, 0.98], kT: 2.4, kF: 2.4, kB: 1.6, kA: 2, kE: 0.35, tipR: 0.5, pw: 2, snapT: 0.16 }
+  const lensJoin = (S, q, hx, hy, sc, B, t, k) => { const P = JL, w0 = 1.25 / 2 * sc
+    // (V50.21: the way in one ease (V50.19 two, one in the other: the ring came out of the bar in 3 frames as it closed))
+    const a = ss(P.ab[0], P.ab[1], q), A = a, s = 1 - A, bx = B.x, by = B.y, brw = B.rw
     S.A = A; S.on = q > 0.002 && s > 0.02; if (!S.on) return ''
-    const rcx = hx + LC0 * sc, rcy = hy + LC0 * sc, cx = mix(rcx, bx, A), cy = mix(rcy, by, A), R = LRr * sc * s, w = w0 * mix(1, s, 0.3)
+    // (the glyph at back k: the ring's middle C and radius, the handle's way in (fo), the strap (kS), the dots (kD))
+    const fo = ss(0, 0.35, k), ka = ss(0.1, 0.6, k), kS = ss(0.45, 0.9, k), kD = ss(0.55, 1, k), C = mix(LC0, 0, ka), Rk = mix(LRr, LWR, ka)
+    const rcx = hx + C * sc, rcy = hy + C * sc, cx = mix(rcx, bx, A), cy = mix(rcy, by, A), u1 = sc * s, R = Rk * sc * s, w = w0 * mix(1, s, 0.3)
     // (where the neck meets the bar: a little in from its edge, at its middle as the lens is all but in)
     const Qx = bx - brw * 0.4 * s, Qy = by
     let vx = Qx - cx, vy = Qy - cy; const dv = HY(vx, vy) || 1; vx /= dv; vy /= dv
-    const e = P.eB * ss(P.eT[0], P.eT[1], q) * s, hb = (LEe - LC0) * Math.SQRT2 * sc * s, hl0 = (6.1 - LEe) * Math.SQRT2 * sc * s
-    const rot = ss(P.rot[0], P.rot[1], q), thP = Math.atan2(vy, vx); let dA = thP - Math.PI / 4; dA = Math.atan2(Math.sin(dA), Math.cos(dA))
-    const th0 = Math.PI / 4 + dA * rot, ux = Math.cos(th0), uy = Math.sin(th0), cg = Math.max(0, ux * vx + uy * vy), hbe = hb * (1 + e * cg * cg * cg * cg)
-    const Px = cx + ux * hbe, Py = cy + uy * hbe, L = HY(Qx - Px, Qy - Py), nx = (Qx - Px) / (L || 1), ny = (Qy - Py) / (L || 1), J = ss(P.J[0], P.J[1], q)
+    const e = P.eB * ss(P.eT[0], P.eT[1], q) * s, hb = (LEe - C) * Math.SQRT2 * u1, hl0 = (6.1 - LEe) * Math.SQRT2 * u1 * (1 - fo)
+    const g = ss(P.gr[0], P.gr[1], q), hA = ss(P.hA[0], P.hA[1], q), ux = Math.SQRT1_2, uy = Math.SQRT1_2
+    // (the ring's line where it is drawn out towards the bar: R·rF, rF = 1 + e·c⁴, c the cosine from the bar's way)
+    const rF = (dx, dy) => { const c = Math.max(0, dx * vx + dy * vy); return 1 + e * c * c * c * c }
+    // (the handle where the glyph has it, its root pushed out a little where the ring is drawn out; shorter as it runs in,
+    // its root onto the ring's line by its end)
+    const kI = ss(0.5, 1, hA), Hb = mix(hb * rF(ux, uy), R * rF(ux, uy), kI), Hx = cx + ux * Hb, Hy = cy + uy * Hb, hl = hl0 * (1 - hA)
+    // (the point's root: the ring's own line where it is drawn out towards the bar)
+    const Rp = R * (1 + e), Px = cx + vx * Rp, Py = cy + vy * Rp, L = HY(Qx - Px, Qy - Py), nx = (Qx - Px) / (L || 1), ny = (Qy - Py) / (L || 1), J = ss(P.J[0], P.J[1], q)
     const [rr, us] = jNeck(S, P, J, L, t), rch = Math.max(rr, S.sT > -1e8 ? (1 - us) * (1 - us) * S.sL : 0)
-    const tA = Math.max(hl0 * mix(1, 0.85, rot), P.share * rch), tB = (1 - P.share) * rch, th = ss(P.th[0], P.th[1], q), rQ = brw * mix(0.62, 0.85, th)
-    const kEnd = 1 - ss(0.75, 1, a), kF = mix(S.jn ? P.kF : P.kT * ss(0, P.rot[1], q), P.kA, ss(0, 0.5, A)) * mix(P.kE, 1, kEnd), jn = S.jn, mg = kF + 0.5
+    const tA = P.share * rch, tB = (1 - P.share) * rch, th = ss(P.th[0], P.th[1], q), rQ = brw * mix(0.62, 0.85, th)
+    const kEnd = 1 - ss(0.75, 1, a), kF = mix(S.jn ? P.kF : P.kT * ss(0, P.gr[1], q), P.kA, ss(0, 0.5, A)) * mix(P.kE, 1, kEnd), jn = S.jn, mg = kF + 0.5
     jBox()
+    // (a body on the ring's line no fuller than rz changes none of the join's outline (the smooth union reaches kF): what
+    // runs in thins to it as it gets there and is gone with no step (V50.20's audit: the handle left 0.58 px at once))
+    // the watch's strap and dots, joined to its case more softly (kW: at kF the six of them round a small ring made it a
+    // lump for a few frames as it came back out of the bar): the strap's four lines shorter as they run in (sA), the dots
+    // back along their way out into the case's line (dA), each thinned as it gets there
+    const kW = 0.5 * kF, rW = w - kW - 0.3, hS = ss(P.sA[0], P.sA[1], q), kd = kD * (1 - ss(P.dA[0], P.dA[1], q)), pd = kD > 0 ? kd / kD : 0
+    if (kS > 0.01 && hS < 0.999) { const sl = (LSY1 - LSY0) * kS * (1 - hS) * u1, r = mix(w, rW, ss(0.6, 1, hS))
+      for (let i = 0; i < 4; i++) { const sy = i & 2 ? 1 : -1, ox = (i & 1 ? LSX : -LSX) - C, oy = sy * LSY0 - C, d = HY(ox, oy) || 1, f = rF(ox / d, oy / d) * u1
+        const x0 = cx + ox * f, y0 = cy + oy * f; jChain(1, mg, (u) => [x0, y0 + sy * sl * u, r]) } }
+    if (kd > 0.001) for (let i = 0; i < 2; i++) { const sx = i ? 1 : -1, x = cx + (sx * mix(LWR * rF(sx, 0), LDX, kd) - C) * u1, y = cy - C * u1
+      const r = mix(rW, LDR * kD * u1, ss(0, 0.35, pd)); jChain(1, mg, () => [x, y, r]) }
+    const nE = jN, rz = w - kF - 0.3, kz = ss(0.6, 1, hA)
+    // the handle: a little fuller as it runs in, its end round; thinned to rz by its end (and as the glyph fades it, fo)
+    const hf = 1 - ss(0.86, 1, fo)
+    if (hA < 0.999 && hf > 0.001) { const hr = mix(rz, mix(w * (1 + 0.35 * Math.sin(Math.PI * hA)), rz, kz), hf), he = mix(rz, mix(w, rz, kz), hf)
+      jChain(2, mg, (u) => [Hx + ux * hl * u, Hy + uy * hl * u, mix(hr, he, u)]) }
     if (jn) { const rA = w * mix(1.15, 1.5, th), rm = Math.min(mix(P.tipR, 1.1, th), 7.7 / Math.max(L, 1)) * mix(1, 1.3, A)
-      jChain(6, mg, (u) => { const k = Math.pow(Math.abs(2 * u - 1), P.pw); return [mix(Px, Qx, u), mix(Py, Qy, u), rm + (mix(rA, rQ, u) - rm) * k] }) }
-    else { const ex = Px + ux * tA, ey = Py + uy * tA, kx = Px + nx * tA, ky = Py + ny * tA, b = ss(0.5, 1, rot), h2x = mix(ex, kx, b), h2y = mix(ey, ky, b)
-      const r0 = w * mix(1, 1.7, rot), r1 = mix(mix(w, P.tipR, ss(hl0, hl0 + 5, tA)), w * 1.1, S.sT > -1e8 ? ss(0, 0.6, us) : 0)
-      jChain(3, mg, (u) => [mix(Px, h2x, u), mix(Py, h2y, u), mix(r0, r1, u)]) }
+      jChain(6, mg, (u) => { const kp = Math.pow(Math.abs(2 * u - 1), P.pw); return [mix(Px, Qx, u), mix(Py, Qy, u), rm + (mix(rA, rQ, u) - rm) * kp] }) }
+    // (the point: from rz as it starts out of the ring's line, back to rz as a snapped one is drawn back into it: no step)
+    else if (tA > 0.02) { const kt = ss(0.02, 2, tA), r0 = w * mix(1, 1.7, g), r1 = mix(mix(r0, P.tipR, ss(0, 6, tA)), w * 1.1, S.sT > -1e8 ? ss(0, 0.6, us) : 0)
+      jChain(3, mg, (u) => [Px + nx * tA * u, Py + ny * tA * u, mix(rz, mix(r0, r1, u), kt)]) }
     const n0 = jN
-    if (!jn && tB > 0.05) jChain(2, mg, (u) => [Qx - nx * tB * u, Qy - ny * tB * u, mix(rQ, Math.max(P.tipR, rQ * 0.75), u)])
-    const n1 = jN, kB = Math.min(kF, P.kB), byT = by - B.hy, byB = by + B.hy, Re = R * e
+    const kB = Math.min(kF, P.kB)
+    // (the bar's nub the same: from, and back to, a body deep enough in the bar to change none of it)
+    if (!jn && tB > 0.05) { const kt = ss(0.05, 2, tB), rN = 0.4 * brw * s - kB - 0.3; jChain(2, mg, (u) => [Qx - nx * tB * u, Qy - ny * tB * u, mix(rN, mix(rQ, Math.max(P.tipR, rQ * 0.75), u), kt)]) }
+    const n1 = jN, byT = by - B.hy, byB = by + B.hy, Re = R * e
     const D = (x, y) => { const dx = x - cx, dy = y - cy, r = Math.sqrt(dx * dx + dy * dy); let c = r > 1e-6 ? (dx * vx + dy * vy) / r : 0; c = c > 0 ? c * c * c * c : 0
       let d = Math.abs(r - R - Re * c) - w
       const ey = y < byT ? y - byT : y > byB ? y - byB : 0, ex = x - bx; let b = Math.sqrt(ex * ex + ey * ey) - brw
-      if (n0 > 0) d = smin(d, sgMin(JSG, 0, n0, x, y), kF)
+      if (nE > 0) d = smin(d, sgMin(JSG, 0, nE, x, y), kW)
+      if (n0 > nE) d = smin(d, sgMin(JSG, nE, n0, x, y), kF)
       if (jn) return smin(d, b, kF)
       if (n1 > n0) b = smin(b, sgMin(JSG, n0, n1, x, y), kB)
       return A > 0 ? smin(d, b, kF * A) : Math.min(d, b) }
@@ -2315,14 +2351,15 @@ const ISLANDS = (site) => {
     const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2, dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
     if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: srchBow(bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t), y1 - y0, t) })
     // (V50.19: the lens joins the sound's first bar as the islands join (lensJoin), where it is; its own SVG put away while
-    // the join draws it. Under the menu, and on a watch's page (its sign the watch), it goes in with its circle as before)
-    const bk = backK(t), wL = FLW.oS * (1 - ss(0, 0.25, bk)), qL = FLW.qL, lsc = mix(dL.sc, 1, wL), jl = FLW.jL
+    // the join draws it. Under the menu it goes in with its circle as before. V50.21: on a watch's page too, the watch
+    // (lensJoin draws the glyph at its back k))
+    const bk = backK(t), wL = FLW.oS, qL = FLW.qL, lsc = mix(dL.sc, 1, wL), jl = FLW.jL
     // (V50.14: «не нравится, как пропадает знак поиска»: the lens keeps its handle and lights up as the search opens)
     const sgA = t - sw0, sgN = sgA > 0 && sgA < 1 ? ss(0, 0.12, sgA) * (1 - ss(0.3, 1, sgA)) : 0
     // (V50.18: as the card opens the lens stays where it is, and its water with it: its circle went on into the card as the
     // water ran, and with the water's own slower clock the tail left the lens before the head was at the bar)
     const lcx = mix(dL.cx, g.lX0 + g.TD / 2, wL), lcy = mix(dL.cy, CY, wL), lS = (1 - 0.1 * tapK('sch')) * lsc, jOn = !!FLW.bar && qL > 0.002
-    let jd = ''; if (jOn && wL > 0.004) jd = lensJoin(jl, qL, R2(GX(lcx)), R2(GY(lcy) + GR.dy), lS * GSC * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1), FLW.bar, t)
+    let jd = ''; if (jOn && wL > 0.004) jd = lensJoin(jl, qL, R2(GX(lcx)), R2(GY(lcy) + GR.dy), lS * GSC * GR.sc * (GR.sq ? 1 - SBS * GR.sq : 1), FLW.bar, t, bk)
     else { jl.on = false; if (qL <= 0.002) jIdle(jl) }
     P('sch', lcx, lcy, { back: bk }, { sc: lS, op: pOp * mix(dL.so, jOn ? 0 : 1, wL), ng: sgN })
     flJoin('jL', jd, pOp * wL * gOp())
@@ -2449,15 +2486,19 @@ const ISLANDS = (site) => {
   const gG = (t) => { let v = S.green.v0; for (const [a, s] of S.green.L) v += s * (s > 0 ? ss(GGD, GGD + 0.45, t - a) : ss(0, 0.35, t - a)); return cl(v) }
   const bagLabel = () => `${S.bag.inBag ? 'Remove from bag' : 'Add to bag'} (${S.bag.n} in bag)`
   const favLabel = () => `${S.fav.on ? 'Remove from favourites' : 'Add to favourites'} (${S.fav.n} saved)`
-  // the bag: +1 drops a dot into it (gone as it lands), the badge rolls and turns green; −1 rolls it back to white
-  const bagGlyph = (t, x, y, hB, op) => { const B = S.bag, kr = swK(t, B.T + 0.32), cp = cl(kr * 2)
+  // the bag: +1 drops a dot into it (gone as it lands), the badge rolls its number
+  // (V50.20, the owner: «кружочек, он не всегда зеленый … или не всегда желтый, или оранжевый … где-то он меняется на белый
+  // цвет»: V50.19's badge was the accent only after a watch was added in this visit, white after a reload and after −1
+  // with others left (round 21's white badge, green for the moment of an add). Now it is the watch's colour whenever it
+  // shows; its neon lights as it first comes (the first watch in the bag) and is lit at once otherwise)
+  const bagGlyph = (t, x, y, hB, op) => { const B = S.bag, kr = swK(t, B.T + 0.32)
     const lift = TOUCH ? pressK('bag', t, 0.08, 0.12, 0.3) : 0, quiet = B.add && t - B.T > 0.1 && t - B.T < 1.2 ? 0 : 1
     P('bag', x, y, { hover: Math.max(hB, lift) * quiet, items: 0, add: B.add && t - B.T < 1.5 ? t - B.T : undefined }, { sc: 1 - 0.1 * tapK('bag'), op })
-    const A0 = acc(0, t), A1 = acc(1, t), A2 = acc(2, t), gr = S.green.v, g0 = B.green0, bg = mixc(g0 ? A0 : '#ffffff', gr ? A0 : '#ffffff', cp), hi = mixc(g0 ? A1 : '#ffffff', gr ? A1 : '#ffffff', cp), dk = mixc(g0 ? A2 : '#ffffff', gr ? A2 : '#ffffff', cp), fg = mixc(g0 ? '#ffffff' : '#000000', gr ? '#ffffff' : '#000000', cp), N0 = accN(0), nm = mixc(g0 ? N0 : '#ffffff', gr ? N0 : '#ffffff', cp)
-    const glB = gr ? (kr > 0 ? cl(1 - Math.exp(-2.2 * (t - B.T - 0.32 - TXT.dout))) : g0 ? 1 : 0) : g0 ? 1 - cp : 0
+    const A0 = acc(0, t), A1 = acc(1, t), A2 = acc(2, t), N0 = accN(0)
+    const glB = B.n0 > 0 || !B.add ? 1 : kr > 0 ? cl(1 - Math.exp(-2.2 * (t - B.T - 0.32 - TXT.dout))) : 0
     const vis = tgAt(S.visB, t), roll = B.n0 > 0 && B.n > 0, sA = roll ? String(B.n0) : String(B.n || B.n0), sB = roll ? String(B.n) : sA
-    accU(gr || g0 ? op * cl(vis) : 0); holeSet(ICO.bag.ic, Math.max(bw(sA), bw(sB)), cl(vis) * op * GR.op)
-    badge('bdB', x, y, sA, sB, B.T + 0.32, t, bg, fg, { op: op * cl(vis), sc: (0.5 + 0.5 * vis) * (1 + 0.25 * Math.max(0, pop(t - B.T - 0.3))), glow: glB, hi, dk, nm }) }
+    accU(op * cl(vis)); holeSet(ICO.bag.ic, Math.max(bw(sA), bw(sB)), cl(vis) * op * GR.op)
+    badge('bdB', x, y, sA, sB, B.T + 0.32, t, A0, '#ffffff', { op: op * cl(vis), sc: (0.5 + 0.5 * vis) * (1 + 0.25 * Math.max(0, pop(t - B.T - 0.3))), glow: glB, hi: A1, dk: A2, nm: N0 }) }
   // the heart: one beat as it fills (IC20's hover 0 → 1 swells it once), and stays full while the watch is a favourite; its badge rolls
   // (V50.12, the owner: «сердечко … при медленном скролле … то заполненное сердце, то нет … чтобы … плавно
   // заполнялось … пульсом … гибкими»: V50.11 put the heart full or empty at once as the row's watch changed (only a tap
@@ -3122,7 +3163,7 @@ const ISLANDS = (site) => {
   const doBag = (t) => { const ci = site.current(); if (ci < 0) return; const sl = site.watches[ci].slug, B = S.bag, was = bagSet.has(sl), n0 = bagSet.size
     if (was) bagSet.delete(sl); else bagSet.add(sl); save('vladyone-bag', bagSet)
     const open = wIsOpen(S.B, t); if (open || shown(S.B, t)) S.bSw = { T: t, title: ttl(B.add, B.n), trail: B.add ? '+1' : '−1' }
-    B.green0 = S.green.v; B.T = t; B.add = !was; B.n0 = n0; B.n = bagSet.size; B.inBag = !was; tgSet(S.green, !was, t)
+    B.T = t; B.add = !was; B.n0 = n0; B.n = bagSet.size; B.inBag = !was; tgSet(S.green, !was, t)
     tgSet(S.visB, B.n > 0, t + (B.n > 0 ? 0.3 : 0.1))
     const go = (tt) => { wOpenUntil(S.B, tt, tt + BH()); bump(tt + BH()) }
     if (open) go(t)
@@ -49193,7 +49234,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.19", () => ni.report()) : null;
+  Os = ni ? new CC("V50.21", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
