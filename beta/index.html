@@ -911,15 +911,13 @@ const ISLANDS = (site) => {
   const s5 = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10) }
   // past 1 the slope eases from 1 toward 0 (no more than a past 1), smooth at 1
   const sKn = (s, a) => (s > 1 ? 1 + a * Math.tanh((s - 1) / a) : s)
-  const oS = (x, f, z) => !(x > 0) ? 0 : x >= OE ? 1 : 1 + (sp(x, TAU * f, z) - 1) * (1 - s5((x - (OE - OW)) / OW))
-  // one opening x s ago: its middles (M) and its corners (C); one closing the same (V50.6's eased curve, kept)
-  const oM = (x, z = OZ) => oS(x, OF * OFM, z), oC = (x, z = OZ) => oS(x, OF, z)
+  // (an opening's corners ride OF, its middles OF·OFM; a closing's corners CF, its middles CF·CFM: sB, winQ below)
   // (V50.12, the owner: «когда закрываются островки, тоже такой должен импульс … чуть-чуть сожмётся, и потом тетива …
   // любые островки … не резко, но и не медленно … а то оно просто становится на место»: V50.6's eased closing landed
   // and stopped. A closing now goes on a spring of its own, as the opening does: the corners CF Hz, damping CZ (half way
   // in 0.23 s, ~1 % past their place, so the glass comes in a little under its size), the middles of the sides CFM
   // slower and softer (CZM), so they arrive last and go past the corners, the sides drawn in, then twang back; all laid to
-  // rest by CE as oS does (position, speed and acceleration ending together))
+  // rest by CE as the opening does (position, speed and acceleration ending together))
   // (V50.17, the owner: «когда закрываются вот эти островки все, есть такая прыгучесть у них должна быть … Но в меру»:
   // 1.1 % past closed was not seen. The corners now damped 0.66 (6.3 % of the way past, at 0.63 s), the middles 0.56
   // (12 %), one twang back, at rest by CE 1.5 s (settled within 0.2 % at 1.25 s, was 1.15); half way as fast, 0.21 s. On
@@ -932,7 +930,7 @@ const ISLANDS = (site) => {
   // search's field now closes on SCF Hz (half way in ~0.33 s), so its end runs back over the island's things one after
   // another again, the opening run backwards, and they follow it home)
   const SCF = 0.74
-  const cC = (x, f = CF) => cS(x - 0.06 * MCL, f, CZ), cM = (x, f = CF) => cS(x - 0.06 * MCL, f * CFM, CZM)
+  const cC = (x, f = CF) => cS(x - 0.06 * MCL, f, CZ)
   // (the intro keeps V50.6's wobble, 3.5 Hz: the owner saw it in that video)
   const JP = 0.1
   const YgI = (x) => x > 0 && x < 1 ? -(x / JP) * Math.exp(1 - x / JP) * Math.sin(TAU * 3.5 * x) : 0
@@ -982,7 +980,14 @@ const ISLANDS = (site) => {
   const wOpen = (w, t) => { if (wOn(w)) return false; w.L.push([t, Infinity]); return true }
   const wClose = (w, t) => { const l = w.L[w.L.length - 1]; if (!l || l[1] !== Infinity) return false; l[1] = Math.max(t, l[0] + 1e-3); return true }
   // (a window whose close has long settled adds nothing: it goes; the last one stays for the words)
-  const wPrune = (w, t) => { while (w.L.length > 1 && w.L[0][1] < t - 4) w.L.shift() }
+  // (V50.24: the windows now a chain, one goes only from where the shape was at rest: a closing settled before the next
+  // opening; dropped while the shape still swung, the next frame would start it from rest, a jump)
+  const wPrune = (w, t) => { const L = w.L; let k = 0
+    for (let i = 1; i < L.length; i++) if (L[i - 1][1] < t - 4 && L[i][0] - L[i - 1][1] >= 0.06 * MCL + CE) k = i
+    if (k) L.splice(0, k) }
+  // (the windows read only as the sum (win: the hovers, the heart's, the menu's highlight) need no cut from rest: a
+  // hover in and out with gaps under 1.55 s would keep every window, two springs each a call, the audit)
+  const wPruneS = (w, t) => { while (w.L.length > 1 && w.L[0][1] < t - 4) w.L.shift() }
   const win = (w, t) => { let v = 0; for (const [a, b] of w.L) v += spE(t - a) - spC(t - b); return Math.max(0, v) }
   // (the shapes' windows on the opening spring and the closing curve: the corners' value, or the middles' while MID is
   // set: bend() below)
@@ -991,10 +996,33 @@ const ISLANDS = (site) => {
   // close runs on the same springs damped to 0.98, so it lands with no speed left instead of being cut off at 0 while
   // still moving, V50.12's audit; the shapes that rest at a size of their own keep the squeeze)
   let NU = false
-  const cC1 = (x, f = CF) => cS(x - 0.06 * MCL, f, 0.98), cM1 = (x, f = CF) => cS(x - 0.06 * MCL, f * CFM, 0.98)
-  const winQ = (w, t, pre = 0) => { let v = 0; const z = w.z || OZ, f = w.cf || CF
-    for (const [a, b] of w.L) v += MID ? oM(t - a - pre, z) - (NU ? cM1 : cM)(t - b, f) : oC(t - a - pre, z) - (NU ? cC1 : cC)(t - b, f)
-    return v }
+  // (V50.24, the owner: «плашка … подергивается … даже если она не до конца вырубилась, если мы нажали кнопку … она
+  // должна плавно просто остановиться»): a window was the sum of its openings' and closings' springs, each from rest. That
+  // holds for one spring only: the opening's and the closing's differ, so the card closed while it still opened swung
+  // three times (closed 0.05 s in: 11.9 % → −8.6 % → +4.7 % → 0) or came back out once it had all but gone (0.2 s in:
+  // 0.9 % → 2.4 % → 0). The window is now a chain: each opening and closing takes the shape on from where it is and at
+  // the speed it has (sB: the spring's step and its two free motions, from off its place and from a start at speed), so a
+  // close taken early turns it once and lands; a window left to settle gives what the sum gave (to 4e-16)
+  const wB = [0, 0, 0], wQ = { x: 0, v: 0, e: 0, T: 0, op: 0 }
+  const sB = (x, f, z, E, Wd) => { const o = wB; if (!(x > 0)) { o[0] = o[1] = o[2] = 0; return o } if (x >= E) { o[0] = 1; o[1] = o[2] = 0; return o }
+    const w = TAU * f, sg = z * w, wd = w * Math.sqrt(1 - z * z), ex = Math.exp(-sg * x), c = Math.cos(wd * x), sn = Math.sin(wd * x), k = w * w / wd * ex
+    const p = 1 - ex * (c + sg / wd * sn), p1 = k * sn, p2 = k * (wd * c - sg * sn), u = (x - (E - Wd)) / Wd
+    let m = 0, m1 = 0, m2 = 0; if (u > 0) { m = s5(u); m1 = 30 * u * u * (1 - u) * (1 - u) / Wd; m2 = 60 * u * (1 - u) * (1 - 2 * u) / (Wd * Wd) }
+    o[0] = 1 + (p - 1) * (1 - m); o[1] = p1 * (1 - m) - (p - 1) * m1; o[2] = p2 * (1 - m) - 2 * p1 * m1 - (p - 1) * m2; return o }
+  // (the shape carried to te on the spring it was on, then on towards Tn: up an opening, down a closing)
+  const wEv = (te, Tn, up, oF, cF, z, cZ) => { const q = wQ
+    if (q.op && te > q.e) { const u = q.op > 0, sF = u ? oF : cF, o = sB(te - q.e, sF, u ? z : cZ, u ? OE : CE, u ? OW : CW), W2 = TAU * TAU * sF * sF, d = q.x - q.T
+      q.x = q.T + d * (1 - o[0]) + q.v * o[1] / W2; q.v = -d * o[1] + q.v * o[2] / W2 }
+    q.e = te; q.T = Tn; q.op = up }
+  // (V50.24: on the phone the search's field closes as damped as it opens (w.pz, its middles in the same measure). Its
+  // 290 px came in at CZ's speed, 2.9 px a frame, onto a squeeze of at most 8 % of the 48 px circle (knee, lwP): it
+  // stopped in two frames and stood squeezed 0.6 s; now it lands at 0.2 px a frame² as deep, 3.5 px, and stands 0.3 s)
+  const winQ = (w, t, pre = 0) => { const z = w.z || OZ, f = w.cf || CF, oF = MID ? OF * OFM : OF, cF = MID ? f * CFM : f, cZ = NU ? 0.98 : (MID ? CZM : CZ) * (PH && w.pz ? w.pz / CZ : 1), q = wQ, dl = 0.06 * MCL
+    q.x = 0; q.v = 0; q.e = -Infinity; q.T = 0; q.op = 0
+    for (const l of w.L) { const ta = Math.max(l[0] + pre, q.e); if (ta > t) break; wEv(ta, q.T + 1, 1, oF, cF, z, cZ)
+      const tb = Math.max(l[1] + dl, q.e); if (tb > t) break; wEv(tb, q.T - 1, -1, oF, cF, z, cZ) }
+    if (q.op) wEv(t, q.T, q.op, oF, cF, z, cZ)
+    return q.x }
   const winS = (w, t, pre = 0) => { NU = true; const v = Math.max(0, winQ(w, t, pre)); NU = false; return v }
   const winE = (w, t, pre = 0) => { const v = winQ(w, t, pre); return [v, v, v, v] }
   const winM = winQ
@@ -1021,11 +1049,18 @@ const ISLANDS = (site) => {
   // the drawn grid: half pixels at rest (crisp rims, signs and words); while the islands move an eighth, so a spring's slow
   // settle glides instead of stepping 0.5 px with pauses (V50.3, the owner: «без микростопов»); the frame after the last
   // move is drawn again on the half pixels (fine, frame()). H2: the layout's own constants, always on the half pixel.
-  // "Move" is what the grid itself sees: the sum of the values it rounds (RAW, NC of them) changed since the last frame drawn
-  // on the same grid (mv); the pointer's bump and the neon are not moves (they never shift a rim or a word), so a pointer
-  // gliding along a rim at rest does not flip the grid 2 / 8 every other frame (the review of V50.3)
-  let SG = 2, fine = false, RAW = 0, NC = 0, RAWp = NaN, NCp = -1, SGp = 2, mv = false
-  const S2 = (v) => { RAW += v * (1 + (NC++ % 7) * 1e-3); return Math.round(v * SG) / SG }, R2 = (v) => Math.round(v * SG) / SG, H2 = (v) => Math.round(v * 2) / 2
+  // "Move" is what the grid itself sees: a value it rounds (RV, NC of them) changed by more than 1e-3 px since the last frame
+  // drawn on the same grid (mv); the pointer's bump and the neon are not moves (they never shift a rim or a word), so a
+  // pointer gliding along a rim at rest does not flip the grid 2 / 8 every other frame (the review of V50.3)
+  // (V50.24, the owner: «Поищи микростопы … в этих островках, при открытии, закрытии»: V50.3 – V50.23 summed the values,
+  // each × 1 + 0.001·k; a shape growing alike on both sides (the heart's, the bag's and the dots' beat on the phone's foot)
+  // moves its left and right, its top and bottom, by as much the other way, and the sum moved by ~0.003 of it: under the
+  // 1e-3 bar until ~0.3 px a frame. The heart's beat went back to the half pixels on its 3rd frame: 0.5 px steps held
+  // 2–5 frames each over its 0.3 s. Each value is now set against its own of the frame before)
+  let SG = 2, fine = false, NC = 0, NCp = -1, SGp = 2, mv = false, RM = false, RV = new Float64Array(512), RVp = new Float64Array(512)
+  const S2 = (v) => { if (NC >= RV.length) { const a = new Float64Array(2 * RV.length), b = new Float64Array(2 * RV.length); a.set(RV); b.set(RVp); RV = a; RVp = b }
+    if (!RM && !(Math.abs(v - RVp[NC]) <= 1e-3)) RM = true
+    RV[NC++] = v; return Math.round(v * SG) / SG }, R2 = (v) => Math.round(v * SG) / SG, H2 = (v) => Math.round(v * 2) / 2
   // toggles (mute, night, pause): the glyph's spring summed over the turns, from the state before the first
   const Tg = (v) => ({ v0: v ? 1 : 0, v: !!v, L: [] })
   const tgSet = (g, v, t) => { if (!!v === g.v) return false; g.v = !!v; g.L.push([t, v ? 1 : -1]); return true }
@@ -1358,6 +1393,7 @@ const ISLANDS = (site) => {
     mute: Tg(true), night: Tg(false), pause: Tg(false), favG: Tg(false), visB: Tg(false), visF: Tg(false), hasQ: Tg(false), green: Tg(false), back: Tg(false),
     hiY: Sv(0), resH: Sv(0), kicks: [], press: {}, pressP: {}, drag: null, dragA: -1e9, dragB: -1e9, muteT: -1e9, leaveT: null,
     bag: { T: -1e9, add: true, n0: 0, n: 0, inBag: false }, fav: { T: -1e9, add: true, n0: 0, n: 0, on: false }, nSw: null, bSw: null, hover: {}, later: [], acctTouch: false }
+  S.srch.pz = S.srch.z   // (the phone's search field closes as damped as it opens: winQ)
   const wIsOpen = (w, t) => { const l = w.L[w.L.length - 1]; return !!l && t < l[1] }
   // open (or keep open) until `until`
   // (opened again before its close has moved the shape (its corners start 0.06 of MCL after it): the close is taken back,
@@ -1373,12 +1409,12 @@ const ISLANDS = (site) => {
   // damping RUB.Z): it trails the finger a little, wobbles when the finger stops and twangs back past rest when let go,
   // from wherever it was and at the speed it had. P > 0: pulled right, px. Integrated once a frame (rubStep); the other
   // moments of the frame (the speed stretch's ±DH) carry it on at its speed ----
-  const RUB = PSP.RUB, RS = { p: 0, v: 0, t: 0, fx: 0, fv: 0, on: false, busy: false }
+  const RUB = PSP.RUB, RS = { p: 0, v: 0, t: 0, fx: 0, fv: 0, on: false, busy: false, sd: 1 }
   // (V50.6, the bowstring: the middles of the card's sides lead their ends by RUBL s of their speed as it stretches,
   // wobbles and twangs back)
-  const RUBL = 0.02
+  const RUBL = 0.02, RUBS = 0.14
   const band = (e, D) => e <= 0 || D <= 0 ? 0 : D * (1 - 1 / (1 + RUB.C * e / D))
-  const rubStep = (t, dt) => { const g = G; let T = 0
+  const rubStep = (t, dt) => { const g = G, r0 = RS.p === 0 && RS.v === 0; let T = 0
     if (S.drag) { const x = S.drag.x
       if (!RS.on) { RS.on = true; RS.fx = x; RS.fv = 0 }
       if (dt > 0) { RS.fv += ((x - RS.fx) / dt - RS.fv) * (1 - Math.exp(-dt / 0.06)); RS.fx = x }
@@ -1387,6 +1423,10 @@ const ISLANDS = (site) => {
     const w = TAU * RUB.HZ, n = Math.max(1, Math.ceil(dt * 240)), h = dt / n
     for (let i = 0; i < n; i++) { RS.v += (w * w * (T - RS.p) - 2 * RUB.Z * w * RS.v) * h; RS.p += RS.v * h }
     if (!S.drag && Math.abs(RS.p) < 0.01 && Math.abs(RS.v) < 0.05) { RS.p = 0; RS.v = 0 }
+    // (a pull from rest takes its side at once: the last twang left sd part way, so the side that should stay moved; the
+    // audit: 1.6–2.6 px on the desk, the left side for a first pull past the left end)
+    if (r0 && T !== 0) RS.sd = T > 0 ? 1 : 0
+    else if (dt > 0 && RS.p !== 0) RS.sd += ((RS.p > 0 ? 1 : 0) - RS.sd) * (1 - Math.exp(-dt / RUBS))
     RS.t = t; RS.busy = !!S.drag || RS.p !== 0 || RS.v !== 0 }
   const rub = (t) => RS.p + RS.v * (t - RS.t)
   // ---- (V50.11, the owner: «эта плашка, которая тянется, если мы её тянем, или нажимаем на любое место, она не
@@ -1437,12 +1477,25 @@ const ISLANDS = (site) => {
     const kE = kqE.map((v) => Math.max(0, v)), aE = nqE.map((v, i) => Math.max(0, v) + Math.max(0, bqE[i]))
     let x0 = g.iX0 - 2.5 * hb - 6 * th, x1 = g.iX1 + 2.5 * hb + 6 * th, y0 = g.yT - 1.5 * hb + 2 * th, y1 = g.yB + 1.5 * hb - 2 * th, r = g.R
     if (a > 0.001 || Math.max(...aE) > 0.001) { x0 = mix(x0, g.cX0, aE[0]); x1 = mix(x1, g.cX1, aE[2]); y0 = mix(y0, AA.y0, aE[1]); y1 = mix(y1, AA.y1, aE[3]); r = mix(g.R, AA.r, cl(a)) }
-    // (the rubber: the side pulled goes out by P, the other follows it by 0.15 P; the card thins a little as it stretches)
-    const P = rub(t), eR = P > 0 ? P : 0.15 * P, eL = P < 0 ? P : 0.15 * P, thin = 0.12 * Math.abs(P)
+    // (the rubber: the side pulled goes out by P, the other follows it by 0.15 P; the card thins a little as it stretches.
+    // V50.24, the owner: «рывки у нее в конце … если тянуть ее»: let go, the card twangs back past its place, and as P went
+    // through 0 the side pulled stopped in a frame (1.4 px a frame → 0.1) and the other jumped out 1.1 px, the two swapped
+    // at once. Which side is the pulled one now passes over in time (RS.sd, RUBS s), so each side keeps its speed through 0
+    // and hands the swing on, and the thinning with it. RUBS 0.14 s, a third of the twang's swing (1/2.3 s): by its far
+    // end the two sides share it and the card swings as one; at 0.08 the desk's wide card (36 px of room, the phone's 14)
+    // still stopped its side harder than the rubber pulls it when let go, 1.1 px a frame² to its 0.9)
+    const P = rub(t), sd = RS.sd, eR = (0.15 + 0.85 * sd) * P, eL = (1 - 0.85 * sd) * P, aP = (2 * sd - 1) * P, thin = 0.12 * aP
     x0 = mix(x0, g.cX0 + eL, kE[0]); x1 = mix(x1, g.cX1 + eR, kE[2]); y0 = mix(y0, g.c6.y0 + thin, kE[1]); y1 = mix(y1, g.c6.y1 - thin, kE[3]); r = mix(r, g.c6.r, cl(k))
-    const W0 = g.iX1 - g.iX0, pin = (q, dw, dh) => { const e = q.map((v) => Math.max(0, -v)); x0 += knee(e[0] * dw, W0) / 2; x1 -= knee(e[2] * dw, W0) / 2; y0 += knee(e[1] * dh, g.D) / 2; y1 -= knee(e[3] * dh, g.D) / 2 }
-    pin(kqE, g.cX1 - g.cX0 - W0, g.c6.y1 - g.c6.y0 - g.D); pin(nqE, g.cX1 - g.cX0 - W0, g.A6.theme.y1 - g.A6.theme.y0 - g.D); pin(bqE, g.cX1 - g.cX0 - W0, g.A6.bag.y1 - g.A6.bag.y0 - g.D)
-    return { g: [x0, y0, x1, y1], r, k, a, aN, aB, AA, kE, aE, hb, th, P, eR, eL } }
+    // (past closed the island comes in a little and springs back, at most 8 % of its width and height (knee). V50.24: each
+    // side goes on past its place as it came, so far as it had moved on the way out (its share of the squeeze): the card
+    // grows down, and its top, all but still while it closed, jumped into the squeeze at half the card's speed as the
+    // window went past 0, the bottom halved its speed there, a twitch at the end of every close; a side that moved as the
+    // other gets what it got before)
+    const W0 = g.iX1 - g.iX0, sq = (e, s, o, d) => { const a = Math.abs(s), b = a + Math.abs(o); return e > 0 && a > 1e-6 ? Math.sign(s) * knee(e * a, d * a / b) : 0 }
+    const pin = (q, B0, B1, Y0, Y1) => { const sL = g.iX0 - B0, sR = B1 - g.iX1, sT = g.yT - Y0, sB = Y1 - g.yB
+      x0 += sq(-q[0], sL, sR, W0); x1 -= sq(-q[2], sR, sL, W0); y0 += sq(-q[1], sT, sB, g.D); y1 -= sq(-q[3], sB, sT, g.D) }
+    pin(kqE, g.cX0, g.cX1, g.c6.y0, g.c6.y1); pin(nqE, g.cX0, g.cX1, g.A6.theme.y0, g.A6.theme.y1); pin(bqE, g.cX0, g.cX1, g.A6.bag.y0, g.A6.bag.y1)
+    return { g: [x0, y0, x1, y1], r, k, a, aN, aB, AA, kE, aE, hb, th, P, sd, aP, eR, eL } }
   const lwG = (t) => { const g = G, kM = winS(S.menu, t), kq = PH ? 0 : winQ(S.srch, t), kXc = cl(Math.max(kM, kq))
     const lwl = mix(g.lWk('MENU', kXc), g.lWk('CLOSE', kXc), cl(kM))
     return kq >= 0 ? lwl + (g.SRCH_W - lwl) * kq : lwl - knee(-kq * (g.SRCH_W - lwl), lwl) }
@@ -1587,7 +1640,7 @@ const ISLANDS = (site) => {
   // (V50.12, the owner: «островки … должны же … пульсировать в конце, когда они появляются. Не просто, что они появились,
   // и все, они тоже должны какие-то гибкие быть»: V50.11 grew them on an ease that stopped. They grow on a spring now, as
   // fast (half way at 0.2 of the 0.95 s), ~4 % past their size at 0.55 and a little back under it, laid to rest by GSE with
-  // the smootherstep oS uses; the middles of the sides a touch quicker and softer, so the glass bulges once as it swells.
+  // the smootherstep the openings use; the middles of the sides a touch quicker and softer, so the glass bulges once as it swells.
   // What the glass holds swells with it (the group's scale))
   const GF = 1.1, GZ = 0.62, GFM = 1.08, GZM = 0.56, GSE = 1.55, GSW = 0.45
   const gS = (x, f, z) => !(x > 0) ? 0 : x >= GSE ? 1 : 1 + (sp(x, TAU * f, z) - 1) * (1 - s5((x - (GSE - GSW)) / GSW))
@@ -1679,7 +1732,7 @@ const ISLANDS = (site) => {
     full(t, dt); return true }
   const full = (t, dt) => {
     if (dirty || !G) relayout()
-    SG = (mv && (movingCore(t) || SB.busy)) || S.drag || RS.busy ? 8 : 2; fine = SG === 8; RAW = 0; NC = 0
+    SG = (mv && (movingCore(t) || SB.busy)) || S.drag || RS.busy ? 8 : 2; fine = SG === 8; RM = false; NC = 0
     FR++; NE.length = 0; DANCE.length = 0; perp = false; HITP = HITS; HITS = []; SHP = []; ACS.u = false
     sync(t); hovers(t)
     for (let i = S.later.length - 1; i >= 0; i--) if (t >= S.later[i][0]) { const f = S.later[i][1]; S.later.splice(i, 1); f(t) }
@@ -1704,7 +1757,7 @@ const ISLANDS = (site) => {
     const big = Math.max(kc, ac)
     // (its bend: the card's or a notice's cushion on the way, the rubber's bowstring)
     const iBow = big > 0.001 || IG.k + IG.a > 0.001 || wMid(S.card, t, PRE) + wMid(S.N, t, PRE) + wMid(S.B, t, PRE) > 0.001 ? bend((q) => islG(q).g, t) : null
-    if (iBow && RS.busy) { const v = RS.v * kc * RUBL; iBow[2] += (IG.P > 0 ? 1 : 0.15) * v; iBow[0] -= (IG.P < 0 ? 1 : 0.15) * v }
+    if (iBow && RS.busy) { const v = RS.v * kc * RUBL; iBow[2] += (0.15 + 0.85 * IG.sd) * v; iBow[0] -= (1 - 0.85 * IG.sd) * v }
     // ---- V50.6 the liquid on the phone's top row (one body, gid 1): the card's edge, reaching a circle, joins it (the neck)
     // and draws it in (mL, mR: the circle shrinks into the card on its own spring, its sign goes with it), and gives it back
     // as the card leaves: the circle comes out of the edge, the neck stretches and lets go, the drop swells once and settles.
@@ -1841,7 +1894,7 @@ const ISLANDS = (site) => {
         TX(C, 'c.sub', q.s, RX(cX0 + MC), RY(c6.sY), { op: c.op * q.op, dy: q.dy }, { c: q.s === 'SOUND OFF' ? ORANGE : SEC }) }
       // the slider: a hairline track, a white fill and a white dot; under the finger they thicken; pulled past an end the
       // track stretches with the card like a rubber band and thins, then springs back with it
-      const sq = cl(Math.abs(IG.P) / 12), thk = mix(2.5, 4.5, dk) * (1 - 0.3 * sq), kd = mix(9, 12, dk) * (1 - 0.15 * sq), nS0 = String(Math.round(100 * lv)), rm = muted ? swK(t, TM) : 1 - swK(t, TM)
+      const sq = cl(IG.aP / 12), thk = mix(2.5, 4.5, dk) * (1 - 0.3 * sq), kd = mix(9, 12, dk) * (1 - 0.15 * sq), nS0 = String(Math.round(100 * lv)), rm = muted ? swK(t, TM) : 1 - swK(t, TM)
       const tEnd = RX(c6.nR - mix(muted || t < TM + TXT.dout + TXT.din ? odoW(nS0) : odoWv(nd), odoW('0'), rm) - GG) + IG.eR, sx0 = RX(c6.sx0) + IG.eL, sx1 = RX(c6.sx1) + IG.eR, X = mix(sx0 + 4.5, sx1 - 4.5, fl), ty = RY(c6.sy)
       PC('meter', RX(c6.s0) + IG.eL, ty, { play: 0, level: fl, mute: m }, { op: c.op })
       box(C, 'c.track', sx0, ty - thk / 2, tEnd - sx0, thk, { r: F2(thk) + 'px', bg: 'rgba(255,255,255,.24)', a: 0.24 }, { op: c.op })
@@ -2411,17 +2464,27 @@ const ISLANDS = (site) => {
     if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
     put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
     NE.push({ o: V, kind: 'join', col: '#fff', op, box: bx || [0, 0, 0, 0], ig: 0, own: g * V.f, nh: true }) }
+  const DQ = 0.15
   const phoneBars = (t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
     // (a circle drawn into the card: m of the way in, it is (1 − m) of its size, its centre m·0.6 of its diameter inward; drawn
-    // back out (m < 0), it swells past its size once; its sign shrinks to half and is gone at 0.6)
-    const drop = (m, cx0, dir) => { const q = Math.max(m, -0.15), rr = g.TD / 2 * (1 - q); return { q, rr, cx: cx0 + dir * Math.max(q, 0) * 0.6 * g.TD, cy: CY + 4 * Math.max(q, 0), so: 1 - ss(0, 0.6, q), sc: 1 - 0.5 * q } }
+    // back out (m < 0), it swells past its size once; its sign shrinks to half and is gone at 0.6.
+    // V50.24, the owner: «Поищи микростопы … в этих островках, при открытии, закрытии»: the centre came out with the drop and
+    // stood still at its place (m = 0) as the drop went on out and swelled, so the drop's edge lost more than half its speed
+    // in a frame there, the phone's search and account islands coming out of the sound card, the theme's and the bag's (3.5 →
+    // 1.25 px a frame). It now goes on past its place as it came and stops on the way, at most DQ/2 of its way in past it
+    // (2.2 px on the phone); and the swell's far end, −DQ, is reached softly, no longer cut off where the drop was)
+    const drop = (m, cx0, dir) => { const q = m >= -0.1 ? m : -0.1 - (DQ - 0.1) * Math.tanh((-0.1 - m) / (DQ - 0.1)), rr = g.TD / 2 * (1 - q)
+      const qc = q >= 0 ? q : q > -DQ ? q + q * q / (2 * DQ) : -DQ / 2
+      return { q, rr, cx: cx0 + dir * qc * 0.6 * g.TD, cy: CY + 4 * qc, so: 1 - ss(0, 0.6, q), sc: 1 - 0.5 * q } }
     GR = gi(t, 0, -1, g.lX0 + g.TD / 2, CY)
     const lg = strB([g.lX0, y0, g.lX0 + lwP(t), y1], [g.lX0, y0, g.lX0 + lwP(t + DH), y1], [g.lX0, y0, g.lX0 + lwP(t - DH), y1]).map(S2)
     const dL = drop(LQ.mL, g.lX0 + g.TD / 2, 1), kL = Math.max(LQ.kL, LQ.kI), gL = kL > 0 || LQ.gI ? 1 : 0
     // (the field over its drop: while the drop is out (drawn into the card, or swelling back out of it) the field's left end
     // is the drop and its right end where the field reaches, the drop's at least; one shape, no step where the drop settles.
     // Before, a search opened in the second the drop was settling stayed a circle, then jumped to the field)
-    const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2, dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
+    // (V50.24: the field's end goes on out with the drop's centre as it passes its place, so that at rest the two ends are
+    // one and the drop's right edge keeps its speed: it slows from going in and turns out as the drop swells, no step)
+    const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2 + Math.min(dL.cx - g.lX0 - g.TD / 2, 0), dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
     if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: srchBow(bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t), y1 - y0, t) })
     // (V50.19: the lens joins the sound's first bar as the islands join (lensJoin), where it is; its own SVG put away while
     // the join draws it. Under the menu it goes in with its circle as before. V50.21: on a watch's page too, the watch
@@ -3156,11 +3219,12 @@ const ISLANDS = (site) => {
       return { id: s.id, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, r: s.r, op: s.op, bevel: mix(12, 32, k), pull: mix(12, 24, k), bump: s.op > 0.5 ? bumpOf(s, dt) : null, mk: s.mk, gid: s.gid, bow: s.bow } })
     neon(t, dt); sweep(); frost()
     if (!S.drag && S.leaveT !== null && t - S.leaveT > 1.2) closeCard(t)
-    for (const w of [S.card, S.N, S.B, S.menu, S.srch, S.res, S.acct, S.hov, S.dhov, S.heartH, S.hiW]) wPrune(w, t)
+    for (const w of [S.card, S.N, S.B, S.menu, S.srch, S.res, S.acct]) wPrune(w, t)
+    for (const w of [S.hov, S.dhov, S.heartH, S.hiW]) wPruneS(w, t)
     for (const q of [S.mute, S.night, S.pause, S.favG, S.visB, S.visF, S.hasQ, S.green, S.back]) tgPrune(q, t)
     svPrune(S.hiY, t); svPrune(S.resH, t); while (S.kicks.length && S.kicks[0] < t - 4) S.kicks.shift()
-    if (SG === SGp) mv = NC !== NCp || Math.abs(RAW - RAWp) > 1e-3   // a frame on a new grid differs by the grid alone: mv holds
-    RAWp = RAW; NCp = NC; SGp = SG }
+    if (SG === SGp) mv = NC !== NCp || RM   // a frame on a new grid differs by the grid alone: mv holds
+    { const q = RVp; RVp = RV; RV = q } NCp = NC; SGp = SG }
 
   // =====================================================================================================================
   // The site's state into the toggles; the pointer into the hover windows
@@ -49311,7 +49375,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.23", () => ni.report()) : null;
+  Os = ni ? new CC("V50.24", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
