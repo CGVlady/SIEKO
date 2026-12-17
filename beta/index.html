@@ -1768,14 +1768,14 @@ const ISLANDS = (site) => {
       // from a notice, and held a stream of water still over the bag's notice opened from the card)
       const open = wIsOpen(S.card, t) || wIsOpen(S.N, t) || wIsOpen(S.B, t)
       // (back to the phone's layout (from the computer's, where none of this is drawn): where it is now, no pour played)
-      if (!FLW.ph) { FLW.ph = true; FLW.tL = FLW.qL = FLW.pL = qL; FLW.tR = FLW.qR = FLW.pR = qR; FLW.sL = FLEi(qL); FLW.sR = FLEi(qR) }
-      // (closing, the joins come apart from the tap on their own clock (FLD[1]): held back to the sign's way, the lens stayed
-      // in the bar for 7 frames, came out in 3 and its neck snapped 2 later as the bar left)
+      if (!FLW.ph) { FLW.ph = true; FLW.tL = FLW.qL = FLW.pL = qL; FLW.tR = FLW.qR = FLW.pR = qR; FLW.sR = FLEi(qR) }
+      // (closing, the joins come apart from the tap on their own clock (FLD[1], the lens's flL): held back to the sign's way,
+      // the lens stayed in the bar for 7 frames, came out in 3 and its neck snapped 2 later as the bar left)
       FLW.tL = open ? Math.max(FLW.tL, qL) : 0
       FLW.tR = open ? Math.max(FLW.tR, qR) : 0
-      // (V50.18: the water follows the sign on its own eased clock (flF), never ahead of it)
-      FLW.sL = flF(FLW.sL, FLW.tL, ldt); FLW.qL = FLE(FLW.sL); FLW.sR = flF(FLW.sR, FLW.tR, ldt); FLW.qR = FLE(FLW.sR)
-      if (FLW.sL !== FLEi(FLW.tL) || FLW.sR !== FLEi(FLW.tR)) liqBusy = true   // (its own clock: drawn until it is with the sign)
+      // (V50.18: the water follows the sign on its own clock, never ahead of it: the photo's eased (flF), the lens's flL (V50.23))
+      FLW.qL = flL(FLW.qL, FLW.tL, ldt); FLW.sR = flF(FLW.sR, FLW.tR, ldt); FLW.qR = FLE(FLW.sR)
+      if (FLW.qL !== FLW.tL || FLW.sR !== FLEi(FLW.tR)) liqBusy = true   // (its own clock: drawn until it is with the sign)
       // (V50.22: each join's neon, NJ, on its own clock from the frames its water moved)
       { const njS = (k, mv) => { if (mv) { FLW[k + 'h'] = NJ.hold; FLW[k] = Math.min(1, (FLW[k] || 0) + ldt / NJ.up) } else if (FLW[k + 'h'] > 0) FLW[k + 'h'] -= ldt; else FLW[k] = Math.max(0, (FLW[k] || 0) - ldt / NJ.dn)
           const e = FLW[k]; return NJ.pk * e * e * (3 - 2 * e) }
@@ -1787,7 +1787,7 @@ const ISLANDS = (site) => {
       if (FLW.qR >= FLBQ && FLW.pR < FLBQ) FLW.bT = t
       if (FLW.qR >= FLJQ && FLW.pR < FLJQ) FLW.jT = t
       if ((FLW.qR >= VNQ[0] && FLW.pR < VNQ[0]) || (FLW.qR <= VNQ[1] && FLW.pR > VNQ[1])) FLW.vT = t
-      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = FLW.tL = FLW.tR = FLW.sL = FLW.sR = 0; FLW.ph = false; FLW.ngL = FLW.ngR = FLW.nL = FLW.nR = 0 }
+      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = FLW.tL = FLW.tR = FLW.sR = 0; FLW.ph = false; FLW.ngL = FLW.ngR = FLW.nL = FLW.nR = 0 }
     if (sfF) sx = mix(sx, SF.cx, eio(SF.md))
     FLW.oS = opS; FLW.oT = opT
     // (V50.17: the sound's bars drink the water, a wave through the four from the first; the moon takes a beat of its own)
@@ -2043,8 +2043,8 @@ const ISLANDS = (site) => {
   // (V50.19: no water now: the two join as the islands do (lensJoin, photoJoin below), qL and qR their clocks. FLW.bar the
   // first bar where it is drawn, pp the moon's reach (its point and way, units) for its next frame, dp the photo's drop
   // (px) for the sun's threads; jL, jR the two joins' own states)
-  const FLW = { oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, ph: false, th: false, vT: -1e9, tL: 0, tR: 0, sL: 0, sR: 0, bar: null, pp: null, dp: null,
-    jL: { on: false, jn: false, sT: -1e9, sL: 0, A: 0, pJ: 0 }, jR: { on: false, jn: false, sT: -1e9, sL: 0, A: 0, pJ: 0, ah: false, ax: 0, ay: 0, cx: 0, cy: 0, rd: 0 } }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.85
+  const FLW = { oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, ph: false, th: false, vT: -1e9, tL: 0, tR: 0, sR: 0, bar: null, pp: null, dp: null,
+    jL: { on: false, jn: false, sT: -1e9, sL: 0, rv: false, A: 0, pJ: 0 }, jR: { on: false, jn: false, sT: -1e9, sL: 0, rv: false, A: 0, pJ: 0, ah: false, ax: 0, ay: 0, cx: 0, cy: 0, rd: 0 } }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.85
   const FB = { x: 0, y: 0, rw: 0, hy: 0 }, FPP = [0, 0, 0, 0], FDP = [0, 0, 0], JO = new Float64Array(256), JOB = new Float64Array(256)
   const GXi = (X) => GR.sc === 1 ? X : GR.cx + (X - GR.cx) / GR.sc, GYi = (Y) => GR.sc === 1 ? Y : GR.cy + (Y - GR.cy) / GR.sc
   // (V50.18, the owner: «когда они объединяются со значком музыки и поиск, как-то получается очень быстро … Надо это все
@@ -2056,9 +2056,22 @@ const ISLANDS = (site) => {
   // (V50.19: the joins on it, 0.75 s opening (as long as the islands' own), 0.5 s closing from the tap: drawn out of the
   // sign and apart before the card's island and the search's part (the lens 4 frames before them; from the tap on 0.32 s
   // it was 7 frames before them, its neck living 2; V50.21: 0.7 s closing, the ring coming back out of the bar over ~7 frames
-  // (0.5 s: 3), still apart before they part (the lens 2 frames before them); the photo's the same)
+  // (0.5 s: 3), still apart before they part (the lens 2 frames before them); the photo's the same; V50.23: FLD[1] is the
+  // photo's alone, the lens closes on flL below)
   const FLD = [0.75, 0.7], FLE = (s) => s * s * (3 - 2 * s), FLEi = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3))
   const flF = (s, q, dt) => { const g = FLEi(q); return g > s ? Math.min(g, s + dt / FLD[0]) : Math.max(g, s - dt / FLD[1]) }
+  // (V50.23: the lens's water, flL, its clock q itself. Its drop now flies out under 0.35 of it and melts under 0.37
+  // (lensJoin), so going home all of it (out of the bar, the neck, the way home, a lens again) runs over the whole clock,
+  // not its top half. Each of those is eased in its own range (ss), so a clock eased again (FLD[1]'s 0.7 s in and out)
+  // drew every one of them out: home 37 frames from the tap, 23 after the islands parted, the owner: «капля опаздывает …
+  // когда все островки рассоединились, капля только начинает ехать». A clock even in time stops dead at home (the strap
+  // and the dots back in 4 frames, isl-v521). Opening as FLD[0]; closing q = s^FLCP, s falling evenly over FLCD s: its
+  // quickest where the drop comes out of the bar (that eased by its own range: it starts out gently), its slowest where
+  // the strap and the dots come back; its neck lets go on ~11 as the islands part on 14, a lens within a px of home by
+  // ~22 (its join drawn on a few frames more as it settles), the search island still settling)
+  const FLCD = 0.55, FLCP = 2.5
+  const flL = (q, g, dt) => { if (g > q) { const s = FLEi(q) + dt / FLD[0]; return s >= FLEi(g) ? g : FLE(s) }
+    if (g < q) { const s = Math.pow(q, 1 / FLCP) - dt / FLCD; return s <= Math.pow(g, 1 / FLCP) ? g : Math.pow(s, FLCP) } return q }
   // (the bars' wave and the moon's beat each on its own clock from the moment the water reaches them: WVD, FLBD s; the
   // moon's beat at FLBQ of the photo's way; V50.19: the bars' wave as the lens is all but in (WVS))
   const WVD = 0.3, FLBD = 0.32, FLBQ = 0.7
@@ -2207,15 +2220,22 @@ const ISLANDS = (site) => {
       if (cnt > 2) out += o + 'z' }
     return out }
   // (the join's own state, one each side: on, drawn this frame; jn, one body; sT, sL: when the neck snapped and how long it
-  // was then (its two ends draw back over snapT s); A, how far the small one has gone in)
-  const jIdle = (S) => { S.on = false; S.jn = false; S.sT = -1e9; S.A = 0; S.pJ = 0 }
+  // was then (its two ends draw back over snapT s); rv, J rose again since; A, how far the small one has gone in)
+  const jIdle = (S) => { S.on = false; S.jn = false; S.sT = -1e9; S.rv = false; S.A = 0; S.pJ = 0 }
   // (a step of its neck: joined while the reach (RR·J px) is as long as the gap and J > 0; let go past LS px or as J is 0)
+  // (V50.23: a snapped neck's ends draw back over the whole of snapT whatever J does: J at 0 ended them at once, on the
+  // closing's quicker clock two frames after the snap, a quarter of the glyph's white in a frame, isl-v521)
+  // (V50.23's audit: a tap that turns it back while the ends draw back: from the frame J rises the neck reaches again
+  // (rv), following J from there, up or down, the caller's reach the larger of it and the drawing-back ends. Held at 0
+  // until snapT ran out, the reach came back 4.8 px in a frame; reaching only on the frames J rose, it went in a frame as J
+  // came to rest at 1 (−21 % of the drop); never let go, the neck did not join again that time)
   const jNeck = (S, P, J, L, t) => {
-    if (S.sT > -1e8 && (J <= 0 || (J > S.pJ && t - S.sT >= P.snapT))) S.sT = -1e9
+    if (S.sT > -1e8 && J > S.pJ) S.rv = true
+    if (S.sT > -1e8 && t - S.sT >= P.snapT && (J <= 0 || S.rv)) { S.sT = -1e9; S.rv = false }
     S.pJ = J
-    const rr = S.sT > -1e8 ? 0 : Math.min(L, P.RR * J)
+    const rr = S.sT > -1e8 && !S.rv ? 0 : Math.min(L, P.RR * J)
     if (!S.jn && S.sT < -1e8 && J > 0 && P.RR * J >= L) S.jn = true
-    if (S.jn && (L > P.LS || J <= 0)) { S.jn = false; S.sT = t; S.sL = Math.min(L, P.LS) }
+    if (S.jn && (L > P.LS || J <= 0)) { S.jn = false; S.sT = t; S.sL = Math.min(L, P.LS); S.rv = false }
     const us = S.sT > -1e8 ? cl((t - S.sT) / P.snapT) : 0
     return [rr, us] }
   const JSG = new Float64Array(JSN * 192)
@@ -2238,66 +2258,99 @@ const ISLANDS = (site) => {
   // reaches out and goes in. k between, the glyph's own in-between: the join draws the sign as the glyph has it at k) ----
   const LC0 = -1.25, LRr = 4.7, LEe = LC0 + LRr * Math.SQRT1_2 + 0.15
   const LWR = 3.6, LSX = 1.9, LSY0 = Math.sqrt(LWR * LWR - LSX * LSX), LSY1 = 6.6, LDX = 7.2, LDR = 0.95
-  const JL = { J: [0.06, 0.45], RR: 12, share: 0.75, LS: 17, gr: [0.03, 0.3], hA: [0.42, 0.82], sA: [0.1, 0.6], dA: [0.05, 0.5], eB: 0.2, eT: [0.05, 0.42], th: [0.5, 0.7], ab: [0.56, 0.98], kT: 2.4, kF: 2.4, kB: 1.6, kA: 2, kE: 0.35, tipR: 0.5, pw: 2, snapT: 0.16 }
+  const JL = { J: [0.27, 0.5], RR: 12, share: 0.6, LS: 17, dF: [0.02, 0.37], fl: 0.35, fd: 13, gap: 4, gr: [0.27, 0.45], kR0: 0.12, kR: 0.4, eB: 0.2, eT: [0.2, 0.45], th: [0.5, 0.7], ab: [0.3, 1], el: 0.12, kT: 2.4, kF: 2.4, kB: 1.6, kA: 2, kE: 0.35, tipR: 0.5, pw: 2, snapT: 0.16 }
   const lensJoin = (S, q, hx, hy, sc, B, t, k) => { const P = JL, w0 = 1.25 / 2 * sc
     // (V50.21: the way in one ease (V50.19 two, one in the other: the ring came out of the bar in 3 frames as it closed))
-    const a = ss(P.ab[0], P.ab[1], q), A = a, s = 1 - A, bx = B.x, by = B.y, brw = B.rw
+    const a = ss(P.ab[0], P.ab[1], q), A = a, s = Math.sqrt(1 - A), bx = B.x, by = B.y, brw = B.rw
+    // (V50.23: its size s the root of the water left in it, 1 − A: its area what is left, so it goes into the bar, and comes
+    // out of it, evenly; as 1 − A its area was (1 − A)², half of it out in the last third of its way, a fifth of the glyph a
+    // frame as it closed)
     S.A = A; S.on = q > 0.002 && s > 0.02; if (!S.on) return ''
     // (the glyph at back k: the ring's middle C and radius, the handle's way in (fo), the strap (kS), the dots (kD))
     const fo = ss(0, 0.35, k), ka = ss(0.1, 0.6, k), kS = ss(0.45, 0.9, k), kD = ss(0.55, 1, k), C = mix(LC0, 0, ka), Rk = mix(LRr, LWR, ka)
-    const rcx = hx + C * sc, rcy = hy + C * sc, cx = mix(rcx, bx, A), cy = mix(rcy, by, A), u1 = sc * s, R = Rk * sc * s, w = w0 * mix(1, s, 0.3)
+    // (V50.23, the owner: «он должен полностью деформироваться в каплю … а у него какая-то капля появляется со стороны»: the
+    // whole sign becomes one drop (f), as the photo does, and only then reaches for the bar. Its handle (the watch's strap
+    // and dots) runs into its ring, the ring's hole closes, about as much of it all the while (the ring draws in as it
+    // fills; the handle, thinned to its tip as it runs in, holds a little less than it is counted for: ~6 % less at the
+    // clock's ~0.2, back by its end), its middle where the sign's own was (the handle's water goes to the ring, the ring to it). f from the
+    // clock's 0.02, a little after the flight below sets off, so nothing changes where it stands; the strap and the dots
+    // run in evenly with it (a frame's step of a dot ≤ a third of it); the hole closes faster as it gets small (1 − h^1.5),
+    // never a pin's hole left for frames)
+    const f = ss(P.dF[0], P.dF[1], q), fh = cl(f / 0.8), W1 = 0.625, hbU = (LEe - C) * Math.SQRT2, hlU = (6.1 - LEe) * Math.SQRT2 * (1 - fo), sU = LSY1 - LSY0
+    const hA = ss(0, 0.85, f), hS = cl(f / 0.85), hD = f, kI = ss(0.5, 1, hA), hl1 = hlU * (1 - hA), sl1 = sU * kS * (1 - hS), kd = kD * (1 - hD), pd = kD > 0 ? kd / kD : 0
+    const aH0 = 2 * W1 * hlU, aH = 2 * W1 * hl1, aA = 4 * Math.PI * Rk * W1 + aH0 + 8 * W1 * sU * kS + 2 * Math.PI * LDR * LDR * kD * kD
+    const aOut = aH + 8 * W1 * sl1 + 2 * Math.PI * LDR * LDR * kD * kD * pd, Ri1 = (Rk - W1) * (1 - fh * Math.sqrt(fh)), Ro1 = Math.sqrt(Ri1 * Ri1 + (aA - aOut) / Math.PI)
+    const Hr1 = mix(hbU, Ro1, kI), gU = ((hbU + hlU / 2) * aH0 - (Hr1 + hl1 / 2) * aH) / aA, ux = Math.SQRT1_2, uy = Math.SQRT1_2
+    const u1 = sc * s, Ro = Ro1 * u1, Ri = Ri1 * u1, rcx = hx + (C + gU * ux) * sc, rcy = hy + (C + gU * uy) * sc
+    // (V50.23, the owner: «оно не деформируется на месте, оно деформируется уже в движении»: it sets off for the bar as the
+    // card starts (fm, eased in and out; the first join frame is the glyph itself), melting as it goes, and comes to rest
+    // P.gap px off the bar's side, where they reach for each other (a neck, as the islands'); the way in then takes it in)
+    let ox = rcx - bx, oy = rcy - by; const od = HY(ox, oy) || 1; ox /= od; oy /= od
+    // (how far: its way there eased in and out (fm) of P.fd units from home, or to P.gap px off the bar's side if that is
+    // nearer (a soft min: never past it, so as the bar comes on it may give a little of its way back; never past home):
+    // coming, it meets the bar half way and the card brings them home together; going,
+    // the same backwards on the lens's closing clock (flL): out of the bar as it leaves, their neck drawn out until it lets
+    // go as the islands part, and home, a lens again, as they draw apart)
+    const fm = ss(0, P.fl, q), md = Math.min(od, brw + Ro + P.gap), fd = P.fd * sc, kf = 0.25 * fd, tr = fm * Math.max(0, -kf * Math.log(Math.exp(-fd / kf) + Math.exp(-Math.max(0, od - md) / kf))), mx = rcx - ox * tr, my = rcy - oy * tr
+    const cx = mix(mx, bx, A), cy = mix(my, by, A), R = Rk * sc * s, w = w0 * mix(1, s, 0.3)
     // (where the neck meets the bar: a little in from its edge, at its middle as the lens is all but in)
     const Qx = bx - brw * 0.4 * s, Qy = by
     let vx = Qx - cx, vy = Qy - cy; const dv = HY(vx, vy) || 1; vx /= dv; vy /= dv
-    const e = P.eB * ss(P.eT[0], P.eT[1], q) * s, hb = (LEe - C) * Math.SQRT2 * u1, hl0 = (6.1 - LEe) * Math.SQRT2 * u1 * (1 - fo)
-    const g = ss(P.gr[0], P.gr[1], q), hA = ss(P.hA[0], P.hA[1], q), ux = Math.SQRT1_2, uy = Math.SQRT1_2
-    // (the ring's line where it is drawn out towards the bar: R·rF, rF = 1 + e·c⁴, c the cosine from the bar's way)
+    const e = P.eB * ss(P.eT[0], P.eT[1], q) * s, g = ss(P.gr[0], P.gr[1], q)
+    // (its line drawn out towards the bar: Ro·rF, rF = 1 + e·c⁴, c the cosine from the bar's way)
     const rF = (dx, dy) => { const c = Math.max(0, dx * vx + dy * vy); return 1 + e * c * c * c * c }
-    // (the handle where the glyph has it, its root pushed out a little where the ring is drawn out; shorter as it runs in,
-    // its root onto the ring's line by its end)
-    const kI = ss(0.5, 1, hA), Hb = mix(hb * rF(ux, uy), R * rF(ux, uy), kI), Hx = cx + ux * Hb, Hy = cy + uy * Hb, hl = hl0 * (1 - hA)
-    // (the point's root: the ring's own line where it is drawn out towards the bar)
-    const Rp = R * (1 + e), Px = cx + vx * Rp, Py = cy + vy * Rp, L = HY(Qx - Px, Qy - Py), nx = (Qx - Px) / (L || 1), ny = (Qy - Py) / (L || 1), J = ss(P.J[0], P.J[1], q)
+    const Hx = cx + ux * Hr1 * u1 * rF(ux, uy), Hy = cy + uy * Hr1 * u1 * rF(ux, uy), hl = hl1 * u1
+    // (the point's root: the drop's own line where it is drawn out towards the bar)
+    const Rp = Ro * (1 + e), Px = cx + vx * Rp, Py = cy + vy * Rp, L = HY(Qx - Px, Qy - Py), nx = (Qx - Px) / (L || 1), ny = (Qy - Py) / (L || 1), J = ss(P.J[0], P.J[1], q)
     const [rr, us] = jNeck(S, P, J, L, t), rch = Math.max(rr, S.sT > -1e8 ? (1 - us) * (1 - us) * S.sL : 0)
     const tA = P.share * rch, tB = (1 - P.share) * rch, th = ss(P.th[0], P.th[1], q), rQ = brw * mix(0.62, 0.85, th)
-    const kEnd = 1 - ss(0.75, 1, a), kF = mix(S.jn ? P.kF : P.kT * ss(0, P.gr[1], q), P.kA, ss(0, 0.5, A)) * mix(P.kE, 1, kEnd), jn = S.jn, mg = kF + 0.5
+    const kEnd = 1 - ss(0.75, 1, a), kF = mix(S.jn ? P.kF : P.kT * ss(P.kR0, P.kR, q), P.kA, ss(0, 0.5, A)) * mix(P.kE, 1, kEnd), jn = S.jn, mg = kF + 0.5
     jBox()
     // (a body on the ring's line no fuller than rz changes none of the join's outline (the smooth union reaches kF): what
     // runs in thins to it as it gets there and is gone with no step (V50.20's audit: the handle left 0.58 px at once))
-    // the watch's strap and dots, joined to its case more softly (kW: at kF the six of them round a small ring made it a
-    // lump for a few frames as it came back out of the bar): the strap's four lines shorter as they run in (sA), the dots
-    // back along their way out into the case's line (dA), each thinned as it gets there
-    const kW = 0.5 * kF, rW = w - kW - 0.3, hS = ss(P.sA[0], P.sA[1], q), kd = kD * (1 - ss(P.dA[0], P.dA[1], q)), pd = kD > 0 ? kd / kD : 0
-    if (kS > 0.01 && hS < 0.999) { const sl = (LSY1 - LSY0) * kS * (1 - hS) * u1, r = mix(w, rW, ss(0.6, 1, hS))
-      for (let i = 0; i < 4; i++) { const sy = i & 2 ? 1 : -1, ox = (i & 1 ? LSX : -LSX) - C, oy = sy * LSY0 - C, d = HY(ox, oy) || 1, f = rF(ox / d, oy / d) * u1
-        const x0 = cx + ox * f, y0 = cy + oy * f; jChain(1, mg, (u) => [x0, y0 + sy * sl * u, r]) } }
-    if (kd > 0.001) for (let i = 0; i < 2; i++) { const sx = i ? 1 : -1, x = cx + (sx * mix(LWR * rF(sx, 0), LDX, kd) - C) * u1, y = cy - C * u1
+    // the watch's strap and dots, joined to its case more softly (kW), the strap's four lines shorter as they run in, the
+    // dots back along their way out into the case's line, each thinned as it gets there; their roots on the case's line
+    // as it draws in
+    const kW = 0.5 * kF, rW = w - kW - 0.3, oR = (Ro1 - W1) / Rk
+    if (kS > 0.01 && hS < 0.999) { const sl = sl1 * u1, r = mix(w, rW, ss(0.6, 1, hS))
+      for (let i = 0; i < 4; i++) { const sy = i & 2 ? 1 : -1, ox = ((i & 1 ? LSX : -LSX) - C) * oR, oy = (sy * LSY0 - C) * oR, d = HY(ox, oy) || 1, fr = rF(ox / d, oy / d) * u1
+        const x0 = cx + ox * fr, y0 = cy + oy * fr; jChain(1, mg, (u) => [x0, y0 + sy * sl * u, r]) } }
+    // (its dots run in from where the glyph has them (LDX, out of its ring's LWR) to the drop's line (Ro1) as it melts:
+    // from Ro1 at once, a sign caught half way to the watch (kD < 1) had them 0.56 px off the glyph's on the join's first frame)
+    if (kd > 0.001) for (let i = 0; i < 2; i++) { const sx = i ? 1 : -1, x = cx + (sx * mix(mix(LWR, Ro1, f) * rF(sx, 0), LDX, kd) - C) * u1, y = cy - C * u1
       const r = mix(rW, LDR * kD * u1, ss(0, 0.35, pd)); jChain(1, mg, () => [x, y, r]) }
     const nE = jN, rz = w - kF - 0.3, kz = ss(0.6, 1, hA)
     // the handle: a little fuller as it runs in, its end round; thinned to rz by its end (and as the glyph fades it, fo)
     const hf = 1 - ss(0.86, 1, fo)
     if (hA < 0.999 && hf > 0.001) { const hr = mix(rz, mix(w * (1 + 0.35 * Math.sin(Math.PI * hA)), rz, kz), hf), he = mix(rz, mix(w, rz, kz), hf)
       jChain(2, mg, (u) => [Hx + ux * hl * u, Hy + uy * hl * u, mix(hr, he, u)]) }
-    if (jn) { const rA = w * mix(1.15, 1.5, th), rm = Math.min(mix(P.tipR, 1.1, th), 7.7 / Math.max(L, 1)) * mix(1, 1.3, A)
+    const rA = Math.max(w * mix(1.15, 1.5, th), Ro * mix(0.4, 0.6, th))
+    if (jn) { const rm = Math.min(mix(P.tipR, 1.1, th), 7.7 / Math.max(L, 1)) * mix(1, 1.3, A)
       jChain(6, mg, (u) => { const kp = Math.pow(Math.abs(2 * u - 1), P.pw); return [mix(Px, Qx, u), mix(Py, Qy, u), rm + (mix(rA, rQ, u) - rm) * kp] }) }
-    // (the point: from rz as it starts out of the ring's line, back to rz as a snapped one is drawn back into it: no step)
-    else if (tA > 0.02) { const kt = ss(0.02, 2, tA), r0 = w * mix(1, 1.7, g), r1 = mix(mix(r0, P.tipR, ss(0, 6, tA)), w * 1.1, S.sT > -1e8 ? ss(0, 0.6, us) : 0)
-      jChain(3, mg, (u) => [Px + nx * tA * u, Py + ny * tA * u, mix(rz, mix(r0, r1, u), kt)]) }
+    // (the point: from rz as it starts out of the drop's line, back to rz as a snapped one is drawn back into it: no step;
+    // V50.23: as the neck's own half, its root rA and thinning as the neck does (pw), so the neck snapping leaves the two
+    // halves it was, no fuller (a cone's white came at once with the snap))
+    else if (tA > 0.02) { const kt = ss(0.02, 2, tA), r0 = mix(w, rA, g), r1 = mix(mix(r0, P.tipR, ss(0, 6, tA)), w * 1.1, S.sT > -1e8 ? ss(0, 0.6, us) : 0)
+      jChain(3, mg, (u) => [Px + nx * tA * u, Py + ny * tA * u, mix(rz, r1 + (r0 - r1) * Math.pow(1 - u, P.pw), kt)]) }
     const n0 = jN
     const kB = Math.min(kF, P.kB)
     // (the bar's nub the same: from, and back to, a body deep enough in the bar to change none of it)
-    if (!jn && tB > 0.05) { const kt = ss(0.05, 2, tB), rN = 0.4 * brw * s - kB - 0.3; jChain(2, mg, (u) => [Qx - nx * tB * u, Qy - ny * tB * u, mix(rN, mix(rQ, Math.max(P.tipR, rQ * 0.75), u), kt)]) }
-    const n1 = jN, byT = by - B.hy, byB = by + B.hy, Re = R * e
-    const D = (x, y) => { const dx = x - cx, dy = y - cy, r = Math.sqrt(dx * dx + dy * dy); let c = r > 1e-6 ? (dx * vx + dy * vy) / r : 0; c = c > 0 ? c * c * c * c : 0
-      let d = Math.abs(r - R - Re * c) - w
+    // (V50.23: a snapped one its half of the neck (to the tip, thinning as the neck did), rounding to the nub as it goes back)
+    if (!jn && tB > 0.05) { const kt = ss(0.05, 2, tB), rN = 0.4 * brw * s - kB - 0.3, sn = S.sT > -1e8 ? 1 - ss(0, 0.6, us) : 0
+      const rt = mix(Math.max(P.tipR, rQ * 0.75), P.tipR, sn), pB = mix(1, P.pw, sn)
+      jChain(2, mg, (u) => [Qx - nx * tB * u, Qy - ny * tB * u, mix(rN, rt + (rQ - rt) * Math.pow(1 - u, pB), kt)]) }
+    // (drawn out along its flight as it flies, as much of it (1 + el along, 1 / (1 + el) across), round as it comes to rest)
+    const n1 = jN, byT = by - B.hy, byB = by + B.hy, Re = Ro * e, el = 1 + P.el * Math.sin(Math.PI * fm) * f
+    const D = (x, y) => { const ex0 = x - cx, ey0 = y - cy, al = (ex0 * vx + ey0 * vy) / el, ac = (ey0 * vx - ex0 * vy) * el, dx = al * vx - ac * vy, dy = al * vy + ac * vx, r = Math.sqrt(dx * dx + dy * dy); let c = r > 1e-6 ? (dx * vx + dy * vy) / r : 0; c = c > 0 ? c * c * c * c : 0
+      let d = r - Ro - Re * c; if (Ri > 0) d = Math.max(d, Ri - r)
       const ey = y < byT ? y - byT : y > byB ? y - byB : 0, ex = x - bx; let b = Math.sqrt(ex * ex + ey * ey) - brw
       if (nE > 0) d = smin(d, sgMin(JSG, 0, nE, x, y), kW)
       if (n0 > nE) d = smin(d, sgMin(JSG, nE, n0, x, y), kF)
       if (jn) return smin(d, b, kF)
       if (n1 > n0) b = smin(b, sgMin(JSG, n0, n1, x, y), kB)
       return A > 0 ? smin(d, b, kF * A) : Math.min(d, b) }
-    const Rm = R * (1 + e), m = 2.5
-    return jTrace(D, Math.min(jX0, cx - Rm - w) - m, Math.min(jY0, cy - Rm - w, byT - brw) - m, Math.max(jX1, cx + Rm + w, bx + brw) + m, Math.max(jY1, cy + Rm + w, byB + brw) + m, JH) }
+    const Rm = Ro * (1 + e) * el, m = 2.5
+    return jTrace(D, Math.min(jX0, cx - Rm) - m, Math.min(jY0, cy - Rm, byT - brw) - m, Math.max(jX1, cx + Rm, bx + brw) + m, Math.max(jY1, cy + Rm, byB + brw) + m, JH) }
   // ---- the photo's drop and the moon (px): (ax, ay) where the drop is (jAnchor), rd its radius, (Qx, Qy) the moon's reach
   // (its line's point nearest the drop, drawn out towards it), O its outline (px pairs, n of them, closed), w half its line.
   // The drop draws out to a point as it comes, they touch, a neck, thickening; the drop runs into the moon along it ----
@@ -49258,7 +49311,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.22", () => ni.report()) : null;
+  Os = ni ? new CC("V50.23", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
