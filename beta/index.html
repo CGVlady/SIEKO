@@ -872,7 +872,11 @@ const ISLANDS = (site) => {
   const PSP = { L: [190, 15.2], T: [90, 11.4], KAP: 0.15, PT: 0.06, RT: 0.05, TXT: { rise: 3, din: 0.5, up: 3, dout: 0.16 },
     // (V50.11, the owner of the volume's pull: «Тягучесть вроде нормально, но её можно плавнее сделать»: the rubber a little
     // slower and calmer, 2.6 → 2.3 Hz and damping 0.28 → 0.36: still a twang back past rest, one wobble less)
-    RUB: { D: 36, C: 0.55, LEAN: 3, VL: 1200, HZ: 2.3, Z: 0.36 }, PP: [5, 12, 1.5], KK: [1.8, 6.5, 0.55], GS: [130, 12.5], SR: [1.3, 0.5], BSG: 14 }
+    // (V50.25, the owner: «когда он тормозит сам по себе … он должен плавно тормозить в конце … тягучесть такая должна
+    // быть, а он как-то как будто прыгает»: let go past an end, the card went 3.4 px past its place on the phone (7 on the
+    // desk) and turned back 3–4 times. Now it comes home as one slow, damped glide, 1.6 Hz and damping 0.9: half way in
+    // 0.15 s, there in ~0.5 s, past its place by 0.01 px, no turn back; it trails a moving finger the same calm way)
+    RUB: { D: 36, C: 0.55, LEAN: 3, VL: 1200, HZ: 1.6, Z: 0.9 }, PP: [5, 12, 1.5], KK: [1.8, 6.5, 0.55], GS: [130, 12.5], SR: [1.3, 0.5], BSG: 14 }
   const mkSp = ([k, c], RT = 0) => { const w = Math.sqrt(k), z = c / (2 * w); if (!RT) return (x) => sp(x, w, z)
     const wd = w * Math.sqrt(1 - z * z), r = (x) => x <= 0 ? 0 : x - 2 * z / w + Math.exp(-z * w * x) * ((2 * z / w) * Math.cos(wd * x) + ((2 * z * z - 1) / wd) * Math.sin(wd * x))
     return (x) => !(x > 0) ? 0 : (r(x) - r(x - RT)) / RT }
@@ -1898,8 +1902,8 @@ const ISLANDS = (site) => {
       const tEnd = RX(c6.nR - mix(muted || t < TM + TXT.dout + TXT.din ? odoW(nS0) : odoWv(nd), odoW('0'), rm) - GG) + IG.eR, sx0 = RX(c6.sx0) + IG.eL, sx1 = RX(c6.sx1) + IG.eR, X = mix(sx0 + 4.5, sx1 - 4.5, fl), ty = RY(c6.sy)
       PC('meter', RX(c6.s0) + IG.eL, ty, { play: 0, level: fl, mute: m }, { op: c.op })
       box(C, 'c.track', sx0, ty - thk / 2, tEnd - sx0, thk, { r: F2(thk) + 'px', bg: 'rgba(255,255,255,.24)', a: 0.24 }, { op: c.op })
-      box(C, 'c.fill', sx0, ty - thk / 2, Math.max(thk, X - sx0), thk, { r: F2(thk) + 'px', bg: '#fff' }, { op: c.op * (1 - 0.6 * m) })
-      box(C, 'c.knob', X - kd / 2, ty - kd / 2, kd, kd, { r: '50%', bg: '#fff', bs: '0 1px 4px rgba(0,0,0,.4)' }, { op: c.op })
+      box(C, 'c.fill', sx0, ty - thk / 2, Math.max(thk, X - sx0), thk, { r: F2(thk) + 'px', bg: '#fff', a: 0 }, { op: c.op * (1 - 0.6 * m) })
+      box(C, 'c.knob', X - kd / 2, ty - kd / 2, kd, kd, { r: '50%', bg: '#fff', a: 0 }, { op: c.op })
       { const q = swap(t, muted ? nS0 : '0', muted ? '0' : nS0, TM), X = RX(c6.nR) + IG.eR
         // (the mute's own swap as before, in the counter's columns so nothing moves when the counting takes over; the
         // level itself counts, see odo)
@@ -1945,7 +1949,10 @@ const ISLANDS = (site) => {
     // ================= the phone's hints: they leave while the menu is up, back once it is nearly gone =================
     if (PH) { const [op, dy] = away(S.menu, t); site.hints(op, dy) } else site.hints(1, 0)
     // «Privacy» «Terms» at the desk's foot (the phone has them in the menu): in with the site's words
-    { const lo = PH ? 0 : P2O((t - introT - 0.6) / TXT.din); site.legal(lo, TXT.rise * (1 - lo)) }
+    // (V50.25) lit in by the neon, as the words at the foot are: its letters by site.legal's third (the seconds since the
+    // front set off, held at 2 s once the reveal is long over: the rest check compares what the islands give the site);
+    // the fade and the rise as before
+    { const u = t - introT - 0.6, lo = PH ? 0 : P2O(u / TXT.din); site.legal(lo, TXT.rise * (1 - lo), PH ? -1 : Math.max(-1, Math.min(u, 2))) }
 
     // ================= the left capsule; on the desk and the tablet it stretches into the search field =================
     GR = gi(t, 0, -1, PH ? lX0 + g.TD / 2 : lX0 + g.lW0 / 2, CY)
@@ -2720,7 +2727,11 @@ const ISLANDS = (site) => {
       v = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1); if (v.some(Number.isNaN)) v = null } else { const m = c.match(/[\d.]+/g); v = m && m.length >= 3 ? m.slice(0, 4).map(Number) : null; if (v && v.length === 3) v.push(1) }
     if (RGB.size > 400) RGB.clear(); RGB.set(c, v); return v }
   const unglow = (n, el) => { if (n.kind === 'text') { put(el, 'color', n.col); if (el._L) for (const sp of el._L) put(sp, 'textShadow', '') } else put(el, 'filter', '') }
-  const neon = (t, dt) => { const shim = (x) => 1 - N.sh + N.sh * (0.5 + 0.5 * Math.sin(TAU * (t / N.shT - x / N.shL))), live = ptr.on && (HOV || ptr.down || t - ptr.upT < 0.4)
+  // (V50.25, the owner: «как будто он работает какие-то 15 кадров в секунду … когда тянешь его»: while the volume is
+  // dragged, and 0.4 s after, the words, the fill and the knob near the finger take no glow of the touch. It followed the
+  // finger with its running wave, a new text-shadow on ~17 letters and a new filter on the boxes every frame (32 style
+  // writes a frame in the drag, the emulator), all of it under the finger; what was lit fades at the neon's own pace)
+  const neon = (t, dt) => { const shim = (x) => 1 - N.sh + N.sh * (0.5 + 0.5 * Math.sin(TAU * (t / N.shT - x / N.shL))), live = ptr.on && !S.drag && t - S.dragB > 0.4 && (HOV || ptr.down || t - ptr.upT < 0.4)
     for (const n of NE) { const el = n.kind === 'icon' ? n.o.ic.el : n.tx || n.o.el, cv = rgbOf(n.col), mv = n.nm ? rgbOf(n.nm) || cv : cv
       // (the light goes round the number, never over it: the white digit stays clear on the ball's own green)
       if (n.bgS) { const [c0, c1, c2] = n.bgS, a = TAU * t / 2.6, X = 50 + 32 * Math.cos(a), Y = 50 + 30 * Math.sin(a), R = 34 + 6 * Math.sin(TAU * t / N.shT)
@@ -41466,7 +41477,22 @@ const l7 = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=/<>",
   w7 = 12,
   P7 = { scroll: 3.6, drag: 2.4 },
   Jy = 8,
-  S7 = { font: "", spacing: "0px", color: "#fff", text: "" };
+  S7 = { font: "", spacing: "0px", color: "#fff", text: "" },
+  // (V50.25) the neon reveal of the words at the foot (the owner: «появление текста, там, где Made by VLADYONE написано,
+  // как-то появляется топорно … Можно, кстати, неоном тоже сделать»): the glow kept under them, the islands' words' three
+  // white blurs (N.t: px, alpha), and how long a letter's light lasts after the front passed it (s; the shader's end)
+  RVG = [[6, 0.6], [2.5, 0.9], [1, 1]],
+  RVE = 1.05,
+  RVS = { credit: 0.7, hint: 0.35, legal: 0.45 },
+  // (the owner, then: «и рядом с ними эти элементы тоже рисуются»: the sign beside the words, the mouse, the arrows, the
+  // screen, is drawn as the islands' signs are (icons.js draw(), IC20's hand): a hand from 12 o'clock sweeps round its
+  // centre and lays its lines, the leading edge soft over e°, the neon on what is laid, rising and settling as the islands'
+  // (gi0's ng), all in the islands' time unit u s; the words' front sets off lead s after the hand)
+  RVI = { u: 0.57, lead: 0.2, e: 50 },
+  RVs = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
 class R7 {
   uniforms = {
     tText0: { value: null },
@@ -41478,6 +41504,7 @@ class R7 {
     uTextPart: { value: [new X(1, 1), new X(1, 1), new X(1, 1), new X(1, 1)] },
     uTextIcon: { value: [new Ct(), new Ct(), new Ct(), new Ct()] },
     uTextFrame: { value: [new X(), new X(), new X(), new X()] },
+    uTextIn: { value: [new Ct(), new Ct(), new Ct(), new Ct()] },
   };
   slots = [];
   shown = !1;
@@ -41508,6 +41535,8 @@ class R7 {
         hint: o,
         play: null,
         credit: n.classList.contains("concept"),
+        rv: null,
+        rvY: 0,
       });
     }
     const e = this.uniforms;
@@ -41522,6 +41551,38 @@ class R7 {
     const v = this.uniforms.uTextRect.value[i],
       e = __cvH();
     v && e > 0 && ((v.y -= dy / e), (v.w -= dy / e));
+  }
+  // the hint's sign's frame in its sprite, the rows under the words; (V50.25) also as a slot is drawn again (the reveal's
+  // end takes its glow's strip away and the canvas's height with it: the sign's frame counted on the old height would
+  // read another row of the sprite for a frame)
+  frameAt(a, c) {
+    const m = a.play;
+    if (!m) return;
+    const y = Math.floor(this.clock * jp) % m.frames;
+    this.uniforms.uTextFrame.value[c].set(((y % m.cols) * m.w - m.x0) / a.canvas.width, -(a.h + Math.floor(y / m.cols) * m.h - m.y0) / a.canvas.height);
+  }
+  // (V50.25) the slot of el lit in by the neon: after delay s its front crosses it in span s, each letter rising out of its
+  // glow (RVG) and the glow settling (RVE); unseen until then. False where the words are not drawn by GL (or reduced
+  // motion): the caller keeps its own way in
+  reveal(el, delay, span) {
+    const a = this.slots.find((x) => x.el === el);
+    if (!a || !this.shown || wx()) return !1;
+    const t = performance.now();
+    return (a.rv = { t0: t + delay * 1e3, span, done: !1 }), (a.rvY = 0), (a.w = 0), this.tick(t), !0;
+  }
+  // the reveal's clock, on every frame the finish pass draws (the islands' beats between too): until its glow is drawn a
+  // slot waits unseen, its start held
+  tick(now) {
+    const U = this.uniforms.uTextIn.value;
+    this.slots.forEach((a, c) => {
+      const v = a.rv;
+      if (!v || v.done) return void (U[c].w && U[c].set(0, 0, 0, 0));
+      !(a.rvY > 0) && now > v.t0 && (v.t0 = now);
+      const e = (now - v.t0) / 1e3;
+      // (done: the slot drawn again without its glow's strip, at the words' box as it is now: the hints' spacing
+      // (--hin) has settled by then, and a canvas redrawn only on a size change would keep the spacing of its last one)
+      e > v.span + RVE + (a.xz > 0 ? RVI.lead : 0) ? ((v.done = !0), (a.w = 0), U[c].set(0, 0, 0, 0)) : U[c].set(e, v.span, a.rvY, 1 + (a.xz || 0));
+    });
   }
   update() {
     this.n++;
@@ -41549,15 +41610,8 @@ class R7 {
       this.uniforms.uTextRect.value[c].set((l.left - h) / t, 1 - (l.bottom + h) / e, (l.right + h) / t, 1 - (l.top - h) / e),
         s.setComponent(c, a.ready ? u : 0);
       const d = Math.round((l.width + 2 * h) * n),
-        f = Math.round((l.height + 2 * h) * n),
-        m = a.play;
-      if (m) {
-        const y = Math.floor(this.clock * jp) % m.frames;
-        this.uniforms.uTextFrame.value[c].set(
-          ((y % m.cols) * m.w - m.x0) / a.canvas.width,
-          -(a.h + Math.floor(y / m.cols) * m.h - m.y0) / a.canvas.height,
-        );
-      }
+        f = Math.round((l.height + 2 * h) * n);
+      this.frameAt(a, c);
       const g = a.credit && (Ky(a.el) || a.decoded || b7(a.letters)) && i - (a.decodedAt ?? -1e9) >= 1e3 / w7 ? Yy(a.el) : null,
         p = g !== null && g !== a.letters,
         x = d !== a.w || f !== a.h || n !== a.dpr;
@@ -41574,7 +41628,8 @@ class R7 {
         p && (a.decodedAt = i),
         a.credit && (a.letters = g ?? Yy(a.el)),
         (a.snap = this.read(a, l, x)));
-    });
+    }),
+      this.tick(i);
   }
   read(t, e, n) {
     const i = t.el.querySelector("svg"),
@@ -41601,8 +41656,10 @@ class R7 {
     const s = t.canvas,
       o = (t.play = t.hint ? this.play(t.hint, e, n, i) : null),
       r = o ? Math.max(t.w, o.cols * o.w) : t.w,
-      a = o ? t.h + o.rows * o.h : t.h;
-    (s.width !== r || s.height !== a) && (t.tex.dispose(), (s.width = r), (s.height = a));
+      a = o ? t.h + o.rows * o.h : t.h,
+      // (V50.25) while a reveal is due its glow takes a strip below the rest
+      rvH = t.rv && !t.rv.done ? t.h : 0;
+    (s.width !== r || s.height !== a + rvH) && (t.tex.dispose(), (s.width = r), (s.height = a + rvH));
     const c = s.getContext("2d");
     c.setTransform(1, 0, 0, 1, 0, 0), c.clearRect(0, 0, s.width, s.height), c.scale(i, i);
     const { r: l, type: u } = e;
@@ -41640,8 +41697,26 @@ class R7 {
         c.drawImage(g, n + f.left - l.left, n + f.top - l.top, f.width, f.height);
       }
     }
+    // (V50.25) the glow: the words (and the hint's sign, its first frame) copied into the strip with the islands' neon
+    // round them, white, clipped to the strip
+    if (rvH) {
+      const G = document.createElement("canvas");
+      (G.width = t.w), (G.height = t.h);
+      const gx = G.getContext("2d");
+      gx.drawImage(s, 0, 0, t.w, t.h, 0, 0, t.w, t.h), o && gx.drawImage(s, 0, t.h, o.w, o.h, o.x0, o.y0, o.w, o.h);
+      c.setTransform(1, 0, 0, 1, 0, 0), c.save(), c.beginPath(), c.rect(0, a, t.w, t.h), c.clip(), (c.globalAlpha = 1);
+      for (const [rr, al] of RVG) (c.shadowColor = `rgba(255,255,255,${al})`), (c.shadowBlur = rr * i), (c.shadowOffsetX = 0), (c.shadowOffsetY = 0), c.drawImage(G, 0, a);
+      c.restore();
+    }
+    t.rvY = rvH ? a / (a + rvH) : 0;
+    // (the sign's columns: to the middle of the gap between it and the words; the credit's screen's box given as the
+    // hint's sign's is, its frame offset staying 0)
+    const ib = e.icon, wb = e.word;
+    t.xz = ib && wb ? ((n + (ib.right + wb.left) / 2 - l.left) * i) / t.w : 0;
     const h = this.slots.indexOf(t);
-    this.uniforms.uTextPart.value[h].set(t.w / r, t.h / a),
+    !o && ib && this.uniforms.uTextIcon.value[h].set(((n + ib.left - l.left) * i) / t.w, 1 - ((n + ib.bottom - l.top) * i) / t.h, ((n + ib.right - l.left) * i) / t.w, 1 - ((n + ib.top - l.top) * i) / t.h);
+    this.uniforms.uTextPart.value[h].set(t.w / r, t.h / (a + rvH)),
+      this.frameAt(t, h),
       o && this.uniforms.uTextIcon.value[h].set(o.x0 / t.w, 1 - (o.y0 + o.h) / t.h, (o.x0 + o.w) / t.w, 1 - o.y0 / t.h),
       (t.tex.needsUpdate = !0),
       (t.ready = !0),
@@ -42160,13 +42235,37 @@ uniform vec4 uTextK;
 uniform vec2 uTextPart[4];
 uniform vec4 uTextIcon[4];
 uniform vec2 uTextFrame[4];
-vec4 wordAt(sampler2D t, vec4 rect, vec2 part, vec4 icon, vec2 frame, float k, vec2 uv) {
+uniform vec4 uTextIn[4];
+vec4 wordAt(sampler2D t, vec4 rect, vec2 part, vec4 icon, vec2 frame, float k, vec4 rv, vec2 uv, float va) {
   if (k <= 0.0) return vec4(0.0);
   vec2 q = (uv - rect.xy) / max(rect.zw - rect.xy, vec2(1e-6));
   if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return vec4(0.0);
   vec2 at = vec2(q.x * part.x, 1.0 - (1.0 - q.y) * part.y);
+  vec2 a0 = at;
   if (q.x >= icon.x && q.y >= icon.y && q.x < icon.z && q.y < icon.w) at += frame;
-  return texture2D(t, at) * k;
+  vec4 c = texture2D(t, at);
+  // (V50.25) the neon reveal (rv: seconds since it set off, the front's span, the glow's strip, on): the front crosses
+  // the words left to right; behind it each letter rises out of its glow, the glow settling as the letter stays
+  // (the sign's columns, q.x under rv.w − 1, are the hand's: its sweep about the sign's centre (the icon box's), the angle
+  // read in the slot's pixels (va: the screen's width over its height); the words' front crosses the rest)
+  if (rv.w > 0.5) {
+    float g = texture2D(t, vec2(a0.x, a0.y - rv.z)).a, xz = rv.w - 1.0, vis, ga;
+    if (q.x < xz) {
+      float x = rv.x / ${RVI.u.toFixed(3)};
+      float a = mix(-${RVI.e.toFixed(1)}, 360.0, smoothstep(0.0, 0.75, clamp(x / 1.1, 0.0, 1.0)));
+      vec2 d = (q - 0.5 * (icon.xy + icon.zw)) * vec2((rect.z - rect.x) / max(rect.w - rect.y, 1e-6) * va, 1.0);
+      float th = degrees(atan(d.x, d.y + 1e-6)); // (atan(0, 0) is undefined in GLSL: the sign's centre)
+      th += th < 0.0 ? 360.0 : 0.0;
+      vis = clamp(1.0 - (th - a) / ${RVI.e.toFixed(1)}, 0.0, 1.0);
+      ga = g * vis * smoothstep(0.0, 0.3, x) * (1.0 - smoothstep(0.55, 1.75, x));
+    } else {
+      float u = rv.x - (xz > 0.0 ? ${RVI.lead.toFixed(3)} : 0.0) - (q.x - xz) / (1.0 - xz) * rv.y;
+      vis = smoothstep(0.0, 0.34, u);
+      ga = g * smoothstep(0.0, 0.16, u) * (1.0 - smoothstep(0.22, 1.05, u));
+    }
+    c = c * vis + vec4(ga) * (1.0 - c.a * vis);
+  }
+  return c * k;
 }
 varying vec2 vUv;
 ${globalThis.ISL_OK ? "#define ISL\nuniform vec2 uIslView;\n" + GLASSGL.chunk : ""}
@@ -42480,10 +42579,10 @@ void main() {
   gl_FragColor = iOv + (1.0 - iOv.a) * gl_FragColor;
   #endif
   vec2 vt = vq0;
-  vec4 words = wordAt(tText0, uTextRect[0], uTextPart[0], uTextIcon[0], uTextFrame[0], uTextK.x, vt)
-             + wordAt(tText1, uTextRect[1], uTextPart[1], uTextIcon[1], uTextFrame[1], uTextK.y, vt)
-             + wordAt(tText2, uTextRect[2], uTextPart[2], uTextIcon[2], uTextFrame[2], uTextK.z, vt)
-             + wordAt(tText3, uTextRect[3], uTextPart[3], uTextIcon[3], uTextFrame[3], uTextK.w, vt);
+  vec4 words = wordAt(tText0, uTextRect[0], uTextPart[0], uTextIcon[0], uTextFrame[0], uTextK.x, uTextIn[0], vt, uTexel.y / uTexel.x)
+             + wordAt(tText1, uTextRect[1], uTextPart[1], uTextIcon[1], uTextFrame[1], uTextK.y, uTextIn[1], vt, uTexel.y / uTexel.x)
+             + wordAt(tText2, uTextRect[2], uTextPart[2], uTextIcon[2], uTextFrame[2], uTextK.z, uTextIn[2], vt, uTexel.y / uTexel.x)
+             + wordAt(tText3, uTextRect[3], uTextPart[3], uTextIcon[3], uTextFrame[3], uTextK.w, uTextIn[3], vt, uTexel.y / uTexel.x);
   gl_FragColor = vec4(words.rgb * vD, words.a) + gl_FragColor * (1.0 - words.a);
   gl_FragColor = vec4(gl_FragColor.rgb * (1.0 - wLit.y) + wLit.x, gl_FragColor.a + wLit.y * (1.0 - gl_FragColor.a));
   vignette();
@@ -49375,7 +49474,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.24", () => ni.report()) : null;
+  Os = ni ? new CC("V50.25", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -49589,6 +49688,45 @@ if (globalThis.ISL_OK)
       legal = document.createElement("p"),
       at = { logo: -1, hOp: -1, hDy: NaN, lOp: -1, lDy: NaN, lsh: 0 };
     (legal.className = "isl-legal"), (legal.innerHTML = "<span>Privacy</span><span>Terms</span>"), document.body.append(legal);
+    // (V50.25) «Privacy» «Terms» lit in letter by letter as the GL words at the foot are (R7.reveal, the same light: each
+    // letter out of its glow, RVG's three white blurs, the glow settling over RVE), u seconds since the front set off.
+    // The letters are spans of their own from its first frame; at the end the words get their text back, the letters
+    // gone (the sheet's .isl-legal span rules, its fade as the page leaves the main one, are the words' again, and
+    // Safari's kerning, which stops at an element's edge)
+    const LN = { on: 0, L: null, T: null },
+      legalNeon = (u) => {
+        if (!(u >= 0 && u < RVS.legal + RVE + 0.05) || wx()) {
+          if (LN.on) {
+            LN.on = 0;
+            [...legal.children].forEach((w, k) => (w.textContent = LN.T[k]));
+            LN.L = LN.T = null;
+          }
+          return;
+        }
+        if (!LN.L) {
+          (LN.L = []), (LN.T = []);
+          for (const w of legal.children) {
+            const tx = w.textContent;
+            LN.T.push(tx), (w.textContent = "");
+            for (const ch of tx) {
+              const e = document.createElement("span");
+              (e.textContent = ch), (e.style.transition = "none"), w.append(e), LN.L.push(e);
+            }
+          }
+        }
+        LN.on = 1;
+        const n = LN.L.length;
+        LN.L.forEach((e, k) => {
+          const v = u - (n > 1 ? k / (n - 1) : 0) * RVS.legal,
+            vis = RVs(0, 0.34, v),
+            gl = RVs(0, 0.16, v) * (1 - RVs(0.22, 1.05, v)),
+            op = Math.max(vis, gl),
+            q = op > 1e-3 ? gl / op : 0,
+            o = op.toFixed(3),
+            sh = RVG.map(([r, a]) => `0 0 ${r}px rgba(255,255,255,${(a * q).toFixed(3)})`).join(",") + ",0 0 6px rgba(0,0,0,.28),0 1px 1px rgba(0,0,0,.18)";
+          e._o !== o && ((e._o = o), (e.style.opacity = o)), e._sh !== sh && ((e._sh = sh), (e.style.textShadow = sh));
+        });
+      };
     const box = (el) => {
         const r = el.getBoundingClientRect();
         return [r.left, r.top, r.width, r.height];
@@ -49650,10 +49788,14 @@ if (globalThis.ISL_OK)
           o !== at.hOp && ((at.hOp = o), (hints.style.opacity = o === 1 ? "" : String(o)));
           dy !== at.hDy && ((at.hDy = dy), (hints.style.transform = dy ? `translateY(${dy}px)` : ""));
         },
-        legal: (o, dy) => {
+        legal: (o, dy, u) => {
+          // (V50.25) lit in by the neon, the words are whole from the front's start, their letters coming in by legalNeon;
+          // with reduced motion their fade as before
+          u > 0 && !wx() && (o = 1);
           (o = o >= 0.999 ? 1 : Math.round(o * 1e3) / 1e3), (dy = Math.round(dy * 100) / 100);
           o !== at.lOp && ((at.lOp = o), (legal.style.opacity = String(o)));
           dy !== at.lDy && ((at.lDy = dy), (legal.style.transform = dy ? `translateY(${dy}px)` : ""));
+          u !== void 0 && legalNeon(u);
         },
       };
     (Isl = ISLANDS(site)), document.documentElement.classList.add("has-isl");
@@ -50406,6 +50548,8 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
       __islPut(Q.lens.finish.uniforms, __islU, Q.renderer.getPixelRatio() * (Q.lens.finishShare || 1), Q.view.vw, Q.view.vh);
       __islPut(Hn.u, __islU, Hn.renderer.getPixelRatio(), Hn.size.w, Hn.size.h);
       Gt.backdrop && Hn.renderer.render(Hn.scene, Hn.cam);
+      // (V50.25) the words' neon reveal goes on between the drawn frames too
+      Q.lens.texts.tick(performance.now());
       Q.lens.finishAgain();
     } catch (e) {
       __i60Stop(`it threw: ${String((e && e.message) || e).slice(0, 80)}`);
@@ -51350,14 +51494,25 @@ const Dx = async (A) => {
         };
         __probe("at the controls"), setTimeout(() => __probe("12 s later"), 12e3);
       })(),
-      Ln.intro(),
-      qs(document.querySelector(".concept"), { wait: !0, delay: 0.6 });
+      Ln.intro();
+    // (V50.25) drawn by GL, the credit and the hints come in by the neon reveal (R7.reveal), as the islands' words are lit
+    // in: the credit's letters at once (the decode's scramble was its way in), the hints' opacity at once with their rise
+    // as before; else the decode and the fade as before
+    const cr = document.querySelector(".concept"),
+      hs = [...document.querySelectorAll(".hint")],
+      gr = Q.lens.texts.shown && !wx();
+    // (the way in, in the report: the neon is chosen here once, as the intro starts)
+    Io(`words at the foot: ${gr ? "lit by the neon" : wx() ? "faded in (reduced motion)" : "decoded and faded in, the GL words not ready at the intro"}`);
+    if (gr && Q.lens.texts.reveal(cr, 0.6, RVS.credit)) for (const sp of Px(cr)) sp.classList.remove("dc-wait", "dc-run");
+    else qs(cr, { wait: !0, delay: 0.6 });
     const c = matchMedia("(prefers-reduced-motion: reduce)").matches ? "0px" : "5px";
-    _t.fromTo(
-      ".hint",
-      { "--hin": c, autoAlpha: 0 },
-      { "--hin": "0px", autoAlpha: 1, duration: 1.2, delay: 0.85, stagger: 0.14, ease: "expo.out" },
-    ),
+    gr && hs.every((h, k) => Q.lens.texts.reveal(h, 0.85 + 0.14 * k, RVS.hint))
+      ? (_t.set(hs, { autoAlpha: 1 }), _t.fromTo(hs, { "--hin": c }, { "--hin": "0px", duration: 1.2, delay: 0.85, stagger: 0.14, ease: "expo.out" }))
+      : _t.fromTo(
+          ".hint",
+          { "--hin": c, autoAlpha: 0 },
+          { "--hin": "0px", autoAlpha: 1, duration: 1.2, delay: 0.85, stagger: 0.14, ease: "expo.out" },
+        ),
       Isl
         ? Isl.intro(0.25)
         : _t.fromTo(
