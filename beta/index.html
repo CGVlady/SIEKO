@@ -910,7 +910,8 @@ const ISLANDS = (site) => {
   // acceleration all come to their end together (no step where it stops). The middles of the sides ride the same spring
   // OFM faster: they lead on the way out (the cushion, as before) and turn back first, so the sides breathe in once,
   // 3.6 % of the way, as the corners come back: the jelly is the spring's own, smooth, not a curve of its own after the
-  // landing. A window may carry its own damping (w.z: the phone's search field, which has 12 px before the account) ----
+  // landing. A window may carry its own damping (w.z: the phone's search field, which has 12 px before the account;
+  // V50.26: the sound card, which lands without passing its place) and its own opening rate (w.of: the sound card) ----
   const OF = 0.72, OZ = 0.64, OFM = 1.22, OE = 1.7, OW = 0.45
   const s5 = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10) }
   // past 1 the slope eases from 1 toward 0 (no more than a past 1), smooth at 1
@@ -1021,7 +1022,7 @@ const ISLANDS = (site) => {
   // (V50.24: on the phone the search's field closes as damped as it opens (w.pz, its middles in the same measure). Its
   // 290 px came in at CZ's speed, 2.9 px a frame, onto a squeeze of at most 8 % of the 48 px circle (knee, lwP): it
   // stopped in two frames and stood squeezed 0.6 s; now it lands at 0.2 px a frame² as deep, 3.5 px, and stands 0.3 s)
-  const winQ = (w, t, pre = 0) => { const z = w.z || OZ, f = w.cf || CF, oF = MID ? OF * OFM : OF, cF = MID ? f * CFM : f, cZ = NU ? 0.98 : (MID ? CZM : CZ) * (PH && w.pz ? w.pz / CZ : 1), q = wQ, dl = 0.06 * MCL
+  const winQ = (w, t, pre = 0) => { const z = w.z || OZ, f = w.cf || CF, oF = (w.of || OF) * (MID ? OFM : 1), cF = MID ? f * CFM : f, cZ = NU ? 0.98 : (MID ? CZM : CZ) * (PH && w.pz ? w.pz / CZ : 1), q = wQ, dl = 0.06 * MCL
     q.x = 0; q.v = 0; q.e = -Infinity; q.T = 0; q.op = 0
     for (const l of w.L) { const ta = Math.max(l[0] + pre, q.e); if (ta > t) break; wEv(ta, q.T + 1, 1, oF, cF, z, cZ)
       const tb = Math.max(l[1] + dl, q.e); if (tb > t) break; wEv(tb, q.T - 1, -1, oF, cF, z, cZ) }
@@ -1398,6 +1399,16 @@ const ISLANDS = (site) => {
     hiY: Sv(0), resH: Sv(0), kicks: [], press: {}, pressP: {}, drag: null, dragA: -1e9, dragB: -1e9, muteT: -1e9, leaveT: null,
     bag: { T: -1e9, add: true, n0: 0, n: 0, inBag: false }, fav: { T: -1e9, add: true, n0: 0, n: 0, on: false }, nSw: null, bSw: null, hover: {}, later: [], acctTouch: false }
   S.srch.pz = S.srch.z   // (the phone's search field closes as damped as it opens: winQ)
+  // (V50.26, the owner on the sound card: «она оттягивается, но потом как-то косо и криво подтягивается снова и опять
+  // обратно … надо плавность везде»): it opened on the panels' spring (OZ 0.64): 7 % past its place (8 px past each side
+  // on the phone, 7.7 px further down), then 0.6 s back in, its sides drawn in 3.9 px as it came back (the middles' spring
+  // turned before the corners'). It now opens damped (0.9) and a little quicker (1.05 Hz): into its place in one motion
+  // (0.25 px past it at most, the drawn grid), its middles still leading (the bowstring, out only) and straightening as
+  // it lands. Damped alone (0.98 at OF) it came in late and glided its last 5 % for 0.4 s: everything that rides its way
+  // came later with it, and the photo's drop, shrinking on its own clock, met the moon as one body for 2 frames instead
+  // of 14 (isl-v519); at this rate its way keeps the old one's pace (85 % at about the same time) and the joins are as
+  // they were. Its close is as it was
+  S.card.z = 0.9; S.card.of = 1.05
   const wIsOpen = (w, t) => { const l = w.L[w.L.length - 1]; return !!l && t < l[1] }
   // open (or keep open) until `until`
   // (opened again before its close has moved the shape (its corners start 0.06 of MCL after it): the close is taken back,
@@ -1445,6 +1456,12 @@ const ISLANDS = (site) => {
   // standing start, half way in 0.15 s, there in ~0.4 s. Once the finger drags, the spring stiffens back to LVW over
   // 0.2 s (LV.g 1 → 0), so a drag still trails it by about 1/LVW s
   const LVW = 22, LVG = 11, LVJ = 0.06, LV = { x: -1, v: 0, busy: false, T: -1, g: 0 }, ND = { x: -1, v: 0, busy: false }
+  // (V50.26, the owner: «когда нажимаю на кнопку, она оттягивается, но потом как-то косо и криво подтягивается снова и
+  // опять обратно»): the fill went with the mute's toggle spring (spG, damping 0.55): the sound turned on, it reached its
+  // level, then drew back 5 px and out again (the spring's second swing, 1.6 % of the track); turned off, it came 5 px back
+  // out of empty. It now goes on the tap's glide (LVG, critically damped): to its level or to empty in one motion, never
+  // past it, and from where it is if turned again on the way (each turn a step from rest at its own start)
+  const spM = (x) => { if (!(x > 0)) return 0; const u = LVG * x; return 1 - (1 + u) * Math.exp(-u) }
   const lvStep = (o, T, dt, e, w = LVW) => { if (o.x < 0) { o.x = T; o.v = 0 }
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n
     for (let i = 0; i < n; i++) { o.v += (w * w * (T - o.x) - 2 * w * o.v) * h; o.x += o.v * h }
@@ -1554,10 +1571,8 @@ const ISLANDS = (site) => {
   // (ODB px at most) the further it is from its place (ODH px a step). The same letters and size; the digits stand in
   // columns a '0' apart, the last one's ink right at x, as the word's was ----
   const ODH = 9, ODB = 1.4
-  // (the room a whole number takes in those columns, from its first digit's ink to x; between two numbers v goes
-  // through it as the wheels turn, so the track's end before it glides too)
+  // (the room a whole number takes in those columns, from its first digit's ink to x: «100»'s is where the slider ends)
   function odoW(s) { return w9('0') / 2 + (s.length - 1) * (t9('00').w - t9('0').w) + w9(s[0]) / 2 }
-  const odoWv = (v) => { const a = Math.floor(Math.max(0, v)), f = Math.max(0, v) - a; return f < 1e-4 ? odoW(String(a)) : mix(odoW(String(a)), odoW(String(a + 1)), f) }
   // (c.dy: the whole number's own move, the mute's swap: it rolls as the word did, without the wheels' blur)
   const odo = (par, key, v, x, yc, c) => { v = Math.max(0, v)
     const P = t9('00').w - t9('0').w, c0 = x - w9('0') / 2, L = String(Math.ceil(v - 1e-6) || 0).length, cy = c.dy || 0
@@ -1747,7 +1762,7 @@ const ISLANDS = (site) => {
     if (S.drag && S.drag.mv) LV.g = Math.max(0, LV.g - ldt / 0.2)
     const lvW = mix(LVW, LVG, LV.g), lv = lvStep(LV, lvT, ldt, 5e-4, lvW), nd = lvStep(ND, Math.round(100 * lvT), ldt, 0.01, lvW)
     if (!LV.busy && !ND.busy) LV.g = 0
-    const dk = ss(0, 0.15, t - S.dragA) * (1 - ss(0, 0.25, t - S.dragB)), fl = lv * (1 - cl(m))
+    const dk = ss(0, 0.15, t - S.dragA) * (1 - ss(0, 0.25, t - S.dragB)), mF = cl(tgAt(S.mute, t, spM)), fl = lv * (1 - mF)
     const IG = islG(t), k = IG.k, kc = cl(k), aN = IG.aN, aB = IG.aB, a = IG.a, ac = cl(a), AA = IG.AA, th = IG.th
     const cw = wLast(S.card), cp = wPrev(S.card), sO = cw[0] + PRE
     // (V50.6, the owner: «те другие моменты не пропадают, они сливаются вместе»: nothing steps aside or fades any more; the
@@ -1808,14 +1823,15 @@ const ISLANDS = (site) => {
     const r = Math.min(IG.r, (x1 - x0) / 2, (y1 - y0) / 2)
     if (LQ.mI < 1) mat(x0, y0, x1 - x0, y1 - y0, r, { tint: mix(0.6, 0.74, big), k: 'isl', gid: iG, mk: Math.max(LQ.kL, LQ.kR, LQ.kI), bow: iBow, lk: LQ.lm })
     hit('isl', x0, y0, x1, y1, r, '', { body: 1, op: LQ.mI < 0.5 ? 1 : 0 })
-    // (the signs ride the rim, past their place with it while the card or a notice overshoots)
+    // (the signs ride the rim, past their place with it while a notice overshoots; the card no longer does, V50.26)
     let sx = g.sndP[0], mx = g.thmP[0]
     if (a > 0.001) { sx = mix(sx, AA.wl, a); mx = mix(mx, AA.mr, a) }
     if (k > 0.001) { sx = mix(sx, c6.wl, k); mx = mix(mx, c6.mr, k) }
     sx = Math.max(sx, x0 + g.sndP[0] - S2(g.iX0)); mx = Math.min(mx, x1 - (S2(g.iX1) - g.thmP[0]))   // the rim carries the glyphs
     const hS = near(g.sndP) * (1 - kc), hT = near(g.thmP) * (1 - ac), dance = pz < 0.5 && cl(m) < 0.999
     // (V50.17: the water's way is the sign's own way to its place in the card or the notice (from WQ, where it comes within
-    // reach, to WQ[2], as it first gets there: the card only settles back past it, never short), the moon's the same)
+    // reach, to WQ[2], as it first gets there: a notice only settles back past it, never short; the card, damped since
+    // V50.26, comes in without passing it), the moon's the same)
     // Only on while open, only back once all is shut: one gives way to another (a notice to the card, the bag's notice
     // to the heart's) moves the sign's place, not the water: no second pour, no second beat (isl-jumps)
     if (PH) { const wl = k >= a ? c6.wl : AA.wl, mr = k >= a ? c6.mr : AA.mr, dS = g.sndP[0] - wl, dT = mr - g.thmP[0]
@@ -1898,11 +1914,16 @@ const ISLANDS = (site) => {
         TX(C, 'c.sub', q.s, RX(cX0 + MC), RY(c6.sY), { op: c.op * q.op, dy: q.dy }, { c: q.s === 'SOUND OFF' ? ORANGE : SEC }) }
       // the slider: a hairline track, a white fill and a white dot; under the finger they thicken; pulled past an end the
       // track stretches with the card like a rubber band and thins, then springs back with it
-      const sq = cl(IG.aP / 12), thk = mix(2.5, 4.5, dk) * (1 - 0.3 * sq), kd = mix(9, 12, dk) * (1 - 0.15 * sq), nS0 = String(Math.round(100 * lv)), rm = muted ? swK(t, TM) : 1 - swK(t, TM)
-      const tEnd = RX(c6.nR - mix(muted || t < TM + TXT.dout + TXT.din ? odoW(nS0) : odoWv(nd), odoW('0'), rm) - GG) + IG.eR, sx0 = RX(c6.sx0) + IG.eL, sx1 = RX(c6.sx1) + IG.eR, X = mix(sx0 + 4.5, sx1 - 4.5, fl), ty = RY(c6.sy)
+      const sq = cl(IG.aP / 12), thk = mix(2.5, 4.5, dk) * (1 - 0.3 * sq), kd = mix(9, 12, dk) * (1 - 0.15 * sq), nS0 = String(Math.round(100 * lv))
+      // (V50.26, the owner: «когда мы включаем звук, остальное тянется, там, где не заполнено, и туда не попадает»): the
+      // track ended GG before the number, so it grew as the number narrowed: muted, «0» left it 15.3 px past the fill's
+      // 100 %, and turned on it stood there as the fill came, then drew back; by a drag it breathed a digit's width each
+      // time the number got one. It ends now where the fill's 100 % does (sx1, before the widest number, «100»): the fill
+      // reaches its end, nothing of it stretches by itself; pulled past an end it still stretches with the card
+      const sx0 = RX(c6.sx0) + IG.eL, sx1 = RX(c6.sx1) + IG.eR, tEnd = sx1, X = mix(sx0 + 4.5, sx1 - 4.5, fl), ty = RY(c6.sy)
       PC('meter', RX(c6.s0) + IG.eL, ty, { play: 0, level: fl, mute: m }, { op: c.op })
       box(C, 'c.track', sx0, ty - thk / 2, tEnd - sx0, thk, { r: F2(thk) + 'px', bg: 'rgba(255,255,255,.24)', a: 0.24 }, { op: c.op })
-      box(C, 'c.fill', sx0, ty - thk / 2, Math.max(thk, X - sx0), thk, { r: F2(thk) + 'px', bg: '#fff', a: 0 }, { op: c.op * (1 - 0.6 * m) })
+      box(C, 'c.fill', sx0, ty - thk / 2, Math.max(thk, X - sx0), thk, { r: F2(thk) + 'px', bg: '#fff', a: 0 }, { op: c.op * (1 - 0.6 * mF) })
       box(C, 'c.knob', X - kd / 2, ty - kd / 2, kd, kd, { r: '50%', bg: '#fff', a: 0 }, { op: c.op })
       { const q = swap(t, muted ? nS0 : '0', muted ? '0' : nS0, TM), X = RX(c6.nR) + IG.eR
         // (the mute's own swap as before, in the counter's columns so nothing moves when the counting takes over; the
@@ -49474,7 +49495,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.25", () => ni.report()) : null;
+  Os = ni ? new CC("V50.26", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
