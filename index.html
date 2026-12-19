@@ -872,7 +872,11 @@ const ISLANDS = (site) => {
   const PSP = { L: [190, 15.2], T: [90, 11.4], KAP: 0.15, PT: 0.06, RT: 0.05, TXT: { rise: 3, din: 0.5, up: 3, dout: 0.16 },
     // (V50.11, the owner of the volume's pull: «Тягучесть вроде нормально, но её можно плавнее сделать»: the rubber a little
     // slower and calmer, 2.6 → 2.3 Hz and damping 0.28 → 0.36: still a twang back past rest, one wobble less)
-    RUB: { D: 36, C: 0.55, LEAN: 3, VL: 1200, HZ: 2.3, Z: 0.36 }, PP: [5, 12, 1.5], KK: [1.8, 6.5, 0.55], GS: [130, 12.5], SR: [1.3, 0.5], BSG: 14 }
+    // (V50.25, the owner: «когда он тормозит сам по себе … он должен плавно тормозить в конце … тягучесть такая должна
+    // быть, а он как-то как будто прыгает»: let go past an end, the card went 3.4 px past its place on the phone (7 on the
+    // desk) and turned back 3–4 times. Now it comes home as one slow, damped glide, 1.6 Hz and damping 0.9: half way in
+    // 0.15 s, there in ~0.5 s, past its place by 0.01 px, no turn back; it trails a moving finger the same calm way)
+    RUB: { D: 36, C: 0.55, LEAN: 3, VL: 1200, HZ: 1.6, Z: 0.9 }, PP: [5, 12, 1.5], KK: [1.8, 6.5, 0.55], GS: [130, 12.5], SR: [1.3, 0.5], BSG: 14 }
   const mkSp = ([k, c], RT = 0) => { const w = Math.sqrt(k), z = c / (2 * w); if (!RT) return (x) => sp(x, w, z)
     const wd = w * Math.sqrt(1 - z * z), r = (x) => x <= 0 ? 0 : x - 2 * z / w + Math.exp(-z * w * x) * ((2 * z / w) * Math.cos(wd * x) + ((2 * z * z - 1) / wd) * Math.sin(wd * x))
     return (x) => !(x > 0) ? 0 : (r(x) - r(x - RT)) / RT }
@@ -906,20 +910,19 @@ const ISLANDS = (site) => {
   // acceleration all come to their end together (no step where it stops). The middles of the sides ride the same spring
   // OFM faster: they lead on the way out (the cushion, as before) and turn back first, so the sides breathe in once,
   // 3.6 % of the way, as the corners come back: the jelly is the spring's own, smooth, not a curve of its own after the
-  // landing. A window may carry its own damping (w.z: the phone's search field, which has 12 px before the account) ----
+  // landing. A window may carry its own damping (w.z: the phone's search field, which has 12 px before the account;
+  // V50.26: the sound card, which lands without passing its place) and its own opening rate (w.of: the sound card) ----
   const OF = 0.72, OZ = 0.64, OFM = 1.22, OE = 1.7, OW = 0.45
   const s5 = (u) => { u = cl(u); return u * u * u * (u * (u * 6 - 15) + 10) }
   // past 1 the slope eases from 1 toward 0 (no more than a past 1), smooth at 1
   const sKn = (s, a) => (s > 1 ? 1 + a * Math.tanh((s - 1) / a) : s)
-  const oS = (x, f, z) => !(x > 0) ? 0 : x >= OE ? 1 : 1 + (sp(x, TAU * f, z) - 1) * (1 - s5((x - (OE - OW)) / OW))
-  // one opening x s ago: its middles (M) and its corners (C); one closing the same (V50.6's eased curve, kept)
-  const oM = (x, z = OZ) => oS(x, OF * OFM, z), oC = (x, z = OZ) => oS(x, OF, z)
+  // (an opening's corners ride OF, its middles OF·OFM; a closing's corners CF, its middles CF·CFM: sB, winQ below)
   // (V50.12, the owner: «когда закрываются островки, тоже такой должен импульс … чуть-чуть сожмётся, и потом тетива …
   // любые островки … не резко, но и не медленно … а то оно просто становится на место»: V50.6's eased closing landed
   // and stopped. A closing now goes on a spring of its own, as the opening does: the corners CF Hz, damping CZ (half way
   // in 0.23 s, ~1 % past their place, so the glass comes in a little under its size), the middles of the sides CFM
   // slower and softer (CZM), so they arrive last and go past the corners, the sides drawn in, then twang back; all laid to
-  // rest by CE as oS does (position, speed and acceleration ending together))
+  // rest by CE as the opening does (position, speed and acceleration ending together))
   // (V50.17, the owner: «когда закрываются вот эти островки все, есть такая прыгучесть у них должна быть … Но в меру»:
   // 1.1 % past closed was not seen. The corners now damped 0.66 (6.3 % of the way past, at 0.63 s), the middles 0.56
   // (12 %), one twang back, at rest by CE 1.5 s (settled within 0.2 % at 1.25 s, was 1.15); half way as fast, 0.21 s. On
@@ -932,7 +935,7 @@ const ISLANDS = (site) => {
   // search's field now closes on SCF Hz (half way in ~0.33 s), so its end runs back over the island's things one after
   // another again, the opening run backwards, and they follow it home)
   const SCF = 0.74
-  const cC = (x, f = CF) => cS(x - 0.06 * MCL, f, CZ), cM = (x, f = CF) => cS(x - 0.06 * MCL, f * CFM, CZM)
+  const cC = (x, f = CF) => cS(x - 0.06 * MCL, f, CZ)
   // (the intro keeps V50.6's wobble, 3.5 Hz: the owner saw it in that video)
   const JP = 0.1
   const YgI = (x) => x > 0 && x < 1 ? -(x / JP) * Math.exp(1 - x / JP) * Math.sin(TAU * 3.5 * x) : 0
@@ -982,7 +985,14 @@ const ISLANDS = (site) => {
   const wOpen = (w, t) => { if (wOn(w)) return false; w.L.push([t, Infinity]); return true }
   const wClose = (w, t) => { const l = w.L[w.L.length - 1]; if (!l || l[1] !== Infinity) return false; l[1] = Math.max(t, l[0] + 1e-3); return true }
   // (a window whose close has long settled adds nothing: it goes; the last one stays for the words)
-  const wPrune = (w, t) => { while (w.L.length > 1 && w.L[0][1] < t - 4) w.L.shift() }
+  // (V50.24: the windows now a chain, one goes only from where the shape was at rest: a closing settled before the next
+  // opening; dropped while the shape still swung, the next frame would start it from rest, a jump)
+  const wPrune = (w, t) => { const L = w.L; let k = 0
+    for (let i = 1; i < L.length; i++) if (L[i - 1][1] < t - 4 && L[i][0] - L[i - 1][1] >= 0.06 * MCL + CE) k = i
+    if (k) L.splice(0, k) }
+  // (the windows read only as the sum (win: the hovers, the heart's, the menu's highlight) need no cut from rest: a
+  // hover in and out with gaps under 1.55 s would keep every window, two springs each a call, the audit)
+  const wPruneS = (w, t) => { while (w.L.length > 1 && w.L[0][1] < t - 4) w.L.shift() }
   const win = (w, t) => { let v = 0; for (const [a, b] of w.L) v += spE(t - a) - spC(t - b); return Math.max(0, v) }
   // (the shapes' windows on the opening spring and the closing curve: the corners' value, or the middles' while MID is
   // set: bend() below)
@@ -991,10 +1001,33 @@ const ISLANDS = (site) => {
   // close runs on the same springs damped to 0.98, so it lands with no speed left instead of being cut off at 0 while
   // still moving, V50.12's audit; the shapes that rest at a size of their own keep the squeeze)
   let NU = false
-  const cC1 = (x, f = CF) => cS(x - 0.06 * MCL, f, 0.98), cM1 = (x, f = CF) => cS(x - 0.06 * MCL, f * CFM, 0.98)
-  const winQ = (w, t, pre = 0) => { let v = 0; const z = w.z || OZ, f = w.cf || CF
-    for (const [a, b] of w.L) v += MID ? oM(t - a - pre, z) - (NU ? cM1 : cM)(t - b, f) : oC(t - a - pre, z) - (NU ? cC1 : cC)(t - b, f)
-    return v }
+  // (V50.24, the owner: «плашка … подергивается … даже если она не до конца вырубилась, если мы нажали кнопку … она
+  // должна плавно просто остановиться»): a window was the sum of its openings' and closings' springs, each from rest. That
+  // holds for one spring only: the opening's and the closing's differ, so the card closed while it still opened swung
+  // three times (closed 0.05 s in: 11.9 % → −8.6 % → +4.7 % → 0) or came back out once it had all but gone (0.2 s in:
+  // 0.9 % → 2.4 % → 0). The window is now a chain: each opening and closing takes the shape on from where it is and at
+  // the speed it has (sB: the spring's step and its two free motions, from off its place and from a start at speed), so a
+  // close taken early turns it once and lands; a window left to settle gives what the sum gave (to 4e-16)
+  const wB = [0, 0, 0], wQ = { x: 0, v: 0, e: 0, T: 0, op: 0 }
+  const sB = (x, f, z, E, Wd) => { const o = wB; if (!(x > 0)) { o[0] = o[1] = o[2] = 0; return o } if (x >= E) { o[0] = 1; o[1] = o[2] = 0; return o }
+    const w = TAU * f, sg = z * w, wd = w * Math.sqrt(1 - z * z), ex = Math.exp(-sg * x), c = Math.cos(wd * x), sn = Math.sin(wd * x), k = w * w / wd * ex
+    const p = 1 - ex * (c + sg / wd * sn), p1 = k * sn, p2 = k * (wd * c - sg * sn), u = (x - (E - Wd)) / Wd
+    let m = 0, m1 = 0, m2 = 0; if (u > 0) { m = s5(u); m1 = 30 * u * u * (1 - u) * (1 - u) / Wd; m2 = 60 * u * (1 - u) * (1 - 2 * u) / (Wd * Wd) }
+    o[0] = 1 + (p - 1) * (1 - m); o[1] = p1 * (1 - m) - (p - 1) * m1; o[2] = p2 * (1 - m) - 2 * p1 * m1 - (p - 1) * m2; return o }
+  // (the shape carried to te on the spring it was on, then on towards Tn: up an opening, down a closing)
+  const wEv = (te, Tn, up, oF, cF, z, cZ) => { const q = wQ
+    if (q.op && te > q.e) { const u = q.op > 0, sF = u ? oF : cF, o = sB(te - q.e, sF, u ? z : cZ, u ? OE : CE, u ? OW : CW), W2 = TAU * TAU * sF * sF, d = q.x - q.T
+      q.x = q.T + d * (1 - o[0]) + q.v * o[1] / W2; q.v = -d * o[1] + q.v * o[2] / W2 }
+    q.e = te; q.T = Tn; q.op = up }
+  // (V50.24: on the phone the search's field closes as damped as it opens (w.pz, its middles in the same measure). Its
+  // 290 px came in at CZ's speed, 2.9 px a frame, onto a squeeze of at most 8 % of the 48 px circle (knee, lwP): it
+  // stopped in two frames and stood squeezed 0.6 s; now it lands at 0.2 px a frame² as deep, 3.5 px, and stands 0.3 s)
+  const winQ = (w, t, pre = 0) => { const z = w.z || OZ, f = w.cf || CF, oF = (w.of || OF) * (MID ? OFM : 1), cF = MID ? f * CFM : f, cZ = NU ? 0.98 : (MID ? CZM : CZ) * (PH && w.pz ? w.pz / CZ : 1), q = wQ, dl = 0.06 * MCL
+    q.x = 0; q.v = 0; q.e = -Infinity; q.T = 0; q.op = 0
+    for (const l of w.L) { const ta = Math.max(l[0] + pre, q.e); if (ta > t) break; wEv(ta, q.T + 1, 1, oF, cF, z, cZ)
+      const tb = Math.max(l[1] + dl, q.e); if (tb > t) break; wEv(tb, q.T - 1, -1, oF, cF, z, cZ) }
+    if (q.op) wEv(t, q.T, q.op, oF, cF, z, cZ)
+    return q.x }
   const winS = (w, t, pre = 0) => { NU = true; const v = Math.max(0, winQ(w, t, pre)); NU = false; return v }
   const winE = (w, t, pre = 0) => { const v = winQ(w, t, pre); return [v, v, v, v] }
   const winM = winQ
@@ -1021,11 +1054,18 @@ const ISLANDS = (site) => {
   // the drawn grid: half pixels at rest (crisp rims, signs and words); while the islands move an eighth, so a spring's slow
   // settle glides instead of stepping 0.5 px with pauses (V50.3, the owner: «без микростопов»); the frame after the last
   // move is drawn again on the half pixels (fine, frame()). H2: the layout's own constants, always on the half pixel.
-  // "Move" is what the grid itself sees: the sum of the values it rounds (RAW, NC of them) changed since the last frame drawn
-  // on the same grid (mv); the pointer's bump and the neon are not moves (they never shift a rim or a word), so a pointer
-  // gliding along a rim at rest does not flip the grid 2 / 8 every other frame (the review of V50.3)
-  let SG = 2, fine = false, RAW = 0, NC = 0, RAWp = NaN, NCp = -1, SGp = 2, mv = false
-  const S2 = (v) => { RAW += v * (1 + (NC++ % 7) * 1e-3); return Math.round(v * SG) / SG }, R2 = (v) => Math.round(v * SG) / SG, H2 = (v) => Math.round(v * 2) / 2
+  // "Move" is what the grid itself sees: a value it rounds (RV, NC of them) changed by more than 1e-3 px since the last frame
+  // drawn on the same grid (mv); the pointer's bump and the neon are not moves (they never shift a rim or a word), so a
+  // pointer gliding along a rim at rest does not flip the grid 2 / 8 every other frame (the review of V50.3)
+  // (V50.24, the owner: «Поищи микростопы … в этих островках, при открытии, закрытии»: V50.3 – V50.23 summed the values,
+  // each × 1 + 0.001·k; a shape growing alike on both sides (the heart's, the bag's and the dots' beat on the phone's foot)
+  // moves its left and right, its top and bottom, by as much the other way, and the sum moved by ~0.003 of it: under the
+  // 1e-3 bar until ~0.3 px a frame. The heart's beat went back to the half pixels on its 3rd frame: 0.5 px steps held
+  // 2–5 frames each over its 0.3 s. Each value is now set against its own of the frame before)
+  let SG = 2, fine = false, NC = 0, NCp = -1, SGp = 2, mv = false, RM = false, RV = new Float64Array(512), RVp = new Float64Array(512)
+  const S2 = (v) => { if (NC >= RV.length) { const a = new Float64Array(2 * RV.length), b = new Float64Array(2 * RV.length); a.set(RV); b.set(RVp); RV = a; RVp = b }
+    if (!RM && !(Math.abs(v - RVp[NC]) <= 1e-3)) RM = true
+    RV[NC++] = v; return Math.round(v * SG) / SG }, R2 = (v) => Math.round(v * SG) / SG, H2 = (v) => Math.round(v * 2) / 2
   // toggles (mute, night, pause): the glyph's spring summed over the turns, from the state before the first
   const Tg = (v) => ({ v0: v ? 1 : 0, v: !!v, L: [] })
   const tgSet = (g, v, t) => { if (!!v === g.v) return false; g.v = !!v; g.L.push([t, v ? 1 : -1]); return true }
@@ -1358,6 +1398,17 @@ const ISLANDS = (site) => {
     mute: Tg(true), night: Tg(false), pause: Tg(false), favG: Tg(false), visB: Tg(false), visF: Tg(false), hasQ: Tg(false), green: Tg(false), back: Tg(false),
     hiY: Sv(0), resH: Sv(0), kicks: [], press: {}, pressP: {}, drag: null, dragA: -1e9, dragB: -1e9, muteT: -1e9, leaveT: null,
     bag: { T: -1e9, add: true, n0: 0, n: 0, inBag: false }, fav: { T: -1e9, add: true, n0: 0, n: 0, on: false }, nSw: null, bSw: null, hover: {}, later: [], acctTouch: false }
+  S.srch.pz = S.srch.z   // (the phone's search field closes as damped as it opens: winQ)
+  // (V50.26, the owner on the sound card: «она оттягивается, но потом как-то косо и криво подтягивается снова и опять
+  // обратно … надо плавность везде»): it opened on the panels' spring (OZ 0.64): 7 % past its place (8 px past each side
+  // on the phone, 7.7 px further down), then 0.6 s back in, its sides drawn in 3.9 px as it came back (the middles' spring
+  // turned before the corners'). It now opens damped (0.9) and a little quicker (1.05 Hz): into its place in one motion
+  // (0.25 px past it at most, the drawn grid), its middles still leading (the bowstring, out only) and straightening as
+  // it lands. Damped alone (0.98 at OF) it came in late and glided its last 5 % for 0.4 s: everything that rides its way
+  // came later with it, and the photo's drop, shrinking on its own clock, met the moon as one body for 2 frames instead
+  // of 14 (isl-v519); at this rate its way keeps the old one's pace (85 % at about the same time) and the joins are as
+  // they were. Its close is as it was
+  S.card.z = 0.9; S.card.of = 1.05
   const wIsOpen = (w, t) => { const l = w.L[w.L.length - 1]; return !!l && t < l[1] }
   // open (or keep open) until `until`
   // (opened again before its close has moved the shape (its corners start 0.06 of MCL after it): the close is taken back,
@@ -1373,12 +1424,12 @@ const ISLANDS = (site) => {
   // damping RUB.Z): it trails the finger a little, wobbles when the finger stops and twangs back past rest when let go,
   // from wherever it was and at the speed it had. P > 0: pulled right, px. Integrated once a frame (rubStep); the other
   // moments of the frame (the speed stretch's ±DH) carry it on at its speed ----
-  const RUB = PSP.RUB, RS = { p: 0, v: 0, t: 0, fx: 0, fv: 0, on: false, busy: false }
+  const RUB = PSP.RUB, RS = { p: 0, v: 0, t: 0, fx: 0, fv: 0, on: false, busy: false, sd: 1 }
   // (V50.6, the bowstring: the middles of the card's sides lead their ends by RUBL s of their speed as it stretches,
   // wobbles and twangs back)
-  const RUBL = 0.02
+  const RUBL = 0.02, RUBS = 0.14
   const band = (e, D) => e <= 0 || D <= 0 ? 0 : D * (1 - 1 / (1 + RUB.C * e / D))
-  const rubStep = (t, dt) => { const g = G; let T = 0
+  const rubStep = (t, dt) => { const g = G, r0 = RS.p === 0 && RS.v === 0; let T = 0
     if (S.drag) { const x = S.drag.x
       if (!RS.on) { RS.on = true; RS.fx = x; RS.fv = 0 }
       if (dt > 0) { RS.fv += ((x - RS.fx) / dt - RS.fv) * (1 - Math.exp(-dt / 0.06)); RS.fx = x }
@@ -1387,6 +1438,10 @@ const ISLANDS = (site) => {
     const w = TAU * RUB.HZ, n = Math.max(1, Math.ceil(dt * 240)), h = dt / n
     for (let i = 0; i < n; i++) { RS.v += (w * w * (T - RS.p) - 2 * RUB.Z * w * RS.v) * h; RS.p += RS.v * h }
     if (!S.drag && Math.abs(RS.p) < 0.01 && Math.abs(RS.v) < 0.05) { RS.p = 0; RS.v = 0 }
+    // (a pull from rest takes its side at once: the last twang left sd part way, so the side that should stay moved; the
+    // audit: 1.6–2.6 px on the desk, the left side for a first pull past the left end)
+    if (r0 && T !== 0) RS.sd = T > 0 ? 1 : 0
+    else if (dt > 0 && RS.p !== 0) RS.sd += ((RS.p > 0 ? 1 : 0) - RS.sd) * (1 - Math.exp(-dt / RUBS))
     RS.t = t; RS.busy = !!S.drag || RS.p !== 0 || RS.v !== 0 }
   const rub = (t) => RS.p + RS.v * (t - RS.t)
   // ---- (V50.11, the owner: «эта плашка, которая тянется, если мы её тянем, или нажимаем на любое место, она не
@@ -1401,6 +1456,12 @@ const ISLANDS = (site) => {
   // standing start, half way in 0.15 s, there in ~0.4 s. Once the finger drags, the spring stiffens back to LVW over
   // 0.2 s (LV.g 1 → 0), so a drag still trails it by about 1/LVW s
   const LVW = 22, LVG = 11, LVJ = 0.06, LV = { x: -1, v: 0, busy: false, T: -1, g: 0 }, ND = { x: -1, v: 0, busy: false }
+  // (V50.26, the owner: «когда нажимаю на кнопку, она оттягивается, но потом как-то косо и криво подтягивается снова и
+  // опять обратно»): the fill went with the mute's toggle spring (spG, damping 0.55): the sound turned on, it reached its
+  // level, then drew back 5 px and out again (the spring's second swing, 1.6 % of the track); turned off, it came 5 px back
+  // out of empty. It now goes on the tap's glide (LVG, critically damped): to its level or to empty in one motion, never
+  // past it, and from where it is if turned again on the way (each turn a step from rest at its own start)
+  const spM = (x) => { if (!(x > 0)) return 0; const u = LVG * x; return 1 - (1 + u) * Math.exp(-u) }
   const lvStep = (o, T, dt, e, w = LVW) => { if (o.x < 0) { o.x = T; o.v = 0 }
     const n = Math.max(1, Math.ceil(dt * 240)), h = dt / n
     for (let i = 0; i < n; i++) { o.v += (w * w * (T - o.x) - 2 * w * o.v) * h; o.x += o.v * h }
@@ -1437,12 +1498,25 @@ const ISLANDS = (site) => {
     const kE = kqE.map((v) => Math.max(0, v)), aE = nqE.map((v, i) => Math.max(0, v) + Math.max(0, bqE[i]))
     let x0 = g.iX0 - 2.5 * hb - 6 * th, x1 = g.iX1 + 2.5 * hb + 6 * th, y0 = g.yT - 1.5 * hb + 2 * th, y1 = g.yB + 1.5 * hb - 2 * th, r = g.R
     if (a > 0.001 || Math.max(...aE) > 0.001) { x0 = mix(x0, g.cX0, aE[0]); x1 = mix(x1, g.cX1, aE[2]); y0 = mix(y0, AA.y0, aE[1]); y1 = mix(y1, AA.y1, aE[3]); r = mix(g.R, AA.r, cl(a)) }
-    // (the rubber: the side pulled goes out by P, the other follows it by 0.15 P; the card thins a little as it stretches)
-    const P = rub(t), eR = P > 0 ? P : 0.15 * P, eL = P < 0 ? P : 0.15 * P, thin = 0.12 * Math.abs(P)
+    // (the rubber: the side pulled goes out by P, the other follows it by 0.15 P; the card thins a little as it stretches.
+    // V50.24, the owner: «рывки у нее в конце … если тянуть ее»: let go, the card twangs back past its place, and as P went
+    // through 0 the side pulled stopped in a frame (1.4 px a frame → 0.1) and the other jumped out 1.1 px, the two swapped
+    // at once. Which side is the pulled one now passes over in time (RS.sd, RUBS s), so each side keeps its speed through 0
+    // and hands the swing on, and the thinning with it. RUBS 0.14 s, a third of the twang's swing (1/2.3 s): by its far
+    // end the two sides share it and the card swings as one; at 0.08 the desk's wide card (36 px of room, the phone's 14)
+    // still stopped its side harder than the rubber pulls it when let go, 1.1 px a frame² to its 0.9)
+    const P = rub(t), sd = RS.sd, eR = (0.15 + 0.85 * sd) * P, eL = (1 - 0.85 * sd) * P, aP = (2 * sd - 1) * P, thin = 0.12 * aP
     x0 = mix(x0, g.cX0 + eL, kE[0]); x1 = mix(x1, g.cX1 + eR, kE[2]); y0 = mix(y0, g.c6.y0 + thin, kE[1]); y1 = mix(y1, g.c6.y1 - thin, kE[3]); r = mix(r, g.c6.r, cl(k))
-    const W0 = g.iX1 - g.iX0, pin = (q, dw, dh) => { const e = q.map((v) => Math.max(0, -v)); x0 += knee(e[0] * dw, W0) / 2; x1 -= knee(e[2] * dw, W0) / 2; y0 += knee(e[1] * dh, g.D) / 2; y1 -= knee(e[3] * dh, g.D) / 2 }
-    pin(kqE, g.cX1 - g.cX0 - W0, g.c6.y1 - g.c6.y0 - g.D); pin(nqE, g.cX1 - g.cX0 - W0, g.A6.theme.y1 - g.A6.theme.y0 - g.D); pin(bqE, g.cX1 - g.cX0 - W0, g.A6.bag.y1 - g.A6.bag.y0 - g.D)
-    return { g: [x0, y0, x1, y1], r, k, a, aN, aB, AA, kE, aE, hb, th, P, eR, eL } }
+    // (past closed the island comes in a little and springs back, at most 8 % of its width and height (knee). V50.24: each
+    // side goes on past its place as it came, so far as it had moved on the way out (its share of the squeeze): the card
+    // grows down, and its top, all but still while it closed, jumped into the squeeze at half the card's speed as the
+    // window went past 0, the bottom halved its speed there, a twitch at the end of every close; a side that moved as the
+    // other gets what it got before)
+    const W0 = g.iX1 - g.iX0, sq = (e, s, o, d) => { const a = Math.abs(s), b = a + Math.abs(o); return e > 0 && a > 1e-6 ? Math.sign(s) * knee(e * a, d * a / b) : 0 }
+    const pin = (q, B0, B1, Y0, Y1) => { const sL = g.iX0 - B0, sR = B1 - g.iX1, sT = g.yT - Y0, sB = Y1 - g.yB
+      x0 += sq(-q[0], sL, sR, W0); x1 -= sq(-q[2], sR, sL, W0); y0 += sq(-q[1], sT, sB, g.D); y1 -= sq(-q[3], sB, sT, g.D) }
+    pin(kqE, g.cX0, g.cX1, g.c6.y0, g.c6.y1); pin(nqE, g.cX0, g.cX1, g.A6.theme.y0, g.A6.theme.y1); pin(bqE, g.cX0, g.cX1, g.A6.bag.y0, g.A6.bag.y1)
+    return { g: [x0, y0, x1, y1], r, k, a, aN, aB, AA, kE, aE, hb, th, P, sd, aP, eR, eL } }
   const lwG = (t) => { const g = G, kM = winS(S.menu, t), kq = PH ? 0 : winQ(S.srch, t), kXc = cl(Math.max(kM, kq))
     const lwl = mix(g.lWk('MENU', kXc), g.lWk('CLOSE', kXc), cl(kM))
     return kq >= 0 ? lwl + (g.SRCH_W - lwl) * kq : lwl - knee(-kq * (g.SRCH_W - lwl), lwl) }
@@ -1497,10 +1571,8 @@ const ISLANDS = (site) => {
   // (ODB px at most) the further it is from its place (ODH px a step). The same letters and size; the digits stand in
   // columns a '0' apart, the last one's ink right at x, as the word's was ----
   const ODH = 9, ODB = 1.4
-  // (the room a whole number takes in those columns, from its first digit's ink to x; between two numbers v goes
-  // through it as the wheels turn, so the track's end before it glides too)
+  // (the room a whole number takes in those columns, from its first digit's ink to x: «100»'s is where the slider ends)
   function odoW(s) { return w9('0') / 2 + (s.length - 1) * (t9('00').w - t9('0').w) + w9(s[0]) / 2 }
-  const odoWv = (v) => { const a = Math.floor(Math.max(0, v)), f = Math.max(0, v) - a; return f < 1e-4 ? odoW(String(a)) : mix(odoW(String(a)), odoW(String(a + 1)), f) }
   // (c.dy: the whole number's own move, the mute's swap: it rolls as the word did, without the wheels' blur)
   const odo = (par, key, v, x, yc, c) => { v = Math.max(0, v)
     const P = t9('00').w - t9('0').w, c0 = x - w9('0') / 2, L = String(Math.ceil(v - 1e-6) || 0).length, cy = c.dy || 0
@@ -1587,7 +1659,7 @@ const ISLANDS = (site) => {
   // (V50.12, the owner: «островки … должны же … пульсировать в конце, когда они появляются. Не просто, что они появились,
   // и все, они тоже должны какие-то гибкие быть»: V50.11 grew them on an ease that stopped. They grow on a spring now, as
   // fast (half way at 0.2 of the 0.95 s), ~4 % past their size at 0.55 and a little back under it, laid to rest by GSE with
-  // the smootherstep oS uses; the middles of the sides a touch quicker and softer, so the glass bulges once as it swells.
+  // the smootherstep the openings use; the middles of the sides a touch quicker and softer, so the glass bulges once as it swells.
   // What the glass holds swells with it (the group's scale))
   const GF = 1.1, GZ = 0.62, GFM = 1.08, GZM = 0.56, GSE = 1.55, GSW = 0.45
   const gS = (x, f, z) => !(x > 0) ? 0 : x >= GSE ? 1 : 1 + (sp(x, TAU * f, z) - 1) * (1 - s5((x - (GSE - GSW)) / GSW))
@@ -1679,7 +1751,7 @@ const ISLANDS = (site) => {
     full(t, dt); return true }
   const full = (t, dt) => {
     if (dirty || !G) relayout()
-    SG = (mv && (movingCore(t) || SB.busy)) || S.drag || RS.busy ? 8 : 2; fine = SG === 8; RAW = 0; NC = 0
+    SG = (mv && (movingCore(t) || SB.busy)) || S.drag || RS.busy ? 8 : 2; fine = SG === 8; RM = false; NC = 0
     FR++; NE.length = 0; DANCE.length = 0; perp = false; HITP = HITS; HITS = []; SHP = []; ACS.u = false
     sync(t); hovers(t)
     for (let i = S.later.length - 1; i >= 0; i--) if (t >= S.later[i][0]) { const f = S.later[i][1]; S.later.splice(i, 1); f(t) }
@@ -1690,7 +1762,7 @@ const ISLANDS = (site) => {
     if (S.drag && S.drag.mv) LV.g = Math.max(0, LV.g - ldt / 0.2)
     const lvW = mix(LVW, LVG, LV.g), lv = lvStep(LV, lvT, ldt, 5e-4, lvW), nd = lvStep(ND, Math.round(100 * lvT), ldt, 0.01, lvW)
     if (!LV.busy && !ND.busy) LV.g = 0
-    const dk = ss(0, 0.15, t - S.dragA) * (1 - ss(0, 0.25, t - S.dragB)), fl = lv * (1 - cl(m))
+    const dk = ss(0, 0.15, t - S.dragA) * (1 - ss(0, 0.25, t - S.dragB)), mF = cl(tgAt(S.mute, t, spM)), fl = lv * (1 - mF)
     const IG = islG(t), k = IG.k, kc = cl(k), aN = IG.aN, aB = IG.aB, a = IG.a, ac = cl(a), AA = IG.AA, th = IG.th
     const cw = wLast(S.card), cp = wPrev(S.card), sO = cw[0] + PRE
     // (V50.6, the owner: «те другие моменты не пропадают, они сливаются вместе»: nothing steps aside or fades any more; the
@@ -1704,7 +1776,7 @@ const ISLANDS = (site) => {
     const big = Math.max(kc, ac)
     // (its bend: the card's or a notice's cushion on the way, the rubber's bowstring)
     const iBow = big > 0.001 || IG.k + IG.a > 0.001 || wMid(S.card, t, PRE) + wMid(S.N, t, PRE) + wMid(S.B, t, PRE) > 0.001 ? bend((q) => islG(q).g, t) : null
-    if (iBow && RS.busy) { const v = RS.v * kc * RUBL; iBow[2] += (IG.P > 0 ? 1 : 0.15) * v; iBow[0] -= (IG.P < 0 ? 1 : 0.15) * v }
+    if (iBow && RS.busy) { const v = RS.v * kc * RUBL; iBow[2] += (0.15 + 0.85 * IG.sd) * v; iBow[0] -= (1 - 0.85 * IG.sd) * v }
     // ---- V50.6 the liquid on the phone's top row (one body, gid 1): the card's edge, reaching a circle, joins it (the neck)
     // and draws it in (mL, mR: the circle shrinks into the card on its own spring, its sign goes with it), and gives it back
     // as the card leaves: the circle comes out of the edge, the neck stretches and lets go, the drop swells once and settles.
@@ -1751,14 +1823,15 @@ const ISLANDS = (site) => {
     const r = Math.min(IG.r, (x1 - x0) / 2, (y1 - y0) / 2)
     if (LQ.mI < 1) mat(x0, y0, x1 - x0, y1 - y0, r, { tint: mix(0.6, 0.74, big), k: 'isl', gid: iG, mk: Math.max(LQ.kL, LQ.kR, LQ.kI), bow: iBow, lk: LQ.lm })
     hit('isl', x0, y0, x1, y1, r, '', { body: 1, op: LQ.mI < 0.5 ? 1 : 0 })
-    // (the signs ride the rim, past their place with it while the card or a notice overshoots)
+    // (the signs ride the rim, past their place with it while a notice overshoots; the card no longer does, V50.26)
     let sx = g.sndP[0], mx = g.thmP[0]
     if (a > 0.001) { sx = mix(sx, AA.wl, a); mx = mix(mx, AA.mr, a) }
     if (k > 0.001) { sx = mix(sx, c6.wl, k); mx = mix(mx, c6.mr, k) }
     sx = Math.max(sx, x0 + g.sndP[0] - S2(g.iX0)); mx = Math.min(mx, x1 - (S2(g.iX1) - g.thmP[0]))   // the rim carries the glyphs
     const hS = near(g.sndP) * (1 - kc), hT = near(g.thmP) * (1 - ac), dance = pz < 0.5 && cl(m) < 0.999
     // (V50.17: the water's way is the sign's own way to its place in the card or the notice (from WQ, where it comes within
-    // reach, to WQ[2], as it first gets there: the card only settles back past it, never short), the moon's the same)
+    // reach, to WQ[2], as it first gets there: a notice only settles back past it, never short; the card, damped since
+    // V50.26, comes in without passing it), the moon's the same)
     // Only on while open, only back once all is shut: one gives way to another (a notice to the card, the bag's notice
     // to the heart's) moves the sign's place, not the water: no second pour, no second beat (isl-jumps)
     if (PH) { const wl = k >= a ? c6.wl : AA.wl, mr = k >= a ? c6.mr : AA.mr, dS = g.sndP[0] - wl, dT = mr - g.thmP[0]
@@ -1768,14 +1841,14 @@ const ISLANDS = (site) => {
       // from a notice, and held a stream of water still over the bag's notice opened from the card)
       const open = wIsOpen(S.card, t) || wIsOpen(S.N, t) || wIsOpen(S.B, t)
       // (back to the phone's layout (from the computer's, where none of this is drawn): where it is now, no pour played)
-      if (!FLW.ph) { FLW.ph = true; FLW.tL = FLW.qL = FLW.pL = qL; FLW.tR = FLW.qR = FLW.pR = qR; FLW.sL = FLEi(qL); FLW.sR = FLEi(qR) }
-      // (closing, the joins come apart from the tap on their own clock (FLD[1]): held back to the sign's way, the lens stayed
-      // in the bar for 7 frames, came out in 3 and its neck snapped 2 later as the bar left)
+      if (!FLW.ph) { FLW.ph = true; FLW.tL = FLW.qL = FLW.pL = qL; FLW.tR = FLW.qR = FLW.pR = qR; FLW.sR = FLEi(qR) }
+      // (closing, the joins come apart from the tap on their own clock (FLD[1], the lens's flL): held back to the sign's way,
+      // the lens stayed in the bar for 7 frames, came out in 3 and its neck snapped 2 later as the bar left)
       FLW.tL = open ? Math.max(FLW.tL, qL) : 0
       FLW.tR = open ? Math.max(FLW.tR, qR) : 0
-      // (V50.18: the water follows the sign on its own eased clock (flF), never ahead of it)
-      FLW.sL = flF(FLW.sL, FLW.tL, ldt); FLW.qL = FLE(FLW.sL); FLW.sR = flF(FLW.sR, FLW.tR, ldt); FLW.qR = FLE(FLW.sR)
-      if (FLW.sL !== FLEi(FLW.tL) || FLW.sR !== FLEi(FLW.tR)) liqBusy = true   // (its own clock: drawn until it is with the sign)
+      // (V50.18: the water follows the sign on its own clock, never ahead of it: the photo's eased (flF), the lens's flL (V50.23))
+      FLW.qL = flL(FLW.qL, FLW.tL, ldt); FLW.sR = flF(FLW.sR, FLW.tR, ldt); FLW.qR = FLE(FLW.sR)
+      if (FLW.qL !== FLW.tL || FLW.sR !== FLEi(FLW.tR)) liqBusy = true   // (its own clock: drawn until it is with the sign)
       // (V50.22: each join's neon, NJ, on its own clock from the frames its water moved)
       { const njS = (k, mv) => { if (mv) { FLW[k + 'h'] = NJ.hold; FLW[k] = Math.min(1, (FLW[k] || 0) + ldt / NJ.up) } else if (FLW[k + 'h'] > 0) FLW[k + 'h'] -= ldt; else FLW[k] = Math.max(0, (FLW[k] || 0) - ldt / NJ.dn)
           const e = FLW[k]; return NJ.pk * e * e * (3 - 2 * e) }
@@ -1787,7 +1860,7 @@ const ISLANDS = (site) => {
       if (FLW.qR >= FLBQ && FLW.pR < FLBQ) FLW.bT = t
       if (FLW.qR >= FLJQ && FLW.pR < FLJQ) FLW.jT = t
       if ((FLW.qR >= VNQ[0] && FLW.pR < VNQ[0]) || (FLW.qR <= VNQ[1] && FLW.pR > VNQ[1])) FLW.vT = t
-      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = FLW.tL = FLW.tR = FLW.sL = FLW.sR = 0; FLW.ph = false; FLW.ngL = FLW.ngR = FLW.nL = FLW.nR = 0 }
+      FLW.pL = FLW.qL; FLW.pR = FLW.qR } else { FLW.qL = FLW.qR = FLW.pL = FLW.pR = FLW.tL = FLW.tR = FLW.sR = 0; FLW.ph = false; FLW.ngL = FLW.ngR = FLW.nL = FLW.nR = 0 }
     if (sfF) sx = mix(sx, SF.cx, eio(SF.md))
     FLW.oS = opS; FLW.oT = opT
     // (V50.17: the sound's bars drink the water, a wave through the four from the first; the moon takes a beat of its own)
@@ -1841,12 +1914,17 @@ const ISLANDS = (site) => {
         TX(C, 'c.sub', q.s, RX(cX0 + MC), RY(c6.sY), { op: c.op * q.op, dy: q.dy }, { c: q.s === 'SOUND OFF' ? ORANGE : SEC }) }
       // the slider: a hairline track, a white fill and a white dot; under the finger they thicken; pulled past an end the
       // track stretches with the card like a rubber band and thins, then springs back with it
-      const sq = cl(Math.abs(IG.P) / 12), thk = mix(2.5, 4.5, dk) * (1 - 0.3 * sq), kd = mix(9, 12, dk) * (1 - 0.15 * sq), nS0 = String(Math.round(100 * lv)), rm = muted ? swK(t, TM) : 1 - swK(t, TM)
-      const tEnd = RX(c6.nR - mix(muted || t < TM + TXT.dout + TXT.din ? odoW(nS0) : odoWv(nd), odoW('0'), rm) - GG) + IG.eR, sx0 = RX(c6.sx0) + IG.eL, sx1 = RX(c6.sx1) + IG.eR, X = mix(sx0 + 4.5, sx1 - 4.5, fl), ty = RY(c6.sy)
+      const sq = cl(IG.aP / 12), thk = mix(2.5, 4.5, dk) * (1 - 0.3 * sq), kd = mix(9, 12, dk) * (1 - 0.15 * sq), nS0 = String(Math.round(100 * lv))
+      // (V50.26, the owner: «когда мы включаем звук, остальное тянется, там, где не заполнено, и туда не попадает»): the
+      // track ended GG before the number, so it grew as the number narrowed: muted, «0» left it 15.3 px past the fill's
+      // 100 %, and turned on it stood there as the fill came, then drew back; by a drag it breathed a digit's width each
+      // time the number got one. It ends now where the fill's 100 % does (sx1, before the widest number, «100»): the fill
+      // reaches its end, nothing of it stretches by itself; pulled past an end it still stretches with the card
+      const sx0 = RX(c6.sx0) + IG.eL, sx1 = RX(c6.sx1) + IG.eR, tEnd = sx1, X = mix(sx0 + 4.5, sx1 - 4.5, fl), ty = RY(c6.sy)
       PC('meter', RX(c6.s0) + IG.eL, ty, { play: 0, level: fl, mute: m }, { op: c.op })
       box(C, 'c.track', sx0, ty - thk / 2, tEnd - sx0, thk, { r: F2(thk) + 'px', bg: 'rgba(255,255,255,.24)', a: 0.24 }, { op: c.op })
-      box(C, 'c.fill', sx0, ty - thk / 2, Math.max(thk, X - sx0), thk, { r: F2(thk) + 'px', bg: '#fff' }, { op: c.op * (1 - 0.6 * m) })
-      box(C, 'c.knob', X - kd / 2, ty - kd / 2, kd, kd, { r: '50%', bg: '#fff', bs: '0 1px 4px rgba(0,0,0,.4)' }, { op: c.op })
+      box(C, 'c.fill', sx0, ty - thk / 2, Math.max(thk, X - sx0), thk, { r: F2(thk) + 'px', bg: '#fff', a: 0 }, { op: c.op * (1 - 0.6 * mF) })
+      box(C, 'c.knob', X - kd / 2, ty - kd / 2, kd, kd, { r: '50%', bg: '#fff', a: 0 }, { op: c.op })
       { const q = swap(t, muted ? nS0 : '0', muted ? '0' : nS0, TM), X = RX(c6.nR) + IG.eR
         // (the mute's own swap as before, in the counter's columns so nothing moves when the counting takes over; the
         // level itself counts, see odo)
@@ -1892,7 +1970,10 @@ const ISLANDS = (site) => {
     // ================= the phone's hints: they leave while the menu is up, back once it is nearly gone =================
     if (PH) { const [op, dy] = away(S.menu, t); site.hints(op, dy) } else site.hints(1, 0)
     // «Privacy» «Terms» at the desk's foot (the phone has them in the menu): in with the site's words
-    { const lo = PH ? 0 : P2O((t - introT - 0.6) / TXT.din); site.legal(lo, TXT.rise * (1 - lo)) }
+    // (V50.25) lit in by the neon, as the words at the foot are: its letters by site.legal's third (the seconds since the
+    // front set off, held at 2 s once the reveal is long over: the rest check compares what the islands give the site);
+    // the fade and the rise as before
+    { const u = t - introT - 0.6, lo = PH ? 0 : P2O(u / TXT.din); site.legal(lo, TXT.rise * (1 - lo), PH ? -1 : Math.max(-1, Math.min(u, 2))) }
 
     // ================= the left capsule; on the desk and the tablet it stretches into the search field =================
     GR = gi(t, 0, -1, PH ? lX0 + g.TD / 2 : lX0 + g.lW0 / 2, CY)
@@ -2043,8 +2124,8 @@ const ISLANDS = (site) => {
   // (V50.19: no water now: the two join as the islands do (lensJoin, photoJoin below), qL and qR their clocks. FLW.bar the
   // first bar where it is drawn, pp the moon's reach (its point and way, units) for its next frame, dp the photo's drop
   // (px) for the sun's threads; jL, jR the two joins' own states)
-  const FLW = { oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, ph: false, th: false, vT: -1e9, tL: 0, tR: 0, sL: 0, sR: 0, bar: null, pp: null, dp: null,
-    jL: { on: false, jn: false, sT: -1e9, sL: 0, A: 0, pJ: 0 }, jR: { on: false, jn: false, sT: -1e9, sL: 0, A: 0, pJ: 0, ah: false, ax: 0, ay: 0, cx: 0, cy: 0, rd: 0 } }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.85
+  const FLW = { oS: 0, oT: 0, qL: 0, qR: 0, gL: 0, pL: 0, pR: 0, wT: -1e9, bT: -1e9, jT: -1e9, pu: 0, ph: false, th: false, vT: -1e9, tL: 0, tR: 0, sR: 0, bar: null, pp: null, dp: null,
+    jL: { on: false, jn: false, sT: -1e9, sL: 0, rv: false, A: 0, pJ: 0 }, jR: { on: false, jn: false, sT: -1e9, sL: 0, rv: false, A: 0, pJ: 0, ah: false, ax: 0, ay: 0, cx: 0, cy: 0, rd: 0 } }, FLB = 0.14, WQ = [0.33, 0.28, 0.99], WVS = 0.85
   const FB = { x: 0, y: 0, rw: 0, hy: 0 }, FPP = [0, 0, 0, 0], FDP = [0, 0, 0], JO = new Float64Array(256), JOB = new Float64Array(256)
   const GXi = (X) => GR.sc === 1 ? X : GR.cx + (X - GR.cx) / GR.sc, GYi = (Y) => GR.sc === 1 ? Y : GR.cy + (Y - GR.cy) / GR.sc
   // (V50.18, the owner: «когда они объединяются со значком музыки и поиск, как-то получается очень быстро … Надо это все
@@ -2056,9 +2137,22 @@ const ISLANDS = (site) => {
   // (V50.19: the joins on it, 0.75 s opening (as long as the islands' own), 0.5 s closing from the tap: drawn out of the
   // sign and apart before the card's island and the search's part (the lens 4 frames before them; from the tap on 0.32 s
   // it was 7 frames before them, its neck living 2; V50.21: 0.7 s closing, the ring coming back out of the bar over ~7 frames
-  // (0.5 s: 3), still apart before they part (the lens 2 frames before them); the photo's the same)
+  // (0.5 s: 3), still apart before they part (the lens 2 frames before them); the photo's the same; V50.23: FLD[1] is the
+  // photo's alone, the lens closes on flL below)
   const FLD = [0.75, 0.7], FLE = (s) => s * s * (3 - 2 * s), FLEi = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : 0.5 - Math.sin(Math.asin(1 - 2 * u) / 3))
   const flF = (s, q, dt) => { const g = FLEi(q); return g > s ? Math.min(g, s + dt / FLD[0]) : Math.max(g, s - dt / FLD[1]) }
+  // (V50.23: the lens's water, flL, its clock q itself. Its drop now flies out under 0.35 of it and melts under 0.37
+  // (lensJoin), so going home all of it (out of the bar, the neck, the way home, a lens again) runs over the whole clock,
+  // not its top half. Each of those is eased in its own range (ss), so a clock eased again (FLD[1]'s 0.7 s in and out)
+  // drew every one of them out: home 37 frames from the tap, 23 after the islands parted, the owner: «капля опаздывает …
+  // когда все островки рассоединились, капля только начинает ехать». A clock even in time stops dead at home (the strap
+  // and the dots back in 4 frames, isl-v521). Opening as FLD[0]; closing q = s^FLCP, s falling evenly over FLCD s: its
+  // quickest where the drop comes out of the bar (that eased by its own range: it starts out gently), its slowest where
+  // the strap and the dots come back; its neck lets go on ~11 as the islands part on 14, a lens within a px of home by
+  // ~22 (its join drawn on a few frames more as it settles), the search island still settling)
+  const FLCD = 0.55, FLCP = 2.5
+  const flL = (q, g, dt) => { if (g > q) { const s = FLEi(q) + dt / FLD[0]; return s >= FLEi(g) ? g : FLE(s) }
+    if (g < q) { const s = Math.pow(q, 1 / FLCP) - dt / FLCD; return s <= Math.pow(g, 1 / FLCP) ? g : Math.pow(s, FLCP) } return q }
   // (the bars' wave and the moon's beat each on its own clock from the moment the water reaches them: WVD, FLBD s; the
   // moon's beat at FLBQ of the photo's way; V50.19: the bars' wave as the lens is all but in (WVS))
   const WVD = 0.3, FLBD = 0.32, FLBQ = 0.7
@@ -2207,15 +2301,22 @@ const ISLANDS = (site) => {
       if (cnt > 2) out += o + 'z' }
     return out }
   // (the join's own state, one each side: on, drawn this frame; jn, one body; sT, sL: when the neck snapped and how long it
-  // was then (its two ends draw back over snapT s); A, how far the small one has gone in)
-  const jIdle = (S) => { S.on = false; S.jn = false; S.sT = -1e9; S.A = 0; S.pJ = 0 }
+  // was then (its two ends draw back over snapT s); rv, J rose again since; A, how far the small one has gone in)
+  const jIdle = (S) => { S.on = false; S.jn = false; S.sT = -1e9; S.rv = false; S.A = 0; S.pJ = 0 }
   // (a step of its neck: joined while the reach (RR·J px) is as long as the gap and J > 0; let go past LS px or as J is 0)
+  // (V50.23: a snapped neck's ends draw back over the whole of snapT whatever J does: J at 0 ended them at once, on the
+  // closing's quicker clock two frames after the snap, a quarter of the glyph's white in a frame, isl-v521)
+  // (V50.23's audit: a tap that turns it back while the ends draw back: from the frame J rises the neck reaches again
+  // (rv), following J from there, up or down, the caller's reach the larger of it and the drawing-back ends. Held at 0
+  // until snapT ran out, the reach came back 4.8 px in a frame; reaching only on the frames J rose, it went in a frame as J
+  // came to rest at 1 (−21 % of the drop); never let go, the neck did not join again that time)
   const jNeck = (S, P, J, L, t) => {
-    if (S.sT > -1e8 && (J <= 0 || (J > S.pJ && t - S.sT >= P.snapT))) S.sT = -1e9
+    if (S.sT > -1e8 && J > S.pJ) S.rv = true
+    if (S.sT > -1e8 && t - S.sT >= P.snapT && (J <= 0 || S.rv)) { S.sT = -1e9; S.rv = false }
     S.pJ = J
-    const rr = S.sT > -1e8 ? 0 : Math.min(L, P.RR * J)
+    const rr = S.sT > -1e8 && !S.rv ? 0 : Math.min(L, P.RR * J)
     if (!S.jn && S.sT < -1e8 && J > 0 && P.RR * J >= L) S.jn = true
-    if (S.jn && (L > P.LS || J <= 0)) { S.jn = false; S.sT = t; S.sL = Math.min(L, P.LS) }
+    if (S.jn && (L > P.LS || J <= 0)) { S.jn = false; S.sT = t; S.sL = Math.min(L, P.LS); S.rv = false }
     const us = S.sT > -1e8 ? cl((t - S.sT) / P.snapT) : 0
     return [rr, us] }
   const JSG = new Float64Array(JSN * 192)
@@ -2238,66 +2339,99 @@ const ISLANDS = (site) => {
   // reaches out and goes in. k between, the glyph's own in-between: the join draws the sign as the glyph has it at k) ----
   const LC0 = -1.25, LRr = 4.7, LEe = LC0 + LRr * Math.SQRT1_2 + 0.15
   const LWR = 3.6, LSX = 1.9, LSY0 = Math.sqrt(LWR * LWR - LSX * LSX), LSY1 = 6.6, LDX = 7.2, LDR = 0.95
-  const JL = { J: [0.06, 0.45], RR: 12, share: 0.75, LS: 17, gr: [0.03, 0.3], hA: [0.42, 0.82], sA: [0.1, 0.6], dA: [0.05, 0.5], eB: 0.2, eT: [0.05, 0.42], th: [0.5, 0.7], ab: [0.56, 0.98], kT: 2.4, kF: 2.4, kB: 1.6, kA: 2, kE: 0.35, tipR: 0.5, pw: 2, snapT: 0.16 }
+  const JL = { J: [0.27, 0.5], RR: 12, share: 0.6, LS: 17, dF: [0.02, 0.37], fl: 0.35, fd: 13, gap: 4, gr: [0.27, 0.45], kR0: 0.12, kR: 0.4, eB: 0.2, eT: [0.2, 0.45], th: [0.5, 0.7], ab: [0.3, 1], el: 0.12, kT: 2.4, kF: 2.4, kB: 1.6, kA: 2, kE: 0.35, tipR: 0.5, pw: 2, snapT: 0.16 }
   const lensJoin = (S, q, hx, hy, sc, B, t, k) => { const P = JL, w0 = 1.25 / 2 * sc
     // (V50.21: the way in one ease (V50.19 two, one in the other: the ring came out of the bar in 3 frames as it closed))
-    const a = ss(P.ab[0], P.ab[1], q), A = a, s = 1 - A, bx = B.x, by = B.y, brw = B.rw
+    const a = ss(P.ab[0], P.ab[1], q), A = a, s = Math.sqrt(1 - A), bx = B.x, by = B.y, brw = B.rw
+    // (V50.23: its size s the root of the water left in it, 1 − A: its area what is left, so it goes into the bar, and comes
+    // out of it, evenly; as 1 − A its area was (1 − A)², half of it out in the last third of its way, a fifth of the glyph a
+    // frame as it closed)
     S.A = A; S.on = q > 0.002 && s > 0.02; if (!S.on) return ''
     // (the glyph at back k: the ring's middle C and radius, the handle's way in (fo), the strap (kS), the dots (kD))
     const fo = ss(0, 0.35, k), ka = ss(0.1, 0.6, k), kS = ss(0.45, 0.9, k), kD = ss(0.55, 1, k), C = mix(LC0, 0, ka), Rk = mix(LRr, LWR, ka)
-    const rcx = hx + C * sc, rcy = hy + C * sc, cx = mix(rcx, bx, A), cy = mix(rcy, by, A), u1 = sc * s, R = Rk * sc * s, w = w0 * mix(1, s, 0.3)
+    // (V50.23, the owner: «он должен полностью деформироваться в каплю … а у него какая-то капля появляется со стороны»: the
+    // whole sign becomes one drop (f), as the photo does, and only then reaches for the bar. Its handle (the watch's strap
+    // and dots) runs into its ring, the ring's hole closes, about as much of it all the while (the ring draws in as it
+    // fills; the handle, thinned to its tip as it runs in, holds a little less than it is counted for: ~6 % less at the
+    // clock's ~0.2, back by its end), its middle where the sign's own was (the handle's water goes to the ring, the ring to it). f from the
+    // clock's 0.02, a little after the flight below sets off, so nothing changes where it stands; the strap and the dots
+    // run in evenly with it (a frame's step of a dot ≤ a third of it); the hole closes faster as it gets small (1 − h^1.5),
+    // never a pin's hole left for frames)
+    const f = ss(P.dF[0], P.dF[1], q), fh = cl(f / 0.8), W1 = 0.625, hbU = (LEe - C) * Math.SQRT2, hlU = (6.1 - LEe) * Math.SQRT2 * (1 - fo), sU = LSY1 - LSY0
+    const hA = ss(0, 0.85, f), hS = cl(f / 0.85), hD = f, kI = ss(0.5, 1, hA), hl1 = hlU * (1 - hA), sl1 = sU * kS * (1 - hS), kd = kD * (1 - hD), pd = kD > 0 ? kd / kD : 0
+    const aH0 = 2 * W1 * hlU, aH = 2 * W1 * hl1, aA = 4 * Math.PI * Rk * W1 + aH0 + 8 * W1 * sU * kS + 2 * Math.PI * LDR * LDR * kD * kD
+    const aOut = aH + 8 * W1 * sl1 + 2 * Math.PI * LDR * LDR * kD * kD * pd, Ri1 = (Rk - W1) * (1 - fh * Math.sqrt(fh)), Ro1 = Math.sqrt(Ri1 * Ri1 + (aA - aOut) / Math.PI)
+    const Hr1 = mix(hbU, Ro1, kI), gU = ((hbU + hlU / 2) * aH0 - (Hr1 + hl1 / 2) * aH) / aA, ux = Math.SQRT1_2, uy = Math.SQRT1_2
+    const u1 = sc * s, Ro = Ro1 * u1, Ri = Ri1 * u1, rcx = hx + (C + gU * ux) * sc, rcy = hy + (C + gU * uy) * sc
+    // (V50.23, the owner: «оно не деформируется на месте, оно деформируется уже в движении»: it sets off for the bar as the
+    // card starts (fm, eased in and out; the first join frame is the glyph itself), melting as it goes, and comes to rest
+    // P.gap px off the bar's side, where they reach for each other (a neck, as the islands'); the way in then takes it in)
+    let ox = rcx - bx, oy = rcy - by; const od = HY(ox, oy) || 1; ox /= od; oy /= od
+    // (how far: its way there eased in and out (fm) of P.fd units from home, or to P.gap px off the bar's side if that is
+    // nearer (a soft min: never past it, so as the bar comes on it may give a little of its way back; never past home):
+    // coming, it meets the bar half way and the card brings them home together; going,
+    // the same backwards on the lens's closing clock (flL): out of the bar as it leaves, their neck drawn out until it lets
+    // go as the islands part, and home, a lens again, as they draw apart)
+    const fm = ss(0, P.fl, q), md = Math.min(od, brw + Ro + P.gap), fd = P.fd * sc, kf = 0.25 * fd, tr = fm * Math.max(0, -kf * Math.log(Math.exp(-fd / kf) + Math.exp(-Math.max(0, od - md) / kf))), mx = rcx - ox * tr, my = rcy - oy * tr
+    const cx = mix(mx, bx, A), cy = mix(my, by, A), R = Rk * sc * s, w = w0 * mix(1, s, 0.3)
     // (where the neck meets the bar: a little in from its edge, at its middle as the lens is all but in)
     const Qx = bx - brw * 0.4 * s, Qy = by
     let vx = Qx - cx, vy = Qy - cy; const dv = HY(vx, vy) || 1; vx /= dv; vy /= dv
-    const e = P.eB * ss(P.eT[0], P.eT[1], q) * s, hb = (LEe - C) * Math.SQRT2 * u1, hl0 = (6.1 - LEe) * Math.SQRT2 * u1 * (1 - fo)
-    const g = ss(P.gr[0], P.gr[1], q), hA = ss(P.hA[0], P.hA[1], q), ux = Math.SQRT1_2, uy = Math.SQRT1_2
-    // (the ring's line where it is drawn out towards the bar: R·rF, rF = 1 + e·c⁴, c the cosine from the bar's way)
+    const e = P.eB * ss(P.eT[0], P.eT[1], q) * s, g = ss(P.gr[0], P.gr[1], q)
+    // (its line drawn out towards the bar: Ro·rF, rF = 1 + e·c⁴, c the cosine from the bar's way)
     const rF = (dx, dy) => { const c = Math.max(0, dx * vx + dy * vy); return 1 + e * c * c * c * c }
-    // (the handle where the glyph has it, its root pushed out a little where the ring is drawn out; shorter as it runs in,
-    // its root onto the ring's line by its end)
-    const kI = ss(0.5, 1, hA), Hb = mix(hb * rF(ux, uy), R * rF(ux, uy), kI), Hx = cx + ux * Hb, Hy = cy + uy * Hb, hl = hl0 * (1 - hA)
-    // (the point's root: the ring's own line where it is drawn out towards the bar)
-    const Rp = R * (1 + e), Px = cx + vx * Rp, Py = cy + vy * Rp, L = HY(Qx - Px, Qy - Py), nx = (Qx - Px) / (L || 1), ny = (Qy - Py) / (L || 1), J = ss(P.J[0], P.J[1], q)
+    const Hx = cx + ux * Hr1 * u1 * rF(ux, uy), Hy = cy + uy * Hr1 * u1 * rF(ux, uy), hl = hl1 * u1
+    // (the point's root: the drop's own line where it is drawn out towards the bar)
+    const Rp = Ro * (1 + e), Px = cx + vx * Rp, Py = cy + vy * Rp, L = HY(Qx - Px, Qy - Py), nx = (Qx - Px) / (L || 1), ny = (Qy - Py) / (L || 1), J = ss(P.J[0], P.J[1], q)
     const [rr, us] = jNeck(S, P, J, L, t), rch = Math.max(rr, S.sT > -1e8 ? (1 - us) * (1 - us) * S.sL : 0)
     const tA = P.share * rch, tB = (1 - P.share) * rch, th = ss(P.th[0], P.th[1], q), rQ = brw * mix(0.62, 0.85, th)
-    const kEnd = 1 - ss(0.75, 1, a), kF = mix(S.jn ? P.kF : P.kT * ss(0, P.gr[1], q), P.kA, ss(0, 0.5, A)) * mix(P.kE, 1, kEnd), jn = S.jn, mg = kF + 0.5
+    const kEnd = 1 - ss(0.75, 1, a), kF = mix(S.jn ? P.kF : P.kT * ss(P.kR0, P.kR, q), P.kA, ss(0, 0.5, A)) * mix(P.kE, 1, kEnd), jn = S.jn, mg = kF + 0.5
     jBox()
     // (a body on the ring's line no fuller than rz changes none of the join's outline (the smooth union reaches kF): what
     // runs in thins to it as it gets there and is gone with no step (V50.20's audit: the handle left 0.58 px at once))
-    // the watch's strap and dots, joined to its case more softly (kW: at kF the six of them round a small ring made it a
-    // lump for a few frames as it came back out of the bar): the strap's four lines shorter as they run in (sA), the dots
-    // back along their way out into the case's line (dA), each thinned as it gets there
-    const kW = 0.5 * kF, rW = w - kW - 0.3, hS = ss(P.sA[0], P.sA[1], q), kd = kD * (1 - ss(P.dA[0], P.dA[1], q)), pd = kD > 0 ? kd / kD : 0
-    if (kS > 0.01 && hS < 0.999) { const sl = (LSY1 - LSY0) * kS * (1 - hS) * u1, r = mix(w, rW, ss(0.6, 1, hS))
-      for (let i = 0; i < 4; i++) { const sy = i & 2 ? 1 : -1, ox = (i & 1 ? LSX : -LSX) - C, oy = sy * LSY0 - C, d = HY(ox, oy) || 1, f = rF(ox / d, oy / d) * u1
-        const x0 = cx + ox * f, y0 = cy + oy * f; jChain(1, mg, (u) => [x0, y0 + sy * sl * u, r]) } }
-    if (kd > 0.001) for (let i = 0; i < 2; i++) { const sx = i ? 1 : -1, x = cx + (sx * mix(LWR * rF(sx, 0), LDX, kd) - C) * u1, y = cy - C * u1
+    // the watch's strap and dots, joined to its case more softly (kW), the strap's four lines shorter as they run in, the
+    // dots back along their way out into the case's line, each thinned as it gets there; their roots on the case's line
+    // as it draws in
+    const kW = 0.5 * kF, rW = w - kW - 0.3, oR = (Ro1 - W1) / Rk
+    if (kS > 0.01 && hS < 0.999) { const sl = sl1 * u1, r = mix(w, rW, ss(0.6, 1, hS))
+      for (let i = 0; i < 4; i++) { const sy = i & 2 ? 1 : -1, ox = ((i & 1 ? LSX : -LSX) - C) * oR, oy = (sy * LSY0 - C) * oR, d = HY(ox, oy) || 1, fr = rF(ox / d, oy / d) * u1
+        const x0 = cx + ox * fr, y0 = cy + oy * fr; jChain(1, mg, (u) => [x0, y0 + sy * sl * u, r]) } }
+    // (its dots run in from where the glyph has them (LDX, out of its ring's LWR) to the drop's line (Ro1) as it melts:
+    // from Ro1 at once, a sign caught half way to the watch (kD < 1) had them 0.56 px off the glyph's on the join's first frame)
+    if (kd > 0.001) for (let i = 0; i < 2; i++) { const sx = i ? 1 : -1, x = cx + (sx * mix(mix(LWR, Ro1, f) * rF(sx, 0), LDX, kd) - C) * u1, y = cy - C * u1
       const r = mix(rW, LDR * kD * u1, ss(0, 0.35, pd)); jChain(1, mg, () => [x, y, r]) }
     const nE = jN, rz = w - kF - 0.3, kz = ss(0.6, 1, hA)
     // the handle: a little fuller as it runs in, its end round; thinned to rz by its end (and as the glyph fades it, fo)
     const hf = 1 - ss(0.86, 1, fo)
     if (hA < 0.999 && hf > 0.001) { const hr = mix(rz, mix(w * (1 + 0.35 * Math.sin(Math.PI * hA)), rz, kz), hf), he = mix(rz, mix(w, rz, kz), hf)
       jChain(2, mg, (u) => [Hx + ux * hl * u, Hy + uy * hl * u, mix(hr, he, u)]) }
-    if (jn) { const rA = w * mix(1.15, 1.5, th), rm = Math.min(mix(P.tipR, 1.1, th), 7.7 / Math.max(L, 1)) * mix(1, 1.3, A)
+    const rA = Math.max(w * mix(1.15, 1.5, th), Ro * mix(0.4, 0.6, th))
+    if (jn) { const rm = Math.min(mix(P.tipR, 1.1, th), 7.7 / Math.max(L, 1)) * mix(1, 1.3, A)
       jChain(6, mg, (u) => { const kp = Math.pow(Math.abs(2 * u - 1), P.pw); return [mix(Px, Qx, u), mix(Py, Qy, u), rm + (mix(rA, rQ, u) - rm) * kp] }) }
-    // (the point: from rz as it starts out of the ring's line, back to rz as a snapped one is drawn back into it: no step)
-    else if (tA > 0.02) { const kt = ss(0.02, 2, tA), r0 = w * mix(1, 1.7, g), r1 = mix(mix(r0, P.tipR, ss(0, 6, tA)), w * 1.1, S.sT > -1e8 ? ss(0, 0.6, us) : 0)
-      jChain(3, mg, (u) => [Px + nx * tA * u, Py + ny * tA * u, mix(rz, mix(r0, r1, u), kt)]) }
+    // (the point: from rz as it starts out of the drop's line, back to rz as a snapped one is drawn back into it: no step;
+    // V50.23: as the neck's own half, its root rA and thinning as the neck does (pw), so the neck snapping leaves the two
+    // halves it was, no fuller (a cone's white came at once with the snap))
+    else if (tA > 0.02) { const kt = ss(0.02, 2, tA), r0 = mix(w, rA, g), r1 = mix(mix(r0, P.tipR, ss(0, 6, tA)), w * 1.1, S.sT > -1e8 ? ss(0, 0.6, us) : 0)
+      jChain(3, mg, (u) => [Px + nx * tA * u, Py + ny * tA * u, mix(rz, r1 + (r0 - r1) * Math.pow(1 - u, P.pw), kt)]) }
     const n0 = jN
     const kB = Math.min(kF, P.kB)
     // (the bar's nub the same: from, and back to, a body deep enough in the bar to change none of it)
-    if (!jn && tB > 0.05) { const kt = ss(0.05, 2, tB), rN = 0.4 * brw * s - kB - 0.3; jChain(2, mg, (u) => [Qx - nx * tB * u, Qy - ny * tB * u, mix(rN, mix(rQ, Math.max(P.tipR, rQ * 0.75), u), kt)]) }
-    const n1 = jN, byT = by - B.hy, byB = by + B.hy, Re = R * e
-    const D = (x, y) => { const dx = x - cx, dy = y - cy, r = Math.sqrt(dx * dx + dy * dy); let c = r > 1e-6 ? (dx * vx + dy * vy) / r : 0; c = c > 0 ? c * c * c * c : 0
-      let d = Math.abs(r - R - Re * c) - w
+    // (V50.23: a snapped one its half of the neck (to the tip, thinning as the neck did), rounding to the nub as it goes back)
+    if (!jn && tB > 0.05) { const kt = ss(0.05, 2, tB), rN = 0.4 * brw * s - kB - 0.3, sn = S.sT > -1e8 ? 1 - ss(0, 0.6, us) : 0
+      const rt = mix(Math.max(P.tipR, rQ * 0.75), P.tipR, sn), pB = mix(1, P.pw, sn)
+      jChain(2, mg, (u) => [Qx - nx * tB * u, Qy - ny * tB * u, mix(rN, rt + (rQ - rt) * Math.pow(1 - u, pB), kt)]) }
+    // (drawn out along its flight as it flies, as much of it (1 + el along, 1 / (1 + el) across), round as it comes to rest)
+    const n1 = jN, byT = by - B.hy, byB = by + B.hy, Re = Ro * e, el = 1 + P.el * Math.sin(Math.PI * fm) * f
+    const D = (x, y) => { const ex0 = x - cx, ey0 = y - cy, al = (ex0 * vx + ey0 * vy) / el, ac = (ey0 * vx - ex0 * vy) * el, dx = al * vx - ac * vy, dy = al * vy + ac * vx, r = Math.sqrt(dx * dx + dy * dy); let c = r > 1e-6 ? (dx * vx + dy * vy) / r : 0; c = c > 0 ? c * c * c * c : 0
+      let d = r - Ro - Re * c; if (Ri > 0) d = Math.max(d, Ri - r)
       const ey = y < byT ? y - byT : y > byB ? y - byB : 0, ex = x - bx; let b = Math.sqrt(ex * ex + ey * ey) - brw
       if (nE > 0) d = smin(d, sgMin(JSG, 0, nE, x, y), kW)
       if (n0 > nE) d = smin(d, sgMin(JSG, nE, n0, x, y), kF)
       if (jn) return smin(d, b, kF)
       if (n1 > n0) b = smin(b, sgMin(JSG, n0, n1, x, y), kB)
       return A > 0 ? smin(d, b, kF * A) : Math.min(d, b) }
-    const Rm = R * (1 + e), m = 2.5
-    return jTrace(D, Math.min(jX0, cx - Rm - w) - m, Math.min(jY0, cy - Rm - w, byT - brw) - m, Math.max(jX1, cx + Rm + w, bx + brw) + m, Math.max(jY1, cy + Rm + w, byB + brw) + m, JH) }
+    const Rm = Ro * (1 + e) * el, m = 2.5
+    return jTrace(D, Math.min(jX0, cx - Rm) - m, Math.min(jY0, cy - Rm, byT - brw) - m, Math.max(jX1, cx + Rm, bx + brw) + m, Math.max(jY1, cy + Rm, byB + brw) + m, JH) }
   // ---- the photo's drop and the moon (px): (ax, ay) where the drop is (jAnchor), rd its radius, (Qx, Qy) the moon's reach
   // (its line's point nearest the drop, drawn out towards it), O its outline (px pairs, n of them, closed), w half its line.
   // The drop draws out to a point as it comes, they touch, a neck, thickening; the drop runs into the moon along it ----
@@ -2358,17 +2492,27 @@ const ISLANDS = (site) => {
     if (!V.vis) { V.vis = true; put(V.el, 'display', '') }
     put(V.el, 'opacity', op > 0.999 ? '' : op.toFixed(3))
     NE.push({ o: V, kind: 'join', col: '#fff', op, box: bx || [0, 0, 0, 0], ig: 0, own: g * V.f, nh: true }) }
+  const DQ = 0.15
   const phoneBars = (t, pOp, kM, hq, qU, LQ, kMq, kTq, gM, gT) => { const g = G, sw = wLast(S.srch), sw0 = sw[0], sw1 = sw[1], y0 = CY - g.TD / 2, y1 = CY + g.TD / 2
     // (a circle drawn into the card: m of the way in, it is (1 − m) of its size, its centre m·0.6 of its diameter inward; drawn
-    // back out (m < 0), it swells past its size once; its sign shrinks to half and is gone at 0.6)
-    const drop = (m, cx0, dir) => { const q = Math.max(m, -0.15), rr = g.TD / 2 * (1 - q); return { q, rr, cx: cx0 + dir * Math.max(q, 0) * 0.6 * g.TD, cy: CY + 4 * Math.max(q, 0), so: 1 - ss(0, 0.6, q), sc: 1 - 0.5 * q } }
+    // back out (m < 0), it swells past its size once; its sign shrinks to half and is gone at 0.6.
+    // V50.24, the owner: «Поищи микростопы … в этих островках, при открытии, закрытии»: the centre came out with the drop and
+    // stood still at its place (m = 0) as the drop went on out and swelled, so the drop's edge lost more than half its speed
+    // in a frame there, the phone's search and account islands coming out of the sound card, the theme's and the bag's (3.5 →
+    // 1.25 px a frame). It now goes on past its place as it came and stops on the way, at most DQ/2 of its way in past it
+    // (2.2 px on the phone); and the swell's far end, −DQ, is reached softly, no longer cut off where the drop was)
+    const drop = (m, cx0, dir) => { const q = m >= -0.1 ? m : -0.1 - (DQ - 0.1) * Math.tanh((-0.1 - m) / (DQ - 0.1)), rr = g.TD / 2 * (1 - q)
+      const qc = q >= 0 ? q : q > -DQ ? q + q * q / (2 * DQ) : -DQ / 2
+      return { q, rr, cx: cx0 + dir * qc * 0.6 * g.TD, cy: CY + 4 * qc, so: 1 - ss(0, 0.6, q), sc: 1 - 0.5 * q } }
     GR = gi(t, 0, -1, g.lX0 + g.TD / 2, CY)
     const lg = strB([g.lX0, y0, g.lX0 + lwP(t), y1], [g.lX0, y0, g.lX0 + lwP(t + DH), y1], [g.lX0, y0, g.lX0 + lwP(t - DH), y1]).map(S2)
     const dL = drop(LQ.mL, g.lX0 + g.TD / 2, 1), kL = Math.max(LQ.kL, LQ.kI), gL = kL > 0 || LQ.gI ? 1 : 0
     // (the field over its drop: while the drop is out (drawn into the card, or swelling back out of it) the field's left end
     // is the drop and its right end where the field reaches, the drop's at least; one shape, no step where the drop settles.
     // Before, a search opened in the second the drop was settling stayed a circle, then jumped to the field)
-    const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2, dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
+    // (V50.24: the field's end goes on out with the drop's centre as it passes its place, so that at rest the two ends are
+    // one and the drop's right edge keeps its speed: it slows from going in and turns out as the drop swells, no step)
+    const fb = Math.abs(dL.q) < 1e-3 ? lg : [lg[0] + dL.cx - dL.rr - g.lX0, lg[1] + dL.cy - dL.rr - y0, Math.max(lg[2] + dL.rr - g.TD / 2 + Math.min(dL.cx - g.lX0 - g.TD / 2, 0), dL.cx + dL.rr), lg[3] + dL.cy + dL.rr - y1]
     if (dL.rr > 1 && LQ.mL <= 0.95) mat(fb[0], fb[1], fb[2] - fb[0], fb[3] - fb[1], (fb[3] - fb[1]) / 2, { op: pOp, k: 'L', gid: gL, mk: kL, bow: srchBow(bend((q) => [g.lX0, y0, g.lX0 + lwP(q), y1], t), y1 - y0, t) })
     // (V50.19: the lens joins the sound's first bar as the islands join (lensJoin), where it is; its own SVG put away while
     // the join draws it. Under the menu it goes in with its circle as before. V50.21: on a watch's page too, the watch
@@ -2604,7 +2748,11 @@ const ISLANDS = (site) => {
       v = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).concat(h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1); if (v.some(Number.isNaN)) v = null } else { const m = c.match(/[\d.]+/g); v = m && m.length >= 3 ? m.slice(0, 4).map(Number) : null; if (v && v.length === 3) v.push(1) }
     if (RGB.size > 400) RGB.clear(); RGB.set(c, v); return v }
   const unglow = (n, el) => { if (n.kind === 'text') { put(el, 'color', n.col); if (el._L) for (const sp of el._L) put(sp, 'textShadow', '') } else put(el, 'filter', '') }
-  const neon = (t, dt) => { const shim = (x) => 1 - N.sh + N.sh * (0.5 + 0.5 * Math.sin(TAU * (t / N.shT - x / N.shL))), live = ptr.on && (HOV || ptr.down || t - ptr.upT < 0.4)
+  // (V50.25, the owner: «как будто он работает какие-то 15 кадров в секунду … когда тянешь его»: while the volume is
+  // dragged, and 0.4 s after, the words, the fill and the knob near the finger take no glow of the touch. It followed the
+  // finger with its running wave, a new text-shadow on ~17 letters and a new filter on the boxes every frame (32 style
+  // writes a frame in the drag, the emulator), all of it under the finger; what was lit fades at the neon's own pace)
+  const neon = (t, dt) => { const shim = (x) => 1 - N.sh + N.sh * (0.5 + 0.5 * Math.sin(TAU * (t / N.shT - x / N.shL))), live = ptr.on && !S.drag && t - S.dragB > 0.4 && (HOV || ptr.down || t - ptr.upT < 0.4)
     for (const n of NE) { const el = n.kind === 'icon' ? n.o.ic.el : n.tx || n.o.el, cv = rgbOf(n.col), mv = n.nm ? rgbOf(n.nm) || cv : cv
       // (the light goes round the number, never over it: the white digit stays clear on the ball's own green)
       if (n.bgS) { const [c0, c1, c2] = n.bgS, a = TAU * t / 2.6, X = 50 + 32 * Math.cos(a), Y = 50 + 30 * Math.sin(a), R = 34 + 6 * Math.sin(TAU * t / N.shT)
@@ -3103,11 +3251,12 @@ const ISLANDS = (site) => {
       return { id: s.id, x0: s.x0, y0: s.y0, x1: s.x1, y1: s.y1, r: s.r, op: s.op, bevel: mix(12, 32, k), pull: mix(12, 24, k), bump: s.op > 0.5 ? bumpOf(s, dt) : null, mk: s.mk, gid: s.gid, bow: s.bow } })
     neon(t, dt); sweep(); frost()
     if (!S.drag && S.leaveT !== null && t - S.leaveT > 1.2) closeCard(t)
-    for (const w of [S.card, S.N, S.B, S.menu, S.srch, S.res, S.acct, S.hov, S.dhov, S.heartH, S.hiW]) wPrune(w, t)
+    for (const w of [S.card, S.N, S.B, S.menu, S.srch, S.res, S.acct]) wPrune(w, t)
+    for (const w of [S.hov, S.dhov, S.heartH, S.hiW]) wPruneS(w, t)
     for (const q of [S.mute, S.night, S.pause, S.favG, S.visB, S.visF, S.hasQ, S.green, S.back]) tgPrune(q, t)
     svPrune(S.hiY, t); svPrune(S.resH, t); while (S.kicks.length && S.kicks[0] < t - 4) S.kicks.shift()
-    if (SG === SGp) mv = NC !== NCp || Math.abs(RAW - RAWp) > 1e-3   // a frame on a new grid differs by the grid alone: mv holds
-    RAWp = RAW; NCp = NC; SGp = SG }
+    if (SG === SGp) mv = NC !== NCp || RM   // a frame on a new grid differs by the grid alone: mv holds
+    { const q = RVp; RVp = RV; RV = q } NCp = NC; SGp = SG }
 
   // =====================================================================================================================
   // The site's state into the toggles; the pointer into the hover windows
@@ -40530,7 +40679,22 @@ const II = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=/<>",
   HI = 12,
   QI = { scroll: 3.6, drag: 2.4 },
   Ey = 8,
-  XI = { font: "", spacing: "0px", color: "#fff", text: "" };
+  XI = { font: "", spacing: "0px", color: "#fff", text: "" },
+  // (V50.25) the neon reveal of the words at the foot (the owner: «появление текста, там, где Made by VLADYONE написано,
+  // как-то появляется топорно … Можно, кстати, неоном тоже сделать»): the glow kept under them, the islands' words' three
+  // white blurs (N.t: px, alpha), and how long a letter's light lasts after the front passed it (s; the shader's end)
+  RVG = [[6, 0.6], [2.5, 0.9], [1, 1]],
+  RVE = 1.05,
+  RVS = { credit: 0.7, hint: 0.35, legal: 0.45 },
+  // (the owner, then: «и рядом с ними эти элементы тоже рисуются»: the sign beside the words, the mouse, the arrows, the
+  // screen, is drawn as the islands' signs are (icons.js draw(), IC20's hand): a hand from 12 o'clock sweeps round its
+  // centre and lays its lines, the leading edge soft over e°, the neon on what is laid, rising and settling as the islands'
+  // (gi0's ng), all in the islands' time unit u s; the words' front sets off lead s after the hand)
+  RVI = { u: 0.57, lead: 0.2, e: 50 },
+  RVs = (a, b, x) => {
+    const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+    return t * t * (3 - 2 * t);
+  };
 class KI {
   uniforms = {
     tText0: { value: null },
@@ -40542,6 +40706,7 @@ class KI {
     uTextPart: { value: [new Y(1, 1), new Y(1, 1), new Y(1, 1), new Y(1, 1)] },
     uTextIcon: { value: [new Bt(), new Bt(), new Bt(), new Bt()] },
     uTextFrame: { value: [new Y(), new Y(), new Y(), new Y()] },
+    uTextIn: { value: [new Bt(), new Bt(), new Bt(), new Bt()] },
   };
   slots = [];
   shown = !1;
@@ -40572,6 +40737,8 @@ class KI {
         hint: o,
         play: null,
         credit: n.classList.contains("concept"),
+        rv: null,
+        rvY: 0,
       });
     }
     const e = this.uniforms;
@@ -40586,6 +40753,38 @@ class KI {
     const v = this.uniforms.uTextRect.value[i],
       e = __cvH();
     v && e > 0 && ((v.y -= dy / e), (v.w -= dy / e));
+  }
+  // the hint's sign's frame in its sprite, the rows under the words; (V50.25) also as a slot is drawn again (the reveal's
+  // end takes its glow's strip away and the canvas's height with it: the sign's frame counted on the old height would
+  // read another row of the sprite for a frame)
+  frameAt(a, c) {
+    const m = a.play;
+    if (!m) return;
+    const y = Math.floor(this.clock * MA) % m.frames;
+    this.uniforms.uTextFrame.value[c].set(((y % m.cols) * m.w - m.x0) / a.canvas.width, -(a.h + Math.floor(y / m.cols) * m.h - m.y0) / a.canvas.height);
+  }
+  // (V50.25) the slot of el lit in by the neon: after delay s its front crosses it in span s, each letter rising out of its
+  // glow (RVG) and the glow settling (RVE); unseen until then. False where the words are not drawn by GL (or reduced
+  // motion): the caller keeps its own way in
+  reveal(el, delay, span) {
+    const a = this.slots.find((x) => x.el === el);
+    if (!a || !this.shown || ev()) return !1;
+    const t = performance.now();
+    return (a.rv = { t0: t + delay * 1e3, span, done: !1 }), (a.rvY = 0), (a.w = 0), this.tick(t), !0;
+  }
+  // the reveal's clock, on every frame the finish pass draws (the islands' beats between too): until its glow is drawn a
+  // slot waits unseen, its start held
+  tick(now) {
+    const U = this.uniforms.uTextIn.value;
+    this.slots.forEach((a, c) => {
+      const v = a.rv;
+      if (!v || v.done) return void (U[c].w && U[c].set(0, 0, 0, 0));
+      !(a.rvY > 0) && now > v.t0 && (v.t0 = now);
+      const e = (now - v.t0) / 1e3;
+      // (done: the slot drawn again without its glow's strip, at the words' box as it is now: the hints' spacing
+      // (--hin) has settled by then, and a canvas redrawn only on a size change would keep the spacing of its last one)
+      e > v.span + RVE + (a.xz > 0 ? RVI.lead : 0) ? ((v.done = !0), (a.w = 0), U[c].set(0, 0, 0, 0)) : U[c].set(e, v.span, a.rvY, 1 + (a.xz || 0));
+    });
   }
   update() {
     this.n++;
@@ -40613,15 +40812,8 @@ class KI {
       this.uniforms.uTextRect.value[c].set((h.left - f) / t, 1 - (h.bottom + f) / e, (h.right + f) / t, 1 - (h.top - f) / e),
         r.setComponent(c, l.ready ? u : 0);
       const d = Math.round((h.width + 2 * f) * n),
-        p = Math.round((h.height + 2 * f) * n),
-        A = l.play;
-      if (A) {
-        const y = Math.floor(this.clock * MA) % A.frames;
-        this.uniforms.uTextFrame.value[c].set(
-          ((y % A.cols) * A.w - A.x0) / l.canvas.width,
-          -(l.h + Math.floor(y / A.cols) * A.h - A.y0) / l.canvas.height,
-        );
-      }
+        p = Math.round((h.height + 2 * f) * n);
+      this.frameAt(l, c);
       const g = l.credit && (My(l.el) || l.decoded || kI(l.letters)) && i - (l.decodedAt ?? -1e9) >= 1e3 / HI ? Ty(l.el) : null,
         m = g !== null && g !== l.letters,
         v = d !== l.w || p !== l.h || n !== l.dpr;
@@ -40638,7 +40830,8 @@ class KI {
         m && (l.decodedAt = i),
         l.credit && (l.letters = g ?? Ty(l.el)),
         (l.snap = this.read(l, h, v)));
-    });
+    }),
+      this.tick(i);
   }
   read(t, e, n) {
     const i = t.el.querySelector("svg"),
@@ -40665,8 +40858,10 @@ class KI {
     const r = t.canvas,
       o = (t.play = t.hint ? this.play(t.hint, e, n, i) : null),
       a = o ? Math.max(t.w, o.cols * o.w) : t.w,
-      l = o ? t.h + o.rows * o.h : t.h;
-    (r.width !== a || r.height !== l) && (t.tex.dispose(), (r.width = a), (r.height = l));
+      l = o ? t.h + o.rows * o.h : t.h,
+      // (V50.25) while a reveal is due its glow takes a strip below the rest
+      rvH = t.rv && !t.rv.done ? t.h : 0;
+    (r.width !== a || r.height !== l + rvH) && (t.tex.dispose(), (r.width = a), (r.height = l + rvH));
     const c = r.getContext("2d");
     c.setTransform(1, 0, 0, 1, 0, 0), c.clearRect(0, 0, r.width, r.height), c.scale(i, i);
     const { r: h, type: u } = e;
@@ -40704,8 +40899,26 @@ class KI {
         c.drawImage(g, n + p.left - h.left, n + p.top - h.top, p.width, p.height);
       }
     }
+    // (V50.25) the glow: the words (and the hint's sign, its first frame) copied into the strip with the islands' neon
+    // round them, white, clipped to the strip
+    if (rvH) {
+      const G = document.createElement("canvas");
+      (G.width = t.w), (G.height = t.h);
+      const gx = G.getContext("2d");
+      gx.drawImage(r, 0, 0, t.w, t.h, 0, 0, t.w, t.h), o && gx.drawImage(r, 0, t.h, o.w, o.h, o.x0, o.y0, o.w, o.h);
+      c.setTransform(1, 0, 0, 1, 0, 0), c.save(), c.beginPath(), c.rect(0, l, t.w, t.h), c.clip(), (c.globalAlpha = 1);
+      for (const [rr, al] of RVG) (c.shadowColor = `rgba(255,255,255,${al})`), (c.shadowBlur = rr * i), (c.shadowOffsetX = 0), (c.shadowOffsetY = 0), c.drawImage(G, 0, l);
+      c.restore();
+    }
+    t.rvY = rvH ? l / (l + rvH) : 0;
+    // (the sign's columns: to the middle of the gap between it and the words; the credit's screen's box given as the
+    // hint's sign's is, its frame offset staying 0)
+    const ib = e.icon, wb = e.word;
+    t.xz = ib && wb ? ((n + (ib.right + wb.left) / 2 - h.left) * i) / t.w : 0;
     const f = this.slots.indexOf(t);
-    this.uniforms.uTextPart.value[f].set(t.w / a, t.h / l),
+    !o && ib && this.uniforms.uTextIcon.value[f].set(((n + ib.left - h.left) * i) / t.w, 1 - ((n + ib.bottom - h.top) * i) / t.h, ((n + ib.right - h.left) * i) / t.w, 1 - ((n + ib.top - h.top) * i) / t.h);
+    this.uniforms.uTextPart.value[f].set(t.w / a, t.h / (l + rvH)),
+      this.frameAt(t, f),
       o && this.uniforms.uTextIcon.value[f].set(o.x0 / t.w, 1 - (o.y0 + o.h) / t.h, (o.x0 + o.w) / t.w, 1 - o.y0 / t.h),
       (t.tex.needsUpdate = !0),
       (t.ready = !0),
@@ -41224,13 +41437,37 @@ uniform vec4 uTextK;
 uniform vec2 uTextPart[4];
 uniform vec4 uTextIcon[4];
 uniform vec2 uTextFrame[4];
-vec4 wordAt(sampler2D t, vec4 rect, vec2 part, vec4 icon, vec2 frame, float k, vec2 uv) {
+uniform vec4 uTextIn[4];
+vec4 wordAt(sampler2D t, vec4 rect, vec2 part, vec4 icon, vec2 frame, float k, vec4 rv, vec2 uv, float va) {
   if (k <= 0.0) return vec4(0.0);
   vec2 q = (uv - rect.xy) / max(rect.zw - rect.xy, vec2(1e-6));
   if (q.x < 0.0 || q.y < 0.0 || q.x > 1.0 || q.y > 1.0) return vec4(0.0);
   vec2 at = vec2(q.x * part.x, 1.0 - (1.0 - q.y) * part.y);
+  vec2 a0 = at;
   if (q.x >= icon.x && q.y >= icon.y && q.x < icon.z && q.y < icon.w) at += frame;
-  return texture2D(t, at) * k;
+  vec4 c = texture2D(t, at);
+  // (V50.25) the neon reveal (rv: seconds since it set off, the front's span, the glow's strip, on): the front crosses
+  // the words left to right; behind it each letter rises out of its glow, the glow settling as the letter stays
+  // (the sign's columns, q.x under rv.w − 1, are the hand's: its sweep about the sign's centre (the icon box's), the angle
+  // read in the slot's pixels (va: the screen's width over its height); the words' front crosses the rest)
+  if (rv.w > 0.5) {
+    float g = texture2D(t, vec2(a0.x, a0.y - rv.z)).a, xz = rv.w - 1.0, vis, ga;
+    if (q.x < xz) {
+      float x = rv.x / ${RVI.u.toFixed(3)};
+      float a = mix(-${RVI.e.toFixed(1)}, 360.0, smoothstep(0.0, 0.75, clamp(x / 1.1, 0.0, 1.0)));
+      vec2 d = (q - 0.5 * (icon.xy + icon.zw)) * vec2((rect.z - rect.x) / max(rect.w - rect.y, 1e-6) * va, 1.0);
+      float th = degrees(atan(d.x, d.y + 1e-6)); // (atan(0, 0) is undefined in GLSL: the sign's centre)
+      th += th < 0.0 ? 360.0 : 0.0;
+      vis = clamp(1.0 - (th - a) / ${RVI.e.toFixed(1)}, 0.0, 1.0);
+      ga = g * vis * smoothstep(0.0, 0.3, x) * (1.0 - smoothstep(0.55, 1.75, x));
+    } else {
+      float u = rv.x - (xz > 0.0 ? ${RVI.lead.toFixed(3)} : 0.0) - (q.x - xz) / (1.0 - xz) * rv.y;
+      vis = smoothstep(0.0, 0.34, u);
+      ga = g * smoothstep(0.0, 0.16, u) * (1.0 - smoothstep(0.22, 1.05, u));
+    }
+    c = c * vis + vec4(ga) * (1.0 - c.a * vis);
+  }
+  return c * k;
 }
 varying vec2 vUv;
 ${globalThis.ISL_OK ? "#define ISL\nuniform vec2 uIslView;\n" + GLASSGL.chunk : ""}
@@ -41544,10 +41781,10 @@ void main() {
   gl_FragColor = iOv + (1.0 - iOv.a) * gl_FragColor;
   #endif
   vec2 vt = vq0;
-  vec4 words = wordAt(tText0, uTextRect[0], uTextPart[0], uTextIcon[0], uTextFrame[0], uTextK.x, vt)
-             + wordAt(tText1, uTextRect[1], uTextPart[1], uTextIcon[1], uTextFrame[1], uTextK.y, vt)
-             + wordAt(tText2, uTextRect[2], uTextPart[2], uTextIcon[2], uTextFrame[2], uTextK.z, vt)
-             + wordAt(tText3, uTextRect[3], uTextPart[3], uTextIcon[3], uTextFrame[3], uTextK.w, vt);
+  vec4 words = wordAt(tText0, uTextRect[0], uTextPart[0], uTextIcon[0], uTextFrame[0], uTextK.x, uTextIn[0], vt, uTexel.y / uTexel.x)
+             + wordAt(tText1, uTextRect[1], uTextPart[1], uTextIcon[1], uTextFrame[1], uTextK.y, uTextIn[1], vt, uTexel.y / uTexel.x)
+             + wordAt(tText2, uTextRect[2], uTextPart[2], uTextIcon[2], uTextFrame[2], uTextK.z, uTextIn[2], vt, uTexel.y / uTexel.x)
+             + wordAt(tText3, uTextRect[3], uTextPart[3], uTextIcon[3], uTextFrame[3], uTextK.w, uTextIn[3], vt, uTexel.y / uTexel.x);
   gl_FragColor = vec4(words.rgb * vD, words.a) + gl_FragColor * (1.0 - words.a);
   gl_FragColor = vec4(gl_FragColor.rgb * (1.0 - wLit.y) + wLit.x, gl_FragColor.a + wLit.y * (1.0 - gl_FragColor.a));
   vignette();
@@ -48483,6 +48720,45 @@ if (globalThis.ISL_OK)
       legal = document.createElement("p"),
       at = { logo: -1, hOp: -1, hDy: NaN, lOp: -1, lDy: NaN, lsh: 0 };
     (legal.className = "isl-legal"), (legal.innerHTML = "<span>Privacy</span><span>Terms</span>"), document.body.append(legal);
+    // (V50.25) «Privacy» «Terms» lit in letter by letter as the GL words at the foot are (R7.reveal, the same light: each
+    // letter out of its glow, RVG's three white blurs, the glow settling over RVE), u seconds since the front set off.
+    // The letters are spans of their own from its first frame; at the end the words get their text back, the letters
+    // gone (the sheet's .isl-legal span rules, its fade as the page leaves the main one, are the words' again, and
+    // Safari's kerning, which stops at an element's edge)
+    const LN = { on: 0, L: null, T: null },
+      legalNeon = (u) => {
+        if (!(u >= 0 && u < RVS.legal + RVE + 0.05) || ev()) {
+          if (LN.on) {
+            LN.on = 0;
+            [...legal.children].forEach((w, k) => (w.textContent = LN.T[k]));
+            LN.L = LN.T = null;
+          }
+          return;
+        }
+        if (!LN.L) {
+          (LN.L = []), (LN.T = []);
+          for (const w of legal.children) {
+            const tx = w.textContent;
+            LN.T.push(tx), (w.textContent = "");
+            for (const ch of tx) {
+              const e = document.createElement("span");
+              (e.textContent = ch), (e.style.transition = "none"), w.append(e), LN.L.push(e);
+            }
+          }
+        }
+        LN.on = 1;
+        const n = LN.L.length;
+        LN.L.forEach((e, k) => {
+          const v = u - (n > 1 ? k / (n - 1) : 0) * RVS.legal,
+            vis = RVs(0, 0.34, v),
+            gl = RVs(0, 0.16, v) * (1 - RVs(0.22, 1.05, v)),
+            op = Math.max(vis, gl),
+            q = op > 1e-3 ? gl / op : 0,
+            o = op.toFixed(3),
+            sh = RVG.map(([r, a]) => `0 0 ${r}px rgba(255,255,255,${(a * q).toFixed(3)})`).join(",") + ",0 0 6px rgba(0,0,0,.28),0 1px 1px rgba(0,0,0,.18)";
+          e._o !== o && ((e._o = o), (e.style.opacity = o)), e._sh !== sh && ((e._sh = sh), (e.style.textShadow = sh));
+        });
+      };
     const box = (el) => {
         const r = el.getBoundingClientRect();
         return [r.left, r.top, r.width, r.height];
@@ -48544,10 +48820,14 @@ if (globalThis.ISL_OK)
           o !== at.hOp && ((at.hOp = o), (hints.style.opacity = o === 1 ? "" : String(o)));
           dy !== at.hDy && ((at.hDy = dy), (hints.style.transform = dy ? `translateY(${dy}px)` : ""));
         },
-        legal: (o, dy) => {
+        legal: (o, dy, u) => {
+          // (V50.25) lit in by the neon, the words are whole from the front's start, their letters coming in by legalNeon;
+          // with reduced motion their fade as before
+          u > 0 && !ev() && (o = 1);
           (o = o >= 0.999 ? 1 : Math.round(o * 1e3) / 1e3), (dy = Math.round(dy * 100) / 100);
           o !== at.lOp && ((at.lOp = o), (legal.style.opacity = String(o)));
           dy !== at.lDy && ((at.lDy = dy), (legal.style.transform = dy ? `translateY(${dy}px)` : ""));
+          u !== void 0 && legalNeon(u);
         },
       };
     (Isl = ISLANDS(site)), document.documentElement.classList.add("has-isl");
@@ -49240,6 +49520,8 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!wl.ext &&
       __islPut(k.lens.finish.uniforms, __islU, k.renderer.getPixelRatio() * (k.lens.finishShare || 1), k.view.vw, k.view.vh);
       __islPut(Un.u, __islU, Un.renderer.getPixelRatio(), Un.size.w, Un.size.h);
       Lt.backdrop && Un.renderer.render(Un.scene, Un.cam);
+      // (V50.25) the words' neon reveal goes on between the drawn frames too
+      k.lens.texts.tick(performance.now());
       k.lens.finishAgain();
     } catch (e) {
       __i60Stop(`it threw: ${String((e && e.message) || e).slice(0, 80)}`);
@@ -50120,14 +50402,23 @@ const dv = async (s) => {
     await Promise.all([Ml.finished, l]),
       No.classList.remove("is-loading"),
       Ro("controls in"),
-      Zn.intro(),
-      Vr(document.querySelector(".concept"), { wait: !0, delay: 0.6 });
+      Zn.intro();
+    // (V50.25) drawn by GL, the credit and the hints come in by the neon reveal (R7.reveal), as the islands' words are lit
+    // in: the credit's letters at once (the decode's scramble was its way in), the hints' opacity at once with their rise
+    // as before; else the decode and the fade as before
+    const cr = document.querySelector(".concept"),
+      hs = [...document.querySelectorAll(".hint")],
+      gr = k.lens.texts.shown && !ev();
+    if (gr && k.lens.texts.reveal(cr, 0.6, RVS.credit)) for (const sp of nv(cr)) sp.classList.remove("dc-wait", "dc-run");
+    else Vr(cr, { wait: !0, delay: 0.6 });
     const c = matchMedia("(prefers-reduced-motion: reduce)").matches ? "0px" : "5px";
-    _t.fromTo(
-      ".hint",
-      { "--hin": c, autoAlpha: 0 },
-      { "--hin": "0px", autoAlpha: 1, duration: 1.2, delay: 0.85, stagger: 0.14, ease: "expo.out" },
-    ),
+    gr && hs.every((h, j) => k.lens.texts.reveal(h, 0.85 + 0.14 * j, RVS.hint))
+      ? (_t.set(hs, { autoAlpha: 1 }), _t.fromTo(hs, { "--hin": c }, { "--hin": "0px", duration: 1.2, delay: 0.85, stagger: 0.14, ease: "expo.out" }))
+      : _t.fromTo(
+          ".hint",
+          { "--hin": c, autoAlpha: 0 },
+          { "--hin": "0px", autoAlpha: 1, duration: 1.2, delay: 0.85, stagger: 0.14, ease: "expo.out" },
+        ),
       Isl
         ? Isl.intro(0.25)
         : _t.fromTo(
