@@ -1694,16 +1694,26 @@ const ISLANDS = (site) => {
   // frame 92–100 ms long with 3–5 ms of script (the keyboard coming up again; the first, 285 ms, was held), too short for
   // the gap above, so the opening jumped 0.1 s along. A frame after the search's field took the focus (STL.kb) is held
   // from KBH left out: the islands go on from the touch, one frame's worth on)
-  const SHL = 0.12, KBH = 0.03
+  // (V50.28: the owner's V50.27 visits, «буквы начинают перестраиваться, там есть зависание»: after the touch's stall was
+  // held, the count of steady frames began again, so the keyboard's next stalls (69 ms as the window shrank, 121 ms in the
+  // middle of the letters' turn; 56–104 ms as it left at the close) went through, and the letters and the field jumped up
+  // to 0.1 s along. For KBW s from the field taking the focus, or giving it up (its blur), by the islands'
+  // clock, a stall over a frame's step + KBH is held whenever something moves, one steady frame before it being enough;
+  // at most KBN such holds in a window (the first frame's, STL.kb, not counted). And a held frame is no steady frame (its
+  // gap is the step kept, not the real one): the count and the average begin again from the next, so frames that come
+  // slower for a while (a sharpness step down, a page loading) are learnt as the rate after one hold, not held one by
+  // one, the islands in slow motion)
+  const SHL = 0.12, KBH = 0.03, KBW = 1.5, KBN = 3
   let OFF = 0
-  const STL = { n: 0, avg: 0, held: 0, ms: 0, ev: -Infinity, ex: 0, kb: false }
+  const STL = { n: 0, avg: 0, held: 0, ms: 0, ev: -Infinity, ex: 0, kb: false, kbU: -Infinity, kbN: 0 }
   const clock = (ev = false) => { let c = performance.now() / 1000 - OFF; const gap = c - lastT, kb = STL.kb && !ev
     // (the frame's clock, not an event's: the stall comes after the touch that brings the keyboard. The step kept is one
     // frame's, or up to the last event since the last frame if that is later; the rest of the gap, over SHL, is held)
     if (!ev) STL.kb = false
-    if (!ev && lastT > 0 && STL.n >= 30 && STL.avg < 0.06 && (kb || gap > Math.max(0.15, 4 * STL.avg)) && gap < 0.6) {
+    const kw = !ev && lastT > 0 && lastT < STL.kbU && STL.kbN > 0
+    if (!ev && lastT > 0 && (STL.n >= 30 || (kw && STL.n >= 1)) && STL.avg < 0.06 && (kb || kw || gap > Math.max(0.15, 4 * STL.avg)) && gap < 0.6) {
       const keep = Math.max(STL.avg, STL.ev - lastT), ex = gap - keep
-      if (ex > (kb ? KBH : SHL) && movingW(c - ex)) { OFF += ex; c -= ex; STL.ex += ex; STL.n = 0; STL.held++; STL.ms = Math.round(ex * 1e3) } }
+      if (ex > (kb || kw ? KBH : SHL) && movingW(c - ex)) { OFF += ex; c -= ex; STL.ex += ex; STL.n = 0; STL.held++; STL.ms = Math.round(ex * 1e3); if (kw && !kb) STL.kbN-- } }
     if (ev) STL.ev = c
     return c }
   // ---- (V50.12) the cursor's loupe over what the islands carry ----
@@ -1741,7 +1751,7 @@ const ISLANDS = (site) => {
   const frame = (tIn) => { const r = frame0(tIn); if (HOV) lupe(); else lpOff(); return r }   // (lpOff: nothing while it is off)
   const frame0 = (tIn) => {
     const t = tIn === undefined ? clock() : tIn, gap = t - lastT, dt = cl(gap, 0, 0.1); lastT = t; tNow = t
-    if (tIn === undefined) { if (gap > 0 && gap < 0.1) { STL.avg = STL.n ? STL.avg * 0.9 + gap * 0.1 : gap; STL.n++ } else STL.n = 0 }
+    if (tIn === undefined) { if (gap > 0 && gap < 0.1 && !STL.ex) { STL.avg = STL.n ? STL.avg * 0.9 + gap * 0.1 : gap; STL.n++ } else STL.n = 0 }
     const real = gap + STL.ex; STL.ex = 0
     sbStep(dt, real)
     if (G && !dirty && !perp && !fine && S.leaveT === null && !movingAt(t) && restKey(t) === RK) {
@@ -3358,7 +3368,7 @@ const ISLANDS = (site) => {
     wOpenUntil(S.srch, t + delay); blinkT0 = t + delay; inp.disabled = false
     if (focus) { const g = G, x0 = PH ? g.lX0 + g.TD : g.schP[0] + INK.search[2] + g.LG - 4, x1 = PH ? g.lX0 + g.SWP - 8 : g.lX0 + g.SRCH_W - g.R - 20
       placeInput(x0, CY - g.TD / 2, x1, CY + g.TD / 2); try { inp.focus({ preventScroll: true }) } catch (e) { inp.focus() }
-      STL.kb = true }
+      STL.kb = true; STL.kbU = t + delay + KBW; STL.kbN = KBN }
     if (all) { S.later.push([t + delay, (tt) => updateResults(tt, true), 1]) }
     bump(t + delay) }
   const volAt = (x) => cl((x - (G.c6.sx0 + 4.5)) / (G.c6.sx1 - G.c6.sx0 - 9))
@@ -3387,7 +3397,9 @@ const ISLANDS = (site) => {
     else if (e.key === 'Escape') { e.preventDefault(); closeAll(t) } })
   inp.addEventListener('keyup', (e) => e.stopPropagation())
   // (only where the phone's layout was kept for the typing: a relayout measures the page, a cost at the search's close)
-  inp.addEventListener('blur', () => { if (keptTyping) dirty = true })
+  // (V50.28: the keyboard leaves as the field gives up the focus, however it does: the search's close, a touch elsewhere
+  // that blurs it first, the keyboard's own key; the stall window as at the open)
+  inp.addEventListener('blur', () => { STL.kbU = now() + KBW; STL.kbN = KBN; if (keptTyping) dirty = true })
   // ---- the pointer ----
   const onPtr = (e) => { ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; ptr.touch = e.pointerType !== 'mouse'
     for (const s of OUT) if (ptr.x > s.x0 - 60 && ptr.x < s.x1 + 60 && ptr.y > s.y0 - 60 && ptr.y < s.y1 + 60) { bump(now(), 1); break } }
@@ -49490,7 +49502,23 @@ let Ob = performance.now();
 // phone's own: it goes on, the count from nought. Fewer: this is its cost, off for the visit. The journal says which
 // (the first 4 pauses and what came of them, then only the note's count, so the journal keeps room for the rest; the
 // beta's journal only).
-const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!wl.ext && Zt.gpuBelieved, mid: -1, n: 2, used: !1, would: !1, chk: null, checks: 0, kept: 0, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN },
+// V50.27 (the owner's iPhone visit of 19.12 13:18): the search field taking or losing the focus brings the keyboard up
+// or down, and iOS holds the page meanwhile: the first time in a visit a frame of 200-290 ms and one or two of 55-125 ms
+// after it, 0.1-1.0 s after the focus (every visit since V50.8). In each of the 6 iPhone visits of V50.14-V50.26 that
+// paused it, a pause to compare began 0.7-2.5 s after a search opened; twice (V50.17, V50.26) it ended "off for this
+// visit": the keyboard's first rise fell into the window with it, a cheaper second one into the window without it. So the drawn frames of the 1.5 s after the search
+// field takes or loses the focus are counted in neither window (the note's "keyboard"); nothing else changes, the islands
+// are drawn between as before. 1.5 s, not 1.0: the frames this guard counts late (42-75 ms) came at most 0.8 s after the
+// focus in the visits (V50.8-V50.26), and the report's clock is known to 0.2-0.3 s; a slow keyboard has room.
+const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!wl.ext && Zt.gpuBelieved, mid: -1, n: 2, used: !1, would: !1, chk: null, checks: 0, kept: 0, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN, fo: !1, kb: 0, kbN: 0 },
+  // the keyboard's 1.5 s: the search field's focus read once a drawn frame (no layout is read)
+  __i60Kb = () => {
+    const a = document.activeElement,
+      f = !!a && !!a.classList && a.classList.contains("isl-in"),
+      t = performance.now();
+    f !== __i60.fo && ((__i60.fo = f), (__i60.kb = t + 1500));
+    return t < __i60.kb;
+  },
   // (the beta's report notes these counts; the main page has no report)
   __i60Note = () => {},
   __i60Stop = (why) => {
@@ -49538,11 +49566,13 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!wl.ext &&
     // for late frames starts from 3 late in 120 drawn frames, which the window of 30 below does not see)
     __i60.on && __i60.last > 0 && performance.now() - __i60.last < 2e3 && Zt.scale < __i60.scale - 1e-3 && __i60Stop(`the sharpness stepped down (${Zt.why}) while it ran`);
     __i60.scale = Zt.scale;
-    const c = __i60.chk;
+    const c = __i60.chk,
+      kb = __i60Kb();
     if (c) {
-      // paused: the drawn frames it would have drawn before, judged the same way
+      // paused: the drawn frames it would have drawn before, judged the same way (not the keyboard's)
       if (!__i60.would) return;
       __i60.would = !1;
+      if (kb) return void __i60.kbN++;
       const n = __i60.n;
       c.n++, s > (n + 0.5) * ke.beat && s < (2 * n + 0.5) * ke.beat && c.m++;
       if (c.n < 60) return;
@@ -49555,6 +49585,7 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!wl.ext &&
     }
     if (!__i60.used) return;
     __i60.used = !1;
+    if (kb) return void (__i60.kbN++, __i60Note(!1));
     const n = __i60.n,
       late = s > (n + 0.5) * ke.beat && s < (2 * n + 0.5) * ke.beat,
       w = __i60.win;
