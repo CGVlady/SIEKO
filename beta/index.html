@@ -3485,6 +3485,8 @@ const ISLANDS = (site) => {
     // (V50.7: how many lone stalls the clock held, and the last one's ms: the beta's journal names them)
     get held() { return STL.held },
     get heldMs() { return STL.ms },
+    // (V50.32: s the clock here was held in all: a wait for something of the islands waits these too)
+    get heldAll() { return OFF },
     get ptr() { return ptr },
   }
 }
@@ -49461,7 +49463,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.31", () => ni.report()) : null;
+  Os = ni ? new CC("V50.32", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -49811,10 +49813,20 @@ if (globalThis.ISL_OK)
       // another field: so a stand-in that asks for no keyboard takes the focus in the touch and hands it over when the last
       // letter stands (0.95 s, measured; the trial's 0.8 s cut their tail). A name typed on a keyboard of keys before
       // that goes over at once; a search closed before that calls no keyboard. ?kb=now: the keyboard in the touch, as before.
+      // (V50.32, the owner's V50.31 visit: the touch itself stopped the frames once more, 157 ms, the islands held their
+      // clock through it, 0.16 s in all, and the keyboard, timed by the page's clock, came into the letters' tail again. The
+      // 0.95 s are the letters' own now: what their clock was held meanwhile is waited too)
       // (Only where it was seen to work: an iPhone. With reduced motion no letters turn, so nothing waits.)
       if (inp && de === "phone" && /iPhone|iPod/.test(navigator.userAgent) && !/[?&]kb=now/.test(location.search) && !wx()) {
         const d = document.createElement("input"),
           give = (e) => HTMLElement.prototype.focus.call(e, { preventScroll: !0 }),
+          again = (ms, once) => ((at = performance.now() + ms), (re = once), (wait = setTimeout(due, ms))),
+          // (called late itself: a stop has just ended, and the islands count it at their next frame: looked at once more after it)
+          due = () => {
+            const now = performance.now(),
+              left = 950 + (Isl ? Isl.heldAll * 1e3 - h0 : 0) - (now - t0);
+            left > 1 ? again(left, !1) : now - at > 40 && !re ? again(34, !0) : hand();
+          },
           hand = () => {
             clearTimeout(wait), (wait = 0), d.setAttribute("aria-hidden", "true");
             const typed = d.value;
@@ -49823,15 +49835,19 @@ if (globalThis.ISL_OK)
             if (inp.disabled || document.activeElement === inp) return void d.blur();
             give(inp), typed && ((inp.value = typed), inp.dispatchEvent(new Event("input")));
           };
-        let wait = 0;
+        let wait = 0,
+          t0 = 0,
+          h0 = 0,
+          at = 0,
+          re = !1;
         (d.type = "text"), (d.tabIndex = -1), (d.maxLength = inp.maxLength), (d.autocomplete = "off");
         for (const [k, v] of [["inputmode", "none"], ["autocorrect", "off"], ["autocapitalize", "characters"], ["aria-hidden", "true"], ["aria-label", "Search watches"]]) d.setAttribute(k, v);
         d.style.cssText = "position:fixed;left:50%;top:24px;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none";
         for (const k of ["keydown", "keyup"]) d.addEventListener(k, (e) => e.stopPropagation());
         d.addEventListener("input", hand), document.body.appendChild(d);
         inp.focus = () => {
-          clearTimeout(wait), (d.value = ""), d.removeAttribute("aria-hidden"), give(d), ni?.ask(950);
-          note("search: the letters first, the keyboard after"), (wait = setTimeout(hand, 950));
+          clearTimeout(wait), (d.value = ""), d.removeAttribute("aria-hidden"), (t0 = performance.now()), (h0 = Isl ? Isl.heldAll * 1e3 : 0), give(d), ni?.ask(1500);
+          note("search: the letters first, the keyboard after"), again(950, !1);
         };
         // (the search closing gives the focus up: the stand-in's too, and nothing is handed over later, to INDEX for one, which
         // asks for no keyboard)
@@ -50624,6 +50640,49 @@ if (de === "phone" && !ne && __kbh.on) {
     (__kbh.vv = performance.now()), (__kbh.until = Math.min(__kbh.until, __kbh.vv + 500));
   });
 }
+// V50.32 (the owner, 22.12, asked whether the 3D may go every other frame there: «если это не навредит, … то да»). His
+// V50.31 visit: 34 of 45 late frames came while the 3D was drawn in every frame of a phone that needs two for it. Told to
+// the rhythm from outside, its own rules untouched, on a touch device and only where the reports show the trouble:
+//  - the search (all 32 openings before went at every 2, the letters at 60 between; 2 of 3 here met every 1, the letters
+//    at 26-46 ms a frame): no try of 60 starts while it opens, stands open or has just closed; one in its first 2 s is put
+//    off; a 60 that holds gives way for that time and comes back, but only where a try has failed in this visit. The other
+//    islands opened 9 times at every 1, 6 without a late frame, 2 with 1 and 2 of them, 1 on a watch's page just opened (the
+//    rule after this one): theirs stays as it is. And the islands' pause to compare (__i60.chk) does
+//    not fall on it: 11 of 50 openings of the search had met one, their letters 30 a second;
+//  - a watch's page: no try of 60 where it has failed on a page in this visit, or at home, unless the home page holds 60 as
+//    the watch opens (V49.96-V50.31: 48 of 53 such tries over after 0.4-3.0 s of late frames, the others cut by the end of
+//    the visit); a try the touch on the watch itself has begun is given up. The home page is tried afresh after it as
+//    before: there 60 does hold at times (8 to 16 s).
+// Failed: more than half of the try's frames late, not one stall among good ones. ?srhalf=0 leaves it off.
+const __sr = { on: !ne && !/[?&]srhalf=0/.test(location.search), open: !1, till: 0, was: !1, weak: !1, page: !1, set: !1, low: !1 },
+  __srNow = () => __sr.open || performance.now() < __sr.till,
+  __srStep = (t) => {
+    if (!__sr.on || !st) return;
+    if (Gt.running) return void (__sr.set = !1);
+    const o = !!Isl && (Isl.which & 48) > 0,
+      p = st.mode + "|" + eA.page;
+    Vt.scale < 0.999 && (__sr.low = !0);
+    o !== __sr.open && ((__sr.open = o), (__sr.till = t + 1600));
+    tt.settled && !__sr.was && tt.tryN >= 6 && tt.tryPlain > tt.tryN / 2 && ((__sr.weak = !0), st.mode === "detail" && (__sr.page = !0));
+    __sr.was = tt.settled;
+    if (tt.page !== void 0 && p !== tt.page && p !== "home|home" && (__sr.page || (__sr.weak && (tt.on ? !__sr.set : t - tt.left < N4)))) {
+      tt.settled || ((__sr.set = !1), Object.assign(tt, { on: !0, beats: 2, until: 1 / 0, back: 0, hold: 0 }), x0((__sr.was = !0)));
+      (tt.page = p), (tt.fails = 0);
+      st.mode === "detail" && Io(`half: page ${p}, kept: 60 did not hold ${__sr.page ? "on a page" : "at home"}`);
+    }
+    if (!__srNow()) {
+      __sr.set && tt.on && !tt.settled && tt.until === 1 / 0 && (tt.on = !1);
+      return void (__sr.set = !1);
+    }
+    if (tt.on) return void (!tt.settled && tt.beats === 2 && tt.until < t && (tt.until = t));
+    const two = 2 * Qe.every * Qe.beat,
+      trying = t - tt.left < N4;
+    // (not where the sharpness was lowered in this visit, as it never was in the 37 reports of the iPhone on V50: it would climb
+    // while the 30 looks calm, and the 60 it had been lowered for would be lost after the search)
+    if (__sr.low || Ye.on || me.beats !== Qe.every || two < 25 || two > 34 || !__i60.on || __i60.gpu() || !(trying || __sr.weak)) return;
+    Object.assign(tt, trying ? { on: !0, beats: 2, until: t, back: 0, hold: 0 } : { on: !0, beats: 2, until: 1 / 0 }), (__sr.set = !trying);
+    Io(`search: the 3D every other frame, ${trying ? "the try of 60 put off" : "60 did not hold before"}`);
+  };
 const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext && Vt.gpuBelieved, mid: -1, n: 2, used: !1, would: !1, chk: null, re: null, checks: 0, kept: 0, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN, fo: !1, kb: 0, kbN: 0 },
   // the keyboard's 1.5 s: the search field's focus read once a drawn frame (no layout is read)
   __i60Kb = () => {
@@ -50654,7 +50713,8 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
     if (performance.now() < __br.until || !Isl.live || __i60.gpu() || !Q.lens.drawn) return;
     __i60.mid = Qe.drawn;
     // paused to compare: nothing drawn here (the islands move on the drawn frames alone), the next drawn frame counted
-    if (__i60.chk) return void ((__i60.would = !0), (__i60.n = n));
+    // (V50.32: not while the search opens or closes: drawn, and counted on neither side)
+    if (__i60.chk && !__srNow()) return void ((__i60.would = !0), (__i60.n = n));
     const t0 = performance.now();
     try {
       if (!Isl.frame()) return;
@@ -50692,6 +50752,7 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
       kb = __i60Kb();
     if (c) {
       // paused: the drawn frames it would have drawn before, judged the same way (not the keyboard's)
+      __i60.used = !1;
       if (!__i60.would) return;
       __i60.would = !1;
       if (kb) return void __i60.kbN++;
@@ -50785,6 +50846,7 @@ const G4 = () => {
       __i60Main(s, n),
       ni?.begin(),
       f4(ne ? (s - (me.beats - Qe.every) * Qe.beat) / 1e3 / (br() / me.beats) : Math.max(s - (br() - Qe.every) * Qe.beat, 1) / 1e3),
+      __srStep(i),
       kbh || (B4(s, i), O4(s, i)),
       c4(),
       G4(),
