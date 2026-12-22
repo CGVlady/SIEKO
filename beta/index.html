@@ -1705,15 +1705,18 @@ const ISLANDS = (site) => {
   // one, the islands in slow motion)
   const SHL = 0.12, KBH = 0.03, KBW = 1.5, KBN = 3
   let OFF = 0
-  const STL = { n: 0, avg: 0, held: 0, ms: 0, ev: -Infinity, ex: 0, kb: false, kbU: -Infinity, kbN: 0 }
-  const clock = (ev = false) => { let c = performance.now() / 1000 - OFF; const gap = c - lastT, kb = STL.kb && !ev
+  // (V50.30: the first opening's stall comes in two, 279 ms and 82 ms in the very next frame (22.12; 275 + 56, 348 + 79
+  // before it): with no steady frame between, the second went through. The frame right after the touch's own stall is held
+  // the same way (STL.kb2), that one only)
+  const STL = { n: 0, avg: 0, held: 0, ms: 0, ev: -Infinity, ex: 0, kb: false, kb2: false, kbU: -Infinity, kbN: 0 }
+  const clock = (ev = false) => { let c = performance.now() / 1000 - OFF; const gap = c - lastT, kb = STL.kb && !ev, kb2 = STL.kb2 && !ev
     // (the frame's clock, not an event's: the stall comes after the touch that brings the keyboard. The step kept is one
     // frame's, or up to the last event since the last frame if that is later; the rest of the gap, over SHL, is held)
-    if (!ev) STL.kb = false
+    if (!ev) STL.kb = STL.kb2 = false
     const kw = !ev && lastT > 0 && lastT < STL.kbU && STL.kbN > 0
-    if (!ev && lastT > 0 && (STL.n >= 30 || (kw && STL.n >= 1)) && STL.avg < 0.06 && (kb || kw || gap > Math.max(0.15, 4 * STL.avg)) && gap < 0.6) {
+    if (!ev && lastT > 0 && (STL.n >= 30 || (kw && (STL.n >= 1 || kb2))) && STL.avg < 0.06 && (kb || kw || gap > Math.max(0.15, 4 * STL.avg)) && gap < 0.6) {
       const keep = Math.max(STL.avg, STL.ev - lastT), ex = gap - keep
-      if (ex > (kb || kw ? KBH : SHL) && movingW(c - ex)) { OFF += ex; c -= ex; STL.ex += ex; STL.n = 0; STL.held++; STL.ms = Math.round(ex * 1e3); if (kw && !kb) STL.kbN-- } }
+      if (ex > (kb || kw ? KBH : SHL) && movingW(c - ex)) { OFF += ex; c -= ex; STL.ex += ex; STL.n = 0; STL.held++; STL.ms = Math.round(ex * 1e3); if (kw && !kb) STL.kbN--; STL.kb2 = kb } }
     if (ev) STL.ev = c
     return c }
   // ---- (V50.12) the cursor's loupe over what the islands carry ----
@@ -2654,6 +2657,9 @@ const ISLANDS = (site) => {
     sfMorph(fl ? ph : null, (1 - hq) * gOp())
     if (qU) TX(par, 'l.q', qU, px, yc, c, { op: hq }) }
   const inp = document.createElement('input'); inp.className = 'isl-in'; inp.type = 'text'; inp.setAttribute('inputmode', 'search'); inp.setAttribute('enterkeyhint', 'go'); inp.setAttribute('aria-label', 'Search watches')
+  // (V50.30) a name typed, not a sentence: no autocorrection, spelling or saved words, so the phone's keyboard has none of
+  // them to make ready as it rises (and no row of guesses over it)
+  for (const [k, v] of [['autocomplete', 'off'], ['autocorrect', 'off'], ['spellcheck', 'false']]) inp.setAttribute(k, v)
   inp.autocomplete = 'off'; inp.spellcheck = false; inp.maxLength = 16; inp.setAttribute('autocapitalize', 'characters'); inp.disabled = true; LH_.appendChild(inp)
   const placeInput = (x0, y0, x1, y1) => { if (x0 === undefined) { put(inp, 'transform', 'translate(-9999px,0)'); return }
     put(inp, 'transform', `translate(${F2(x0)}px,${F2(y0)}px)`); put(inp, 'width', F2(Math.max(20, x1 - x0)) + 'px'); put(inp, 'height', F2(y1 - y0) + 'px') }
@@ -49535,7 +49541,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.29", () => ni.report()) : null;
+  Os = ni ? new CC("V50.30", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -49875,7 +49881,33 @@ if (globalThis.ISL_OK)
         dx = 0,
         dy = 0;
       const note = (s) => n < 30 && (n++, Io(s));
-      inp && (inp.addEventListener("focus", () => note("search field: focus")), inp.addEventListener("blur", () => note("search field: blur")));
+      // (V50.30: and the main thread is asked meanwhile whether it is free (busy): a late frame with it free waited for the
+      // phone's keyboard or the GPU, not for the page)
+      inp && (inp.addEventListener("focus", () => (note("search field: focus"), ni?.ask(1800))), inp.addEventListener("blur", () => (note("search field: blur"), ni?.ask(1e3))));
+      // (V50.30, a test on the iPhone, only with ?kb=late or ?kb=read on the address) the letters first, the keyboard after
+      // them: the stall would fall where nothing moves. iOS brings the keyboard up only for a focus given inside the touch,
+      // or for one that passes from another field; so a stand-in that asks for no keyboard takes the focus in the touch
+      // (read: one that cannot be typed in) and hands it over 0.8 s later. By WebKit's source this should bring it up; the
+      // journal says whether it does
+      const kbq = new URLSearchParams(location.search).get("kb");
+      if (inp && (kbq === "late" || kbq === "read")) {
+        const d = document.createElement("input"),
+          give = (e) => HTMLElement.prototype.focus.call(e, { preventScroll: !0 }),
+          vv = window.visualViewport,
+          up = () => !!vv && vv.height < innerHeight - 120;
+        d.type = "text";
+        d.setAttribute("inputmode", "none"), d.setAttribute("aria-hidden", "true"), (d.tabIndex = -1), (d.readOnly = kbq === "read");
+        d.style.cssText = "position:fixed;left:50%;top:24px;width:1px;height:1px;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none";
+        document.body.appendChild(d);
+        inp.focus = () => {
+          give(d), ni?.ask(900), note(`test ${kbq}: the stand-in has the focus (${document.activeElement === d})`);
+          setTimeout(() => {
+            if (inp.disabled) return void d.blur();
+            note(`test ${kbq}: handed over, keyboard before it: ${up()}`), give(inp);
+            setTimeout(() => note(`test ${kbq}: 1.2 s on, keyboard up: ${up()}`), 1200);
+          }, 800);
+        };
+      }
       addEventListener("pointerdown", (e) => void (e.pointerType !== "mouse" && ((down = performance.now()), (dx = e.clientX), (dy = e.clientY))), { passive: !0, capture: !0 });
       // a finger held still (a drag of the carousel or the volume moves it: not listed; iOS cancels a held one without a place)
       const up = (e) => {
@@ -50093,7 +50125,7 @@ const f4 = (A) => {
     }
     if (
       (t !== o2 && ((o2 = t), Vt.scene()),
-      !st || document.hidden || qi || me.trial || performance.now() < tt.hold || (ne && Ye.on))
+      !st || document.hidden || qi || __kbh.until || me.trial || performance.now() < tt.hold || (ne && Ye.on))
     )
       return Gt.running || (Q.lens.scale = Ht(Q.lens.scale, Vt.scale, 3, A)), Vt.skip();
     const e = Q.lens;
@@ -50584,6 +50616,78 @@ let c2 = performance.now();
 // field takes or loses the focus are counted in neither window (the note's "keyboard"); nothing else changes, the islands
 // are drawn between as before. 1.5 s, not 1.0: the frames this guard counts late (42-75 ms) came at most 0.8 s after the
 // focus in the visits (V50.8-V50.26), and the report's clock is known to 0.2-0.3 s; a slow keyboard has room.
+// V50.30 (the owner, 22.12: «когда первый раз нажимаешь на поиск … там зависание происходит»). iPhone visits of
+// V50.21-V50.29: 46 openings of the other islands, one frame over 50 ms; every opening of the search, 1 to 7. The menu
+// turns its letters the same way: what differs is the keyboard. Safari brings it up on the thread that also gives the
+// page its frames (WebKit's display link runs on that main loop), so that stall is the phone's own. But the keyboard
+// then slides up over a page whose 3D takes 31 of every 33 ms, and more late frames follow until it stands
+// (0.4-1.1 s after the touch). So while it comes up, and while it leaves, the 3D is drawn 10 times a second, not 30: the
+// drawn frames between have the wall and the finish pass only (the islands' glass, as between the drawn frames, V50.8).
+// Under a second, on a phone, on the home page, while the row stands (what moves there meanwhile is the watch's float,
+// 0.1 px in 0.3 s, and the light on it). Not held altogether (the first draft; the audit): the light, the caustics and the
+// seconds hand go by the clock, and after a second without a picture they went over in one frame, a stop of its own. And
+// whatever moves is drawn at once: a watch in sight gone 1 px from its last picture (a phone tilted, a row that still
+// swings). A finger on the row, a page opening, the theme's turn end it in that very frame. It ends 0.5 s after the
+// keyboard took its place (the visible window shrank), 1.2 s after the touch at the latest; at the close 0.45 s after the
+// field let the focus go. The judges of the rhythm and the sharpness leave these frames out: they are cheaper than the
+// page's own, and the late ones are the keyboard's. ?kbhold=0 leaves it off.
+const __kbh = { on: !/[?&]kbhold=0/.test(location.search), until: 0, from: 0, n: 0, drawn: 0, up: !1, vv: 0, at: [] },
+  __kbP = [[0, 0, 0], [0.6, 0, 0], [0, 1.3, 0], [0, -1.3, 0], [0, 0, -1.8]], // (the model: 1.26 wide, 2.65 high, 1.83 back)
+  __kbV = new N(),
+  // the furthest a watch in sight has gone on the screen since its last picture, CSS px (its middle, its side, the top,
+  // the foot and the back of its strap); keep: this frame is the picture
+  __kbFar = (keep) => {
+    const cam = Q.camera,
+      at = __kbh.at;
+    let far = 0,
+      k = 0;
+    cam.updateMatrixWorld();
+    for (const w of st.watches) {
+      const o = w.object;
+      if (!o.visible) { k += 2 * __kbP.length; continue; }
+      for (const q of __kbP) {
+        __kbV.fromArray(q).multiply(o.scale).applyQuaternion(o.quaternion).add(o.position).project(cam);
+        const x = (__kbV.x * Q.view.vw) / 2,
+          y = (__kbV.y * Q.view.vh) / 2;
+        far = Math.max(far, Math.hypot(x - at[k], y - at[k + 1]) || 0);
+        keep && ((at[k] = x), (at[k + 1] = y));
+        k += 2;
+      }
+    }
+    return far;
+  },
+  // is it on, this drawn frame
+  __kbHold = () => {
+    if (!__kbh.until) return !1;
+    const t = performance.now();
+    if (t < __kbh.until && !!st && st.mode === "home" && st.intro >= 1 && !st.feeding && !st.themeHeld && qP(st) && Math.abs(st.target - st.pos) < 0.03 && !Gt.running && Gt.lens && !!Isl)
+      return me.trial && (me.beats++, (me.trial = 0)), !0; // (a try of a shorter stride is not judged by these frames: later)
+    __kbh.n && Io(`keyboard ${__kbh.up ? "up" : "down"}: the 3D drawn in ${__kbh.drawn} of ${__kbh.n} frames over ${Math.round(t - __kbh.from)} ms${__kbh.vv ? `, in its place after ${Math.round(__kbh.vv - __kbh.from)} ms` : ""}`);
+    __kbh.until = 0;
+    Object.assign(tt, { at: t, late: 0, plain: 0, n: 0, sum: 0, mean: 0 });
+    return !1;
+  },
+  // may this drawn frame go without the 3D
+  __kbLite = () => {
+    const first = !__kbh.n,
+      every = Math.max(2, Math.round(100 / (br() * Qe.beat))),
+      lite = !!Q.lens.drawn && ++__kbh.n % every !== 0 && (first || __kbFar() < 1);
+    (first || !lite) && __kbFar(!0);
+    return lite || (__kbh.drawn++, !1);
+  };
+if (de === "phone" && !ne && __kbh.on) {
+  const at = (up, ms) => (e) => {
+    if (!e.target?.classList?.contains("isl-in")) return;
+    const t = performance.now();
+    Object.assign(__kbh, { from: t, until: t + ms, n: 0, drawn: 0, up, vv: 0 });
+  };
+  addEventListener("focusin", at(!0, 1200)), addEventListener("focusout", at(!1, 450));
+  // the keyboard in its place: the visible part of the window is a good deal shorter than the window
+  window.visualViewport?.addEventListener("resize", () => {
+    if (!__kbh.until || !__kbh.up || __kbh.vv || visualViewport.height > innerHeight - 120) return;
+    (__kbh.vv = performance.now()), (__kbh.until = Math.min(__kbh.until, __kbh.vv + 500));
+  });
+}
 const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext && Vt.gpuBelieved, mid: -1, n: 2, used: !1, would: !1, chk: null, re: null, checks: 0, kept: 0, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN, fo: !1, kb: 0, kbN: 0 },
   // the keyboard's 1.5 s: the search field's focus read once a drawn frame (no layout is read)
   __i60Kb = () => {
@@ -50740,12 +50844,12 @@ const G4 = () => {
     if (!fg) return;
     const i = performance.now(),
       s = (Qe.every > 1 || z4()) && n !== !0 ? i - Qe.prev : t;
+    const kbh = __kbHold();
     (Qe.prev = i),
       __i60Main(s, n),
       ni?.begin(),
       f4(ne ? (s - (me.beats - Qe.every) * Qe.beat) / 1e3 / (br() / me.beats) : Math.max(s - (br() - Qe.every) * Qe.beat, 1) / 1e3),
-      B4(s, i),
-      O4(s, i),
+      kbh || (B4(s, i), O4(s, i)),
       c4(),
       G4(),
       __islFrame();
@@ -50787,7 +50891,9 @@ const G4 = () => {
         u = Math.max(1, Q.view.vh);
       Q.lens.loupe.set(c.x / l, 1 - c.y / u, c.r / u, c.zoom);
     }
-    if ((Sa.begin(), Gt.scene && !(performance.now() < __br.until))) {
+    const held = performance.now() < __br.until;
+    if ((Sa.begin(), Gt.scene && !held && kbh && st && __kbLite())) Q.lens.finishAgain();
+    else if (Gt.scene && !held) {
       const c = Gt.oneDraw ? st : null;
       c && v4(c);
       const l = !Gt.movement && st ? st.watches[st.active].object : null;
