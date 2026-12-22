@@ -41432,9 +41432,6 @@ const l7 = "ABCDEFGHJKLMNPQRSTUVWXYZ0123456789#%&*+=/<>",
       n || Ds.delete(t);
     }
   },
-  p7 = (A) => {
-    if (!(!A || wx())) for (const t of Px(A)) t.classList.add("dc-wait");
-  },
   qs = (A, t = {}) => {
     if (!A || wx() || (!Ed.has(A) && !A.querySelector(".dc") && mP(A) > h7)) return;
     const e = Px(A);
@@ -41585,9 +41582,9 @@ class R7 {
       e = __cvH();
     v && e > 0 && ((v.y -= dy / e), (v.w -= dy / e));
   }
-  // the hint's sign's frame in its sprite, the rows under the words; (V50.25) also as a slot is drawn again (the reveal's
-  // end takes its glow's strip away and the canvas's height with it: the sign's frame counted on the old height would
-  // read another row of the sprite for a frame)
+  // the hint's sign's frame in its sprite, the rows under the words; (V50.25) also as a slot is drawn again (a redraw after
+  // the reveal takes its glow's strip away and the canvas's height with it: the sign's frame counted on the old height
+  // would read another row of the sprite for a frame)
   frameAt(a, c) {
     const m = a.play;
     if (!m) return;
@@ -41597,11 +41594,22 @@ class R7 {
   // (V50.25) the slot of el lit in by the neon: after delay s its front crosses it in span s, each letter rising out of its
   // glow (RVG) and the glow settling (RVE); unseen until then. False where the words are not drawn by GL (or reduced
   // motion): the caller keeps its own way in
+  // (V50.29) armed behind the loader, its glow is drawn already and the picture sent: the reveal only starts its clock
   reveal(el, delay, span) {
     const a = this.slots.find((x) => x.el === el);
     if (!a || !this.shown || wx()) return !1;
-    const t = performance.now();
-    return (a.rv = { t0: t + delay * 1e3, span, done: !1 }), (a.rvY = 0), (a.w = 0), this.tick(t), !0;
+    const t = performance.now(),
+      ok = a.rv?.armed && a.rvY > 0;
+    // (fresh: the first frame drawn after this one holds the start too, as an undrawn glow does: a tab hidden just as the
+    // controls came in shows the reveal when it is back, not its end)
+    return (a.rv = { t0: t + delay * 1e3, span, done: !1 }), ok || ((a.rvY = 0), (a.w = 0)), this.tick(t), (a.rv.fresh = !0), !0;
+  }
+  // (V50.29) the glow of a reveal to come drawn behind the loader, with the words (the owner's phone, V50.26 to V50.28:
+  // the three pictures drawn again and 1,460 KB sent in the very frame the controls came in, that frame late in 8 visits
+  // of 8, 74 to 103 ms). The words themselves are not lit until reveal(); arm(null): what no reveal took is let go
+  arm(els) {
+    for (const a of this.slots)
+      els ? els.includes(a.el) && !a.rv && !wx() && ((a.rv = { armed: !0, t0: 0, span: 0, done: !1 }), (a.rvY = 0), (a.w = 0)) : a.rv?.armed && (a.rv = null);
   }
   // the reveal's clock, on every frame the finish pass draws (the islands' beats between too): until its glow is drawn a
   // slot waits unseen, its start held
@@ -41609,12 +41617,12 @@ class R7 {
     const U = this.uniforms.uTextIn.value;
     this.slots.forEach((a, c) => {
       const v = a.rv;
-      if (!v || v.done) return void (U[c].w && U[c].set(0, 0, 0, 0));
-      !(a.rvY > 0) && now > v.t0 && (v.t0 = now);
+      if (!v || v.done || v.armed) return void (U[c].w && U[c].set(0, 0, 0, 0));
+      (v.fresh || !(a.rvY > 0)) && now > v.t0 && (v.t0 = now), (v.fresh = !1);
       const e = (now - v.t0) / 1e3;
-      // (done: the slot drawn again without its glow's strip, at the words' box as it is now: the hints' spacing
-      // (--hin) has settled by then, and a canvas redrawn only on a size change would keep the spacing of its last one)
-      e > v.span + RVE + (a.xz > 0 ? RVI.lead : 0) ? ((v.done = !0), (a.w = 0), U[c].set(0, 0, 0, 0)) : U[c].set(e, v.span, a.rvY, 1 + (a.xz || 0));
+      // (done: the glow's strip is left under the words, unread; V50.29: drawn again without it, the words' own pixels
+      // came out the same byte for byte, 1,070 KB sent on the phone for nothing. The next redraw, a size's, drops it)
+      e > v.span + RVE + (a.xz > 0 ? RVI.lead : 0) ? ((v.done = !0), U[c].set(0, 0, 0, 0)) : U[c].set(e, v.span, a.rvY, 1 + (a.xz || 0));
     });
   }
   update() {
@@ -43927,6 +43935,24 @@ class dj {
     };
     requestAnimationFrame(i), setInterval(() => this.draw(), 500);
   }
+  // (V50.29) who held a late frame: for ms from now a timer asks every 8 ms whether the main thread is free, and a late
+  // frame then says how long it was held at most since the frame before (busy, ms). Held for about the whole gap: the
+  // page or the browser on the main thread; a few ms: the frame waited for the GPU. Only around the known late places
+  // (the intro from the drawn page on, a change of page): the script of those frames is 3 to 4 ms and nothing is sent
+  // in them, so the report could not say whose they are
+  busy = 0;
+  asked = 0;
+  askTill = 0;
+  ask(ms) {
+    const t = performance.now(),
+      on = this.askTill > 0;
+    if (((this.askTill = Math.max(this.askTill, t + ms)), on)) return;
+    (this.asked = t), (this.busy = 0);
+    const id = setInterval(() => {
+      const n = performance.now();
+      (this.busy = Math.max(this.busy, n - this.asked)), (this.asked = n), n > this.askTill && (clearInterval(id), (this.askTill = 0));
+    }, 8);
+  }
   begin() {
     this.jsStart = performance.now();
   }
@@ -43993,6 +44019,7 @@ class dj {
             tm: d(s.tm),
             tex: Math.round(s.tex / 1024),
             prog: s.prog,
+            ...(this.askTill > e ? { busy: Math.round(Math.min(n * 1e3, Math.max(this.busy, e - this.asked))) } : {}),
             ...(s.made ? { made: s.made.slice(0, 160) } : {}),
             fills: t.fills - this.fillsSeen,
             touched: t.touched,
@@ -44015,6 +44042,7 @@ class dj {
       (Xm = ""),
       (Jm = 0),
       (Id = []),
+      (this.busy = 0),
       (this.last = e),
       this.test && this.stepTest(e);
   }
@@ -49507,7 +49535,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.28", () => ni.report()) : null;
+  Os = ni ? new CC("V50.29", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -49538,7 +49566,11 @@ const Hn = new LH(As("#bg"));
 Hn.ripple.uniforms.uLoupe.value = Q.lens.loupe;
 const Ln = new gC(As("#ui"));
 Q.lens.texts.watch([".logo", ".concept", ".hint-scroll", ".hint-drag"].map((A) => document.querySelector(A)));
-p7(document.querySelector(".concept"));
+// (V50.29) the credit split into its letters here, as before (it is measured so), but none of them waiting: its picture and
+// the hints' are drawn whole behind the loader, their glow with them (R7.arm). Unseen until the reveal: the loader keeps
+// them at opacity 0; where GL does not draw them at the intro, the decode below sets its own wait
+wx() || Px(document.querySelector(".concept"));
+Q.lens.texts.arm([".concept", ".hint-scroll", ".hint-drag"].map((A) => document.querySelector(A)));
 const Sr = new bC(As("#home")),
   Qn = new Xj(As("#cursor"));
 ne && m7(document);
@@ -50552,7 +50584,7 @@ let c2 = performance.now();
 // field takes or loses the focus are counted in neither window (the note's "keyboard"); nothing else changes, the islands
 // are drawn between as before. 1.5 s, not 1.0: the frames this guard counts late (42-75 ms) came at most 0.8 s after the
 // focus in the visits (V50.8-V50.26), and the report's clock is known to 0.2-0.3 s; a slow keyboard has room.
-const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext && Vt.gpuBelieved, mid: -1, n: 2, used: !1, would: !1, chk: null, checks: 0, kept: 0, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN, fo: !1, kb: 0, kbN: 0 },
+const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext && Vt.gpuBelieved, mid: -1, n: 2, used: !1, would: !1, chk: null, re: null, checks: 0, kept: 0, frames: 0, ms: 0, main: 0, late: 0, win: [], off: !1, told: !1, noted: 0, last: 0, scale: NaN, fo: !1, kb: 0, kbN: 0 },
   // the keyboard's 1.5 s: the search field's focus read once a drawn frame (no layout is read)
   __i60Kb = () => {
     const a = document.activeElement,
@@ -50572,7 +50604,7 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
   },
   __i60Stop = (why) => {
     if (!__i60.on) return;
-    (__i60.on = !1), (__i60.off = !0), (__i60.chk = null), (__i60.would = !1), Io(`islands 60: off for this visit, ${why}`), __i60Note(!0);
+    (__i60.on = !1), (__i60.off = !0), (__i60.chk = __i60.re = null), (__i60.would = !1), Io(`islands 60: off for this visit, ${why}`), __i60Note(!0);
   },
   __isl60 = (A) => {
     if (!__i60.on || !Isl || !st || typeof A != "number" || Gt.running || !Gt.scene || !Gt.lens || document.hidden) return;
@@ -50629,7 +50661,9 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
       __i60.chk = null;
       2 * c.m * c.of >= c.k * c.n
         ? (__i60.kept++, (__i60.win.length = 0), __i60.checks <= 4 && Io(`islands 60: on again, without it ${c.m} of ${c.n} late too (with it ${c.k} of ${c.of}): the phone's own`))
-        : __i60Stop(`late ${c.k} of ${c.of} with it, ${c.m} of ${c.n} without`);
+        : // (V50.29) not off yet: the 3 late that paused it were picked for being late (a phone late 1 time in 50 anyway has
+          // 3 in 30 sooner or later), the 60 without it were not. On again, and 60 of its frames counted afresh.
+          ((__i60.win.length = 0), (__i60.re = { k: 0, n: 0, m: c.m }));
       __i60Note(!0);
       return;
     }
@@ -50638,8 +50672,21 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
     if (kb) return void (__i60.kbN++, __i60Note(!1));
     const n = __i60.n,
       late = s > (n + 0.5) * Qe.beat && s < (2 * n + 0.5) * Qe.beat,
-      w = __i60.win;
-    __i60.main++, late && __i60.late++, w.push(late ? 1 : 0), w.length > 30 && w.shift();
+      w = __i60.win,
+      r = __i60.re;
+    __i60.main++, late && __i60.late++;
+    if (r) {
+      // the fresh count: off once 5 are late and more than twice those without it; 60 frames without that: kept
+      r.n++, late && r.k++;
+      if (r.k >= 5 && r.k > 2 * r.m) return void __i60Stop(`late ${r.k} of ${r.n} with it, ${r.m} of 60 without`);
+      if (r.n >= 60) {
+        __i60.re = null;
+        __i60.kept++, __i60.checks <= 4 && Io(`islands 60: kept, counted afresh ${r.k} of ${r.n} late with it, ${r.m} of 60 without`);
+        __i60Note(!0);
+      } else __i60Note(!1);
+      return;
+    }
+    w.push(late ? 1 : 0), w.length > 30 && w.shift();
     let k = 0;
     for (const x of w) k += x;
     k >= 3 &&
@@ -51350,6 +51397,7 @@ const P0 = new Map(),
       (st.swap(oe.finish, A), oe.setFinish(A), (eA = { page: "watch", i: A }), ic.replace(eA), Ln.mark(A));
   };
 ic.onChange = (A) => {
+  ni?.ask(2500);
   Io(`page: ${A.page === "home" ? "home" : tn[A.i]?.slug ?? A.i}`);
   if (qi) {
     nd = A;
@@ -51530,7 +51578,7 @@ const Dx = async (A) => {
       m?.addEventListener("pointerdown", () => (f = window.setTimeout(h, 1500)));
       for (const g of ["pointerup", "pointerleave", "pointercancel"]) m?.addEventListener(g, () => clearTimeout(f));
     }
-    (Ra.real = 1), Do.classList.add("is-drawn"), await dG(), ni && (ni.loading = !1), (nc = !0), vn.swell("lamp");
+    (Ra.real = 1), Do.classList.add("is-drawn"), await dG(), ni && ((ni.loading = !1), ni.ask(7500)), (nc = !0), vn.swell("lamp");
     const a = new Promise((u) => setTimeout(u, 1700));
     await Promise.all([Ra.finished, a]),
       Do.classList.remove("is-loading"),
@@ -51565,6 +51613,7 @@ const Dx = async (A) => {
           { "--hin": c, autoAlpha: 0 },
           { "--hin": "0px", autoAlpha: 1, duration: 1.2, delay: 0.85, stagger: 0.14, ease: "expo.out" },
         ),
+      Q.lens.texts.arm(null),
       Isl
         ? Isl.intro(0.25)
         : _t.fromTo(
