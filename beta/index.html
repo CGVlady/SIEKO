@@ -49463,7 +49463,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.32", () => ni.report()) : null;
+  Os = ni ? new CC("V50.33", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -49854,6 +49854,20 @@ if (globalThis.ISL_OK)
         inp.blur = () => {
           clearTimeout(wait), document.activeElement === d && d.blur(), HTMLElement.prototype.blur.call(inp);
         };
+        // V50.33, a trial for the owner's iPhone, by the address alone (?kb=press). The first search of a visit still stops the
+        // frames right after the touch (157 ms in the visits of 22.12 and 23.12, the page and the sound idle; none of 99 openings
+        // of the other islands, which ask for no focus, has a stop over 72): iOS makes itself ready for a text field. So the
+        // stand-in takes the focus as the finger comes down on the glass, and the stop, if it is the focus's, passes before
+        // the finger is up and anything moves. A finger that slides off gives it back.
+        if (/[?&]kb=press/.test(location.search)) {
+          const on = (e) => st?.mode === "home" && !(Isl?.which & 48) && !!e.target?.closest?.('#isl [data-k="sch"]');
+          let off = 0;
+          addEventListener("touchstart", (e) => on(e) && (clearTimeout(off), d.removeAttribute("aria-hidden"), give(d), ni?.ask(1500), note("search: the finger down, the stand-in has the focus")), { passive: !0, capture: !0 });
+          // (the tap's own mousedown would take the focus away again)
+          addEventListener("mousedown", (e) => on(e) && e.preventDefault(), { capture: !0 });
+          for (const k of ["touchend", "touchcancel"])
+            addEventListener(k, () => document.activeElement === d && (clearTimeout(off), (off = setTimeout(() => !(Isl?.which & 48) && document.activeElement === d && (d.blur(), d.setAttribute("aria-hidden", "true")), 400))), { passive: !0, capture: !0 });
+        }
       }
       addEventListener("pointerdown", (e) => void (e.pointerType !== "mouse" && ((down = performance.now()), (dx = e.clientX), (dy = e.clientY))), { passive: !0, capture: !0 });
       // a finger held still (a drag of the carousel or the volume moves it: not listed; iOS cancels a held one without a place)
@@ -50654,7 +50668,10 @@ if (de === "phone" && !ne && __kbh.on) {
 //    the visit); a try the touch on the watch itself has begun is given up. The home page is tried afresh after it as
 //    before: there 60 does hold at times (8 to 16 s).
 // Failed: more than half of the try's frames late, not one stall among good ones. ?srhalf=0 leaves it off.
-const __sr = { on: !ne && !/[?&]srhalf=0/.test(location.search), open: !1, till: 0, was: !1, weak: !1, page: !1, set: !1, low: !1 },
+// (V50.33, his V50.32 visit: the try at home was 24 frames of 18-20 ms, given up for their mean with not one of them late by
+// the count, and so taken for no failure here: the watch's page was tried again, 0.6 s of 22-34 ms. The mean counts too now,
+// at the judge's own share, a frame at 1.3 beats at the most: two stalls in a try that holds are still no failure.)
+const __sr = { on: !ne && !/[?&]srhalf=0/.test(location.search), open: !1, till: 0, was: !1, weak: !1, page: !1, set: !1, low: !1, n: 0, sum: 0, mean: 0 },
   __srNow = () => __sr.open || performance.now() < __sr.till,
   __srStep = (t) => {
     if (!__sr.on || !st) return;
@@ -50663,7 +50680,13 @@ const __sr = { on: !ne && !/[?&]srhalf=0/.test(location.search), open: !1, till:
       p = st.mode + "|" + eA.page;
     Vt.scale < 0.999 && (__sr.low = !0);
     o !== __sr.open && ((__sr.open = o), (__sr.till = t + 1600));
-    tt.settled && !__sr.was && tt.tryN >= 6 && tt.tryPlain > tt.tryN / 2 && ((__sr.weak = !0), st.mode === "detail" && (__sr.page = !0));
+    // (the try's frames, one more since the last call or none; begun anew: from nothing)
+    tt.tryN < __sr.n && (__sr.sum = __sr.mean = 0);
+    tt.tryN !== __sr.n && ((__sr.mean += Math.min(tt.trySum - __sr.sum, (1 + Ps.beats) * Qe.beat)), (__sr.sum = tt.trySum), (__sr.n = tt.tryN));
+    tt.settled &&
+      !__sr.was &&
+      ((tt.tryN >= 6 && tt.tryPlain > tt.tryN / 2) || (tt.tryN >= Rl.least && __sr.mean > (1 + Rl.past) * tt.tryN * Qe.beat)) &&
+      ((__sr.weak = !0), st.mode === "detail" && (__sr.page = !0));
     __sr.was = tt.settled;
     if (tt.page !== void 0 && p !== tt.page && p !== "home|home" && (__sr.page || (__sr.weak && (tt.on ? !__sr.set : t - tt.left < N4)))) {
       tt.settled || ((__sr.set = !1), Object.assign(tt, { on: !0, beats: 2, until: 1 / 0, back: 0, hold: 0 }), x0((__sr.was = !0)));
@@ -50771,6 +50794,9 @@ const __i60 = { on: !/[?&]isl60=0/.test(location.search), gpu: () => !!Sa.ext &&
     if (!__i60.used) return;
     __i60.used = !1;
     if (kb) return void (__i60.kbN++, __i60Note(!1));
+    // (V50.33: nor counted here while the search opens, stands open or has just closed: its own late frames called the pause,
+    // and it came down on the card and the watch's page opened next, their islands 30 a second)
+    if (__srNow()) return;
     const n = __i60.n,
       late = s > (n + 0.5) * Qe.beat && s < (2 * n + 0.5) * Qe.beat,
       w = __i60.win,
