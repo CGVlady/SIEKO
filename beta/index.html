@@ -31575,7 +31575,15 @@ if (gAnisoOn > 0.5) {
 		// turned to one gave all of it back from its whole face, a plate many times white: the lug's side, a link's end
 		// (tests/lamp-plate.cjs). A real lamp is a box of its own brightness and no mirror shows it brighter than it is:
 		// the highlight held to that, softly, where the face is flat (gLampFlat); an edge's glint, a point, kept)
+		#ifdef KEY_AGAIN
+		// (V50.34: the key and its second share, KEY_AGAIN below, each held on its own, as two lamps are)
+		if ( uLampCap > 0.0 && gUnder < 0.5 ) {
+			float lampL = max( gLampFlat, uReal.y ) * dot( lampSpec, vec3( 0.2126, 0.7152, 0.0722 ) ) / ( uLampCap * ( 1.0 + gKeyAgain ) );
+			lampSpec *= ( 1.0 / ( 1.0 + lampL ) + gKeyAgain / ( 1.0 + gKeyAgain * lampL ) ) / ( 1.0 + gKeyAgain );
+		}
+		#else
 		if ( uLampCap > 0.0 && gUnder < 0.5 ) lampSpec *= 1.0 / ( 1.0 + max( gLampFlat, uReal.y ) * dot( lampSpec, vec3( 0.2126, 0.7152, 0.0722 ) ) / uLampCap );
+		#endif
 		// (V49, gl/look.ts lampFront: a lamp standing in front of the watch, toward the lens, on the worn polish. The
 		// photograph's studio is black in front, its polished lugs black mirrors with one line; the key lamp, in front at
 		// the left at the watches' height, laid a broad pale sheen over the lower right lug (tests/lug-sheen.cjs). Its
@@ -37621,7 +37629,9 @@ const fp = new N(),
   },
   Ts = { dir: { value: new N(-0.4, 0.5, 0.8).normalize() }, colour: { value: new dt(1, 1, 1) }, strength: { value: 0.22 } },
   _3 = { colour: { value: new dt(0, 0, 0) } },
-  $3 = { colour: { value: new dt(0, 0, 0) } },
+  // (V50.34) the movement's own light in the dark theme: the key lamp once more, as a share of the key as it shines then
+  $3 = { value: 0 },
+  noAgain = { value: 0 },
   tP = (A) => `#include <lights_fragment_begin>
 if (${A}.r + ${A}.g + ${A}.b > 0.0) {
   IncidentLight keyAgain;
@@ -37630,23 +37640,40 @@ if (${A}.r + ${A}.g + ${A}.b > 0.0) {
   keyAgain.visible = true;
   RE_Direct(keyAgain, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight);
 }`,
-  gy = (A) => {
-    if (A.userData.moveLamp) return;
-    A.userData.moveLamp = !0;
+  // (V50.34) One shader for the watch's metal wherever it is. The movement's parts alone had the key lamp a second time,
+  // written into their shaders, so the same metal in the case and in the movement was two programs, and an iPhone that has
+  // never built them takes 0.3-0.5 s for each behind the cover (measured on the owner's iPhone, 23.12: 8 s in all).
+  // Now every part carries the same text and tells its own share by a uniform: the movement the dark theme's, the rest 0.
+  // The second lamp stands where the key does, so its light is the key's times that share (one lamp worked out, not two);
+  // only the held highlight (uLampCap) is not in proportion, and it is worked out for each of the two (KEY_AGAIN above)
+  keyAgainLights = ee.lights_fragment_begin.replace(
+    "getDirectionalLightInfo( directionalLight, directLight );",
+    `getDirectionalLightInfo( directionalLight, directLight );
+		// (the key is the scene's first directional lamp)
+		gKeyAgain = UNROLLED_LOOP_INDEX == 0 ? uKeyAgain : 0.0;
+		directLight.color *= 1.0 + gKeyAgain;`,
+  ),
+  gy = (A, again) => {
+    if (A.userData.keyAgain) return;
+    A.userData.keyAgain = !0;
+    // (the same metal drawn from one side and from both: one text too. Drawn from the front alone, every point faces the
+    // eye, so what the switch adds multiplies by one)
+    A.side !== Nn && (A.defines = { ...A.defines, DOUBLE_SIDED: "" });
     const t = A.onBeforeCompile,
       e = A.customProgramCacheKey === TA.prototype.customProgramCacheKey ? () => t.toString() : A.customProgramCacheKey.bind(A);
-    (A.customProgramCacheKey = () => e() + "+move-lamp"),
+    (A.customProgramCacheKey = () => e() + "+key-again"),
       (A.onBeforeCompile = (n, i) => {
         t.call(A, n, i),
-          Object.assign(n.uniforms, { uMoveLamp: $3.colour, uKeyDir: Ts.dir }),
+          (n.uniforms.uKeyAgain = again),
           (n.fragmentShader = n.fragmentShader
             .replace(
               "#include <common>",
               `#include <common>
-uniform vec3 uMoveLamp;
-uniform vec3 uKeyDir;`,
+#define KEY_AGAIN
+uniform float uKeyAgain;
+float gKeyAgain = 0.0;`,
             )
-            .replace("#include <lights_fragment_begin>", tP("uMoveLamp")));
+            .replace("#include <lights_fragment_begin>", keyAgainLights));
       });
   },
   T5 = (A, t) => {
@@ -38972,7 +38999,7 @@ class Hs {
       for (const { geometry: u, material: h } of dU(t.root, c)) {
         const d = h.clone();
         d.userData.envK !== void 0 && Bs(d, d.userData.envK),
-          gy(d),
+          gy(d, $3),
           (d.userData.wholeOpaque = !0),
           this.pieceMats.push(d),
           this.movement.add(new re(u, d));
@@ -39007,8 +39034,11 @@ class Hs {
     i.traverse((u) => {
       const h = u;
       if (h.isMesh && this.dialMat && h.material === this.dialMat) T5(this.dialMat, h.geometry);
-      else if (h.isMesh && sl(h)) for (const d of [h.material].flat()) d.isMeshStandardMaterial && gy(d);
+      else if (h.isMesh && sl(h)) for (const d of [h.material].flat()) d.isMeshStandardMaterial && gy(d, $3);
     }),
+      i.traverse((u) => {
+        if (u.isMesh) for (const d of [u.material].flat()) d.isMeshStandardMaterial && d !== this.dialMat && gy(d, noAgain);
+      }),
       (this.bounds = jU(t, this.object)),
       (this.crystal = o("Object005"));
     const l = o("dial_back");
@@ -39115,7 +39145,7 @@ class Hs {
           const s = i.clone();
           return (
             (this.springWind = fP(s, i.userData.winding)),
-            delete s.userData.moveLamp,
+            delete s.userData.keyAgain,
             i.userData.envK !== void 0 && Bs(s, i.userData.envK),
             s
           );
@@ -44350,9 +44380,9 @@ class zj {
       (this.key.intensity = dv * C.key * this.keyLift * (1 - e * 0.4) * this.ambience),
       Ts.dir.value.copy(this.key.position).normalize(),
       Ts.colour.value.copy(this.key.color).multiplyScalar(this.key.intensity),
-      _3.colour.value.copy(Ts.colour.value).multiplyScalar(this.night * (C.nightBand ?? Ij)),
-      $3.colour.value.copy(Ts.colour.value).multiplyScalar(this.night * (C.nightMove ?? Hj));
-    const a = 1 - this.night * (1 - (C.nightKey ?? Sj));
+      _3.colour.value.copy(Ts.colour.value).multiplyScalar(this.night * (C.nightBand ?? Ij));
+    const a = Math.max(1e-3, 1 - this.night * (1 - (C.nightKey ?? Sj)));
+    $3.value = (this.night * (C.nightMove ?? Hj)) / a;
     (this.key.intensity *= a),
       (Ts.strength.value = 0.22 * (C.caustic ?? 1)),
       (this.rim.intensity = fv * C.rim * (1 - e * 0.15)),
@@ -49463,7 +49493,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.33", () => ni.report()) : null;
+  Os = ni ? new CC("V50.34", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
