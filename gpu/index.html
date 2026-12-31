@@ -50,7 +50,7 @@ textarea{width:100%;height:150px;background:#120a16;color:var(--soft);border:1px
 
 <section id="figs"><dl>
 <div><dd id="fps">…</dd><dt>кадров в секунду тянет карта в этом тесте</dt></div>
-<div><dd id="hz">…</dd><dt>обновлений экрана в секунду</dt></div>
+<div><dd id="hz">…</dd><dt id="hzt">обновлений экрана в секунду</dt></div>
 <div><dd id="who">…</dd><dt>браузер</dt></div>
 <div><dd id="pow">…</dd><dt>питание</dt></div>
 </dl></section>
@@ -133,10 +133,12 @@ function verdict(f) {
     return { k, title: slow ? 'Карта сильная, но идёт медленно' : 'Рисует сильная карта', text: slow ? 'Браузер взял отдельную видеокарту, но сейчас она работает не в полную силу.' : 'Браузер взял отдельную видеокарту. С ней всё в порядке, менять ничего не нужно.', steps }
   }
   if (k === 'mac') return { k, title: 'Рисует карта самого Mac', text: 'В Mac с процессором Apple видеокарта одна, выбирать не из чего. Всё в порядке.', steps: [] }
-  if (k === 'phone') return { k, title: f.os === 'win' ? 'Рисует карта внутри процессора' : 'Рисует карта телефона', text: 'Видеокарта здесь одна, выбирать не из чего.', steps: [] }
+  if (k === 'phone' || (k === 'hidden' && f.os === 'phone')) return { k, title: f.os === 'win' ? 'Рисует карта внутри процессора' : 'Рисует карта телефона', text: 'Видеокарта здесь одна, выбирать не из чего. Всё в порядке.', steps: [] }
   return { k, title: 'Браузер скрывает название карты', text: 'Safari и некоторые настройки защиты прячут его. Скорость в тесте всё равно настоящая.', steps: f.os === 'win' ? ['Откройте эту страницу в Chrome или в Яндекс.Браузере: они называют карту.'] : [] }
 }
-window.gpuCheck = { kindOf, plain, browserOf, osOf, verdict }
+// Safari holds a page inside another page to 30 a second until it is touched (WebKit, NonInteractedCrossOriginFrame): that is not the screen's rate
+const rateNote = (hz, framed, touched) => (hz > 0 && hz < 45 && framed && !touched ? 'обновлений в секунду. Это предел для страницы внутри приложения, пока её не касались, а не для экрана' : 'обновлений экрана в секунду')
+window.gpuCheck = { kindOf, plain, browserOf, osOf, verdict, rateNote }
 
 // ---- the browser's answers ----
 const ua = navigator.userAgent, browser = browserOf(ua), os = osOf(ua, navigator.maxTouchPoints > 1)
@@ -144,7 +146,7 @@ const nameOf = (gl) => { const e = gl.getExtension('WEBGL_debug_renderer_info');
 function ask(pref) { try { const gl = document.createElement('canvas').getContext('webgl2', { powerPreference: pref }); if (!gl) return null; const n = nameOf(gl); const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return n } catch { return null } }
 const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter((r) => r && typeof r.card === 'string' && r.fps > 0) : [] } catch { return [] } }
 const keep = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-6))) } catch {} }
-const old = load(), facts = { page: 'gpu-check 1', at: '', card: '', kind: '', asked: {}, fps: 0, ms: 0, frames: 0, hz: 0, charging: null, battery: null, ua, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0, before: old.slice(-3) }
+const old = load(), facts = { page: 'gpu-check 2', at: '', card: '', kind: '', asked: {}, fps: 0, ms: 0, frames: 0, hz: 0, framed: window !== window.top, touched: false, charging: null, battery: null, ua, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0, before: old.slice(-3) }
 const canvas = $('gl'), gl = (() => { try { return canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' }) } catch { return null } })()
 const num = (n) => (n >= 10 ? String(Math.round(n)) : n.toFixed(1).replace('.', ','))
 
@@ -154,7 +156,7 @@ function show() {
   $('title').textContent = v.title; $('card').textContent = plain(facts.card); $('text').textContent = v.text
   $('steps').replaceChildren(...v.steps.map((t) => { const li = document.createElement('li'); li.textContent = t; return li }))
   $('todo').hidden = !v.steps.length; $('why').hidden = os !== 'win'
-  $('fps').textContent = facts.fps ? num(facts.fps) : gl ? '…' : 'нет'; $('hz').textContent = facts.hz || '…'
+  $('fps').textContent = facts.fps ? num(facts.fps) : gl ? '…' : 'нет'; $('hz').textContent = facts.hz || '…'; $('hzt').textContent = rateNote(facts.hz, facts.framed, facts.touched)
   $('who').textContent = `${browser.name} ${browser.v}`.trim()
   $('pow').textContent = facts.charging === null ? 'неизвестно' : facts.charging ? 'от сети' : 'от батареи'
   $('out').value = JSON.stringify(facts)
@@ -236,11 +238,12 @@ async function measure() {
       const a = performance.now(); world.draw(0.35 + t); const ms = performance.now() - a; world.screen(); t += 0.012; if (a - from > 800 || ms > 300) all.push(ms); if (performance.now() - from > 25000) break }
     if (gl.isContextLost()) throw new Error('видеокарту отняли во время теста')
     facts.ms = Math.round(mid(all) * 10) / 10; facts.fps = Math.round(10000 / Math.max(mid(all), 0.1)) / 10; facts.frames = all.length; facts.at = new Date().toISOString()
+    if (facts.touched) facts.hz = await screenRate()
     show(); compare(); keep([...old, { at: facts.at, card: facts.card, fps: facts.fps, charging: facts.charging }]); $('say').textContent = 'Готово. Скопируйте отчёт кнопкой внизу.'
   } catch (e) { facts.error = String(e.message || e); show(); $('say').textContent = 'Тест не прошёл: ' + facts.error }
   busy = false; $('again').disabled = false; document.documentElement.dataset.done = '1'
 }
-$('again').addEventListener('click', measure)
+$('again').addEventListener('click', () => { facts.touched = true; measure() })
 $('copy').addEventListener('click', async () => { const b = $('copy'), o = $('out'); let ok = true; try { await navigator.clipboard.writeText(o.value) } catch { o.focus(); o.select(); try { ok = document.execCommand('copy') } catch { ok = false } } b.textContent = ok ? 'Скопировано' : 'Выделено, нажмите Ctrl+C'; setTimeout(() => { b.textContent = 'Скопировать отчёт' }, 2500) })
 addEventListener('resize', () => { if (world && !busy) world.screen() })
 ;(async () => {
