@@ -31,7 +31,7 @@ ol li::before{content:counter(n);position:absolute;left:0;top:1px;width:28px;hei
 .why p{color:var(--soft);font-size:16px;margin:0}
 .run{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:16px}
 .run i{display:block;height:16px;border-radius:8px;background:var(--dusk);min-width:4px}
-.run:last-of-type i{background:var(--rose)}
+#runs .run:last-of-type i{background:var(--rose)}
 .run span{color:var(--soft);font-size:15px}
 .bar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
 button{font:600 17px/1 Inter,"Segoe UI",sans-serif;min-height:50px;padding:0 24px;border-radius:25px;border:1px solid var(--rose);background:var(--rose);color:var(--bg);cursor:pointer}
@@ -56,6 +56,7 @@ textarea{width:100%;height:150px;background:#120a16;color:var(--soft);border:1px
 </dl></section>
 
 <section id="was" hidden><h2 id="wasTitle">Было и стало</h2><div id="runs"></div><p id="wasText"></p></section>
+<section id="cost" hidden><h2>Что этой карте тяжело</h2><div id="parts"></div><p>Миллисекунды на один кадр. Чем длиннее полоса, тем тяжелее.</p></section>
 <section id="todo"><h2 id="todoTitle">Что сделать</h2><ol id="steps"></ol></section>
 
 <section id="why"><h2>Почему сайт сам не включает сильную карту</h2><div class="why">
@@ -124,7 +125,7 @@ function verdict(f) {
     const set = `Если строк две: Параметры → Система → Дисплей → Графика → ${b.name} → Параметры → «Высокая производительность» → Сохранить. Если браузера нет в списке, добавьте его кнопкой «Обзор»${b.exe ? `, файл ${b.exe}` : ''}.`
     const steps = [taskman, set, reload, back, 'Если строка одна и это встроенная карта, второй карты в компьютере нет. Настройка тогда ничего не изменит.']
     if (same) steps.splice(4, 0, 'Если настройку уже меняли, а карта та же: откройте Панель управления NVIDIA → Управление параметрами 3D → Программные настройки, выберите браузер и «Высокопроизводительный процессор NVIDIA».')
-    return { k, title: 'Рисует встроенная карта', text: 'Видеокарта работает, но это слабая, та, что внутри процессора. Есть ли в компьютере вторая, сильная, ни одна страница увидеть не может. Это видно только в Диспетчере задач.', steps }
+    return { k, title: 'Рисует встроенная карта', text: 'Видеокарта работает, это та, что внутри процессора. ' + (f.fps >= 60 ? 'С простым тестом она справляется, со сложной картинкой ей тяжелее. ' : 'Она слабая. ') + 'Есть ли в компьютере вторая, сильная, ни одна страница увидеть не может. Это видно только в Диспетчере задач.', steps }
   }
   if (k === 'weak') return { k, title: 'Рисует встроенная карта', text: 'Видеокарта работает, но это слабая, та, что внутри процессора.', steps: ['Если в компьютере есть вторая карта, выберите её для браузера в настройках системы.', back] }
   if (k === 'strong') {
@@ -146,7 +147,7 @@ const nameOf = (gl) => { const e = gl.getExtension('WEBGL_debug_renderer_info');
 function ask(pref) { try { const gl = document.createElement('canvas').getContext('webgl2', { powerPreference: pref }); if (!gl) return null; const n = nameOf(gl); const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return n } catch { return null } }
 const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter((r) => r && typeof r.card === 'string' && r.fps > 0) : [] } catch { return [] } }
 const keep = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-6))) } catch {} }
-const old = load(), facts = { page: 'gpu-check 2', at: '', card: '', kind: '', asked: {}, fps: 0, ms: 0, frames: 0, hz: 0, framed: window !== window.top, touched: false, charging: null, battery: null, ua, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0, before: old.slice(-3) }
+const old = load(), facts = { page: 'gpu-check 3', parts: {}, at: '', card: '', kind: '', asked: {}, fps: 0, ms: 0, frames: 0, hz: 0, framed: window !== window.top, touched: false, charging: null, battery: null, ua, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0, before: old.slice(-3) }
 const canvas = $('gl'), gl = (() => { try { return canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' }) } catch { return null } })()
 const num = (n) => (n >= 10 ? String(Math.round(n)) : n.toFixed(1).replace('.', ','))
 
@@ -173,28 +174,31 @@ function compare() {
 // ---- the test: a turning bracelet, 1.47 million triangles into 1920 x 900 with four samples; the same work on every device ----
 const W = 1920, H = 900, LINKS = 160
 let world = null
+const PARTS = { base: 'Простая сцена', calls: 'Та же сцена, 160 отдельных команд', half: 'Простая сцена, точек вчетверо меньше', heavy: 'Сложный металл', heavyHalf: 'Сложный металл, точек вчетверо меньше', big: 'Простая сцена в буфере, как у сайта' }
 function build() {
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o }
-  const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'program'); return p }
-  const links = prog(`#version 300 es
+  const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.bindAttribLocation(p, 0, 'p'); gl.bindAttribLocation(p, 1, 'n'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'program'); return p }
+  const bracelet = (lamps, single) => prog(`#version 300 es
+${single ? 'uniform int uBase; uniform vec4 uMat[12];' : 'const int uBase = 0;'}
 in vec3 p; in vec3 n; uniform float uT; out vec3 vN; out vec3 vP;
 vec3 at(float a){ return vec3((2.35 + .55 * cos(3. * a)) * cos(2. * a), (2.35 + .55 * cos(3. * a)) * sin(2. * a) * .62, .8 * sin(3. * a)); }
 void main(){
-  float a = float(gl_InstanceID) / ${LINKS}. * 6.2831853;
+  int id = gl_InstanceID + uBase; float a = float(id) / ${LINKS}. * 6.2831853;
   vec3 c = at(a), t = normalize(at(a + .01) - c), b = normalize(cross(t, vec3(.12, .2, 1.))), u = cross(b, t);
-  float r = float(gl_InstanceID % 2) * 1.5707963; mat3 m = mat3(t, b * cos(r) + u * sin(r), u * cos(r) - b * sin(r));
+  float r = float(id % 2) * 1.5707963; mat3 m = mat3(t, b * cos(r) + u * sin(r), u * cos(r) - b * sin(r));
   mat3 y = mat3(cos(uT), 0, -sin(uT), 0, 1, 0, sin(uT), 0, cos(uT)), x = mat3(1, 0, 0, 0, .92, .39, 0, -.39, .92);
-  vec3 w = x * y * (c + m * p); vN = x * y * m * n; vP = w; w.z -= 7.4;
+  vec3 w = x * y * (c + m * p); vN = x * y * m * n${single ? ' + uMat[id % 12].xyz * .0001' : ''}; vP = w; w.z -= 7.4;
   gl_Position = vec4(w.x * 1.15, w.y * ${(1.15 * W / H).toFixed(4)}, -1.02 * w.z - 2.02, -w.z);
 }`, `#version 300 es
 precision highp float; in vec3 vN; in vec3 vP; out vec4 o;
 void main(){
   vec3 n = normalize(vN), v = normalize(vec3(0, 0, 7.4) - vP), r = reflect(-v, n), c = vec3(0);
-  for (int i = 0; i < 10; i++) { float f = float(i); vec3 l = normalize(vec3(sin(f * 2.4) * 2., cos(f * 1.7) * 2. + .6, 1.4 + sin(f))); vec3 h = normalize(l + v);
-    float s = pow(max(dot(n, h), 0.), 46.), d = max(dot(n, l), 0.); c += mix(vec3(.74, .66, .86), vec3(1., .56, .64), fract(f * .37)) * (s * 1.5 + d * .055); }
+  for (int i = 0; i < ${lamps}; i++) { float f = float(i); vec3 l = normalize(vec3(sin(f * 2.4) * 2., cos(f * 1.7) * 2. + .6, 1.4 + sin(f))); vec3 h = normalize(l + v);
+    float s = pow(max(dot(n, h), 0.), 46.), d = max(dot(n, l), 0.); c += mix(vec3(.74, .66, .86), vec3(1., .56, .64), fract(f * .37)) * (s * 1.5 + d * .055) * ${(10 / lamps).toFixed(4)}; }
   c += vec3(.5, .42, .6) * pow(1. - max(dot(n, v), 0.), 4.) * .5 + vec3(.12, .06, .14) * smoothstep(-.2, .9, r.y);
   o = vec4(mix(c, vec3(.102, .059, .122), clamp((-vP.z - .4) * .2, 0., .6)), 1.);
 }`)
+  const links = bracelet(10, false), make = { heavy: () => bracelet(80, false), calls: () => bracelet(10, true) }
   const flat = prog(`#version 300 es
 uniform vec3 uS; out vec2 vU; void main(){ vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; vU = (q - .5) * uS.xy + .5 - vec2(uS.z, 0); gl_Position = vec4(q * 2. - 1., 0, 1); }`, `#version 300 es
 precision highp float; in vec2 vU; uniform sampler2D t; out vec4 o; void main(){ vec2 e = smoothstep(vec2(0), vec2(.04), vU) * smoothstep(vec2(0), vec2(.04), 1. - vU); o = vec4(mix(vec3(.102, .059, .122), texture(t, clamp(vU, 0., 1.)).rgb, e.x * e.y), 1); }`)
@@ -204,30 +208,55 @@ precision highp float; in vec2 vU; uniform sampler2D t; out vec4 o; void main(){
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao)
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW)
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW)
-  for (const [n, o] of [['p', 0], ['n', 12]]) { const l = gl.getAttribLocation(links, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 24, o) }
-  const many = gl.createFramebuffer(), one = gl.createFramebuffer(), tex = gl.createTexture(), n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES))
-  gl.bindFramebuffer(gl.FRAMEBUFFER, many)
-  for (const [at, fmt] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, fmt, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r) }
-  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H)
-  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)
-  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
-  gl.bindFramebuffer(gl.FRAMEBUFFER, one); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
-  const px = new Uint8Array(4)
-  world = { count: idx.length, draw(t) {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, many); gl.viewport(0, 0, W, H); gl.clearColor(0.102, 0.059, 0.122, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE)
-    gl.useProgram(links); gl.uniform1f(gl.getUniformLocation(links, 'uT'), t); gl.bindVertexArray(vao); gl.drawElementsInstanced(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0, LINKS)
-    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, one); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST)
-    gl.bindFramebuffer(gl.FRAMEBUFFER, one); gl.readPixels(W >> 1, H >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px) // waits until the card has really drawn
+  for (const [n, o] of [['p', 0], ['n', 12]]) { const l = n === 'p' ? 0 : 1; gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 24, o) }
+  const samples = Math.min(4, gl.getParameter(gl.MAX_SAMPLES))
+  const target = (w, h, fmt) => { const many = gl.createFramebuffer(), one = gl.createFramebuffer(), tex = gl.createTexture(), held = []
+    gl.bindFramebuffer(gl.FRAMEBUFFER, many)
+    for (const [at, f] of [[gl.COLOR_ATTACHMENT0, fmt], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) { const r = gl.createRenderbuffer(); held.push(r); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, samples, f, w, h); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r) }
+    gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, fmt, w, h)
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, one); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE
+    return { w, h, many, one, tex, ok, free() { held.forEach((r) => gl.deleteRenderbuffer(r)); gl.deleteTexture(tex); gl.deleteFramebuffer(many); gl.deleteFramebuffer(one) } } }
+  const main = target(W, H, gl.RGBA8), deep = gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'), px8 = new Uint8Array(4), pxf = new Float32Array(4)
+  const render = (p, at, t, single) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, at.many); gl.viewport(0, 0, at.w, at.h); gl.clearColor(0.102, 0.059, 0.122, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE)
+    gl.useProgram(p.id); gl.uniform1f(p.t, t); gl.bindVertexArray(vao)
+    if (single) for (let i = 0; i < LINKS; i++) { mats[i % 48] = i; gl.uniform1i(p.base, i); gl.uniform4fv(p.mat, mats); gl.drawElementsInstanced(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0, 1) }
+    else gl.drawElementsInstanced(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0, LINKS)
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, at.many); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, at.one); gl.blitFramebuffer(0, 0, at.w, at.h, 0, 0, at.w, at.h, gl.COLOR_BUFFER_BIT, gl.NEAREST)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, at.one); at.float ? gl.readPixels(at.w >> 1, at.h >> 1, 1, 1, gl.RGBA, gl.FLOAT, pxf) : gl.readPixels(at.w >> 1, at.h >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px8) // waits until the card has really drawn
+  }
+  const mats = new Float32Array(48), ready = (id) => ({ id, t: gl.getUniformLocation(id, 'uT'), base: gl.getUniformLocation(id, 'uBase'), mat: gl.getUniformLocation(id, 'uMat') }), plainOne = ready(links)
+  world = { count: idx.length, draw(t) { render(plainOne, main, t)
+  }, extra() { // the same scene in other ways, to see what this card pays for; everything it makes is given back; a phone is spared the big buffer (about 210 MB)
+    const heavy = ready(make.heavy()), calls = ready(make.calls()), small = target(W / 2, H / 2, gl.RGBA8), big = deep && os !== 'phone' ? target(2880, 1326, gl.RGBA16F) : null
+    if (big) big.float = true
+    const ways = { base: [plainOne, main], calls: [calls, main, true], half: [plainOne, small], heavy: [heavy, main], heavyHalf: [heavy, small], ...(big && big.ok ? { big: [plainOne, big] } : {}) }
+    return { names: Object.keys(ways), draw: (n, t) => render(ways[n][0], ways[n][1], t, ways[n][2]), free() { small.free(); if (big) big.free(); gl.deleteProgram(heavy.id); gl.deleteProgram(calls.id) } }
   }, screen() {
     const d = Math.min(devicePixelRatio, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
     const k = Math.max(w / W, h / H) * (w < h * 1.3 ? 0.62 : 0.9) // a phone sees the whole bracelet
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(flat); gl.uniform3f(gl.getUniformLocation(flat, 'uS'), w / W / k, h / H / k, canvas.clientWidth > 1000 ? 0.2 : 0) // on a wide window the bracelet stands beside the words
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(flat); gl.bindTexture(gl.TEXTURE_2D, main.tex); gl.uniform3f(gl.getUniformLocation(flat, 'uS'), w / W / k, h / H / k, canvas.clientWidth > 1000 ? 0.2 : 0) // on a wide window the bracelet stands beside the words
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   } }
 }
 const frame = () => new Promise((r) => requestAnimationFrame(r)), mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1] || 0
 async function screenRate() { const g = []; let t = await frame(); for (let i = 0; i < 40; i++) { const n = await frame(); g.push(n - t); t = n } const m = mid(g); return m ? Math.round(1000 / m) : 0 }
 let busy = false
+// each way twice, there and back, so that a card that warms up or slows down does not favour one of them
+async function breakdown() {
+  $('say').textContent = 'Смотрю, что этой карте тяжело. Ещё несколько секунд.'
+  const x = world.extra(), got = Object.fromEntries(x.names.map((n) => [n, []]))
+  for (const list of facts.ms < 150 ? [x.names, [...x.names].reverse()] : [x.names]) for (const n of list) {
+    x.draw(n, 0.35); const from = performance.now(); let k = 0
+    while (performance.now() - from < 600 || !k) { await frame(); if (document.hidden) break; const a = performance.now(); x.draw(n, 0.35 + k * 0.012); got[n].push(performance.now() - a); world.screen(); k++ } }
+  x.free(); facts.parts = Object.fromEntries(x.names.filter((n) => got[n].length).map((n) => [n, Math.round(mid(got[n]) * 10) / 10]))
+  const most = Math.max(...Object.values(facts.parts), 0.1)
+  $('parts').replaceChildren(...Object.entries(facts.parts).map(([n, ms]) => { const d = document.createElement('div'), b = document.createElement('b'), i = document.createElement('i'), t = document.createElement('span'); d.className = 'run'; b.textContent = PARTS[n]; i.style.width = (ms / most) * 100 + '%'; t.textContent = `${num(ms)} мс`; d.append(b, i, t); return d }))
+  $('cost').hidden = false
+}
 async function measure() {
   if (busy || !gl) return; busy = true; $('again').disabled = true; $('say').textContent = 'Меряю скорость, это несколько секунд.'
   try {
@@ -239,6 +268,7 @@ async function measure() {
     if (gl.isContextLost()) throw new Error('видеокарту отняли во время теста')
     facts.ms = Math.round(mid(all) * 10) / 10; facts.fps = Math.round(10000 / Math.max(mid(all), 0.1)) / 10; facts.frames = all.length; facts.at = new Date().toISOString()
     if (facts.touched) facts.hz = await screenRate()
+    if (/[?&]parts=1/.test(location.search) || (facts.ms < 150 && kindOf(facts.card) !== 'soft')) { show(); await breakdown() }
     show(); compare(); keep([...old, { at: facts.at, card: facts.card, fps: facts.fps, charging: facts.charging }]); $('say').textContent = 'Готово. Скопируйте отчёт кнопкой внизу.'
   } catch (e) { facts.error = String(e.message || e); show(); $('say').textContent = 'Тест не прошёл: ' + facts.error }
   busy = false; $('again').disabled = false; document.documentElement.dataset.done = '1'
