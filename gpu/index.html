@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Проверка видеокарты</title>
+<meta name="claude:search" content="Страница называет видеокарту, на которой браузер рисует 3D, меряет её скорость на вращающемся браслете и говорит, что делать: настройка Windows, выключенное ускорение или слабая карта. Помнит прошлый замер и показывает «было, стало». Тёмная, с крупной надписью поверх 3D. GPU test, WebGL check, graphics card benchmark.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#fff;--soft:#cbbcd6;--rose:#ff8fa3;--dusk:#8f7aa8;--line:#3d2b47}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+header{position:relative;min-height:min(78vh,640px);display:flex;flex-direction:column;justify-content:flex-end;padding:28px max(5vw,16px) 36px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+header>div{position:relative;max-width:760px;text-shadow:0 0 22px var(--bg),0 0 8px var(--bg)}
+h1{font:300 clamp(38px,6.4vw,76px)/1.03 "Inter Tight",Inter,"Segoe UI",sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+h2{font:300 clamp(27px,3.4vw,40px)/1.1 "Inter Tight",Inter,"Segoe UI",sans-serif;letter-spacing:-.01em;margin:0 0 18px}
+p{margin:0 0 12px;max-width:66ch}
+#card{color:var(--rose);font-size:clamp(19px,2.2vw,25px);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+section{padding:34px max(5vw,16px);border-top:1px solid var(--line)}
+section>*{max-width:1080px}
+dl{display:flex;flex-wrap:wrap;gap:24px 56px;margin:0}
+dl div{max-width:100%}
+dt{color:var(--soft);font-size:15px;line-height:1.35;max-width:24ch}
+dd{margin:0 0 4px;overflow-wrap:anywhere;font:300 34px/1.1 "Inter Tight",Inter,"Segoe UI",sans-serif}
+ol{margin:0;padding:0;list-style:none;counter-reset:n;display:grid;gap:16px}
+ol li{counter-increment:n;padding-left:44px;position:relative;max-width:72ch}
+ol li::before{content:counter(n);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--rose);color:var(--bg);font-weight:600;font-size:15px;line-height:28px;text-align:center}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:12px}
+.why div{background:#271830;border-radius:14px;padding:18px}
+.why b{display:block;margin-bottom:6px}
+.why p{color:var(--soft);font-size:16px;margin:0}
+.run{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;margin-bottom:16px}
+.run i{display:block;height:16px;border-radius:8px;background:var(--dusk);min-width:4px}
+.run:last-of-type i{background:var(--rose)}
+.run span{color:var(--soft);font-size:15px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+button{font:600 17px/1 Inter,"Segoe UI",sans-serif;min-height:50px;padding:0 24px;border-radius:25px;border:1px solid var(--rose);background:var(--rose);color:var(--bg);cursor:pointer}
+button+button{background:transparent;color:var(--ink);border-color:var(--dusk)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,textarea:focus-visible{outline:3px solid #fff;outline-offset:3px}
+textarea{width:100%;height:150px;background:#120a16;color:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;font:14px/1.45 ui-monospace,Consolas,monospace;resize:vertical}
+[hidden]{display:none!important}
+</style></head><body>
+<header><canvas id="gl" aria-hidden="true"></canvas><div>
+<h1 id="title">Смотрю, какая карта рисует</h1>
+<p id="card"></p>
+<p id="text"></p>
+<p id="say" role="status"></p>
+</div></header>
+
+<section id="figs"><dl>
+<div><dd id="fps">…</dd><dt>кадров в секунду тянет карта в этом тесте</dt></div>
+<div><dd id="hz">…</dd><dt>обновлений экрана в секунду</dt></div>
+<div><dd id="who">…</dd><dt>браузер</dt></div>
+<div><dd id="pow">…</dd><dt>питание</dt></div>
+</dl></section>
+
+<section id="was" hidden><h2 id="wasTitle">Было и стало</h2><div id="runs"></div><p id="wasText"></p></section>
+<section id="todo"><h2 id="todoTitle">Что сделать</h2><ol id="steps"></ol></section>
+
+<section id="why"><h2>Почему сайт сам не включает сильную карту</h2><div class="why">
+<div><b>Сайт просит</b><p>Наш сайт первым же действием просит у браузера сильную карту. Эта страница делает то же самое.</p></div>
+<div><b>Браузер не передаёт</b><p>Chrome, Яндекс, Opera, Edge и Firefox на Windows берут одну карту на всё сразу, при своём запуске. Просьбу сайта они пропускают.</p></div>
+<div><b>Windows даёт первую</b><p>Первой в списке Windows стоит карта, к которой подключён экран. На ноутбуке это обычно встроенная.</p></div>
+<div><b>Менять можно в Windows</b><p>Для каждой программы там есть своя настройка. Браузер прочтёт её при следующем запуске.</p></div>
+</div></section>
+
+<section><h2>Отчёт</h2><div class="bar"><button id="copy" type="button">Скопировать отчёт</button><button id="again" type="button">Измерить ещё раз</button></div>
+<textarea id="out" readonly aria-label="Текст отчёта"></textarea></section>
+
+<script>
+{
+const $ = (id) => document.getElementById(id), KEY = 'vladyone-gpu-check'
+
+// ---- which card it is: only from the name the browser gives ----
+// soft: the processor draws; strong: a separate card; weak: the one inside the processor; mac, phone, hidden, unknown
+function kindOf(raw) {
+  const s = String(raw || '').replace(/\((R|TM)\)/gi, '').replace(/\s+/g, ' ')
+  if (!s.trim()) return 'hidden'
+  if (/SwiftShader|llvmpipe|softpipe|Basic Render|\bWARP\b|software/i.test(s)) return 'soft'
+  if (/NVIDIA|GeForce|Quadro|\b[RG]TX\b/i.test(s)) return 'strong'
+  if (/Apple M\d/.test(s)) return 'mac'
+  if (/Apple/.test(s)) return 'hidden'
+  if (/\bArc\b/.test(s)) return /\bArc (Pro )?[AB]\d{2,3}M?\b/.test(s) ? 'strong' : 'weak'
+  if (/Radeon|\bAMD\b|\bATI\b/i.test(s)) {
+    if (/\bRX \d{3,4}/.test(s)) return 'strong'
+    if (/Graphics\b|\b[678]\d0M\b|Custom GPU|Radeon Vega \d+\b/.test(s)) return 'weak'
+    return 'strong'
+  }
+  if (/Intel/i.test(s)) return 'weak'
+  if (/Adreno|Mali|PowerVR|Xclipse|Immortalis|VideoCore/i.test(s)) return 'phone'
+  return 'unknown'
+}
+// "ANGLE (Intel, Intel(R) UHD Graphics (0x000046A3) Direct3D11 vs_5_0 ps_5_0, D3D11)" -> "Intel UHD Graphics"
+function plain(raw) {
+  let s = String(raw || '')
+  if (/SwiftShader/i.test(s)) return 'SwiftShader (программа вместо карты)'
+  const m = s.match(/^ANGLE \(([^,]*), (.*)\)(, or similar)?$/)
+  if (m) s = m[2]
+  return s.replace(/^ANGLE Metal Renderer: /, '').replace(/ Direct3D.*$/, '').replace(/, (Unspecified Version|D3D11.*|OpenGL.*|Vulkan.*)$/, '').replace(/ ?\(0x[0-9a-f]+\)/gi, '').replace(/\((R|TM)\)/gi, '').replace(/, or similar$/, '').replace(/\s+/g, ' ').trim()
+}
+function browserOf(ua) {
+  const v = (re) => (ua.match(re) || [])[1]
+  if (v(/YaBrowser\/(\d+)/)) return { name: 'Яндекс.Браузер', v: v(/YaBrowser\/(\d+)/), exe: 'browser.exe', accel: 'Настройки → Системные → Производительность → «Использовать аппаратное ускорение, если возможно»' }
+  if (v(/OPR\/(\d+)/)) return { name: 'Opera', v: v(/OPR\/(\d+)/), exe: 'opera.exe', accel: 'Настройки → Система → «Использовать аппаратное ускорение, если доступно»' }
+  if (v(/Edg\/(\d+)/)) return { name: 'Edge', v: v(/Edg\/(\d+)/), exe: 'msedge.exe', accel: 'Настройки → Система и производительность → «Использовать аппаратное ускорение»' }
+  if (v(/Firefox\/(\d+)/)) return { name: 'Firefox', v: v(/Firefox\/(\d+)/), exe: 'firefox.exe', accel: 'Настройки → Основные → Производительность → «По возможности использовать аппаратное ускорение»' }
+  if (v(/Chrome\/(\d+)/)) return { name: 'Chrome', v: v(/Chrome\/(\d+)/), exe: 'chrome.exe', accel: 'Настройки → Система → «Использовать графическое ускорение, если доступно»' }
+  if (/Safari\//.test(ua)) return { name: 'Safari', v: v(/Version\/(\d+)/) || '', exe: '', accel: '' }
+  return { name: 'браузер', v: '', exe: '', accel: 'Настройки → Система → аппаратное ускорение' }
+}
+function osOf(ua, touch) { return /iPhone|iPad|Android/.test(ua) || (/Macintosh/.test(ua) && touch) ? 'phone' : /Windows/.test(ua) ? 'win' : /Macintosh/.test(ua) ? 'mac' : 'other' }
+
+// ---- what to say: f = { card, os, browser, fps, charging, gl, was } ----
+function verdict(f) {
+  const b = f.browser, k = f.gl === false ? 'none' : kindOf(f.card), same = f.was && f.was.card === f.card
+  const taskman = 'Нажмите Ctrl+Shift+Esc и откройте «Производительность». Посмотрите, сколько там строк «Графический процессор».'
+  const reload = 'Перезагрузите ноутбук. Если просто закрыть окно, браузер может остаться в фоне на прежней карте.'
+  const back = 'Откройте эту страницу снова. Она сама сравнит новый замер с этим.'
+  const accel = `Включите ускорение: ${b.accel}. Потом перезапустите браузер.`
+  if (k === 'none') return { k, title: 'Браузер не даёт рисовать 3D', text: 'Либо ускорение в браузере выключено, либо драйвер видеокарты не подошёл.', steps: [accel, 'Обновите драйвер видеокарты через Центр обновления Windows.', back] }
+  if (k === 'soft') return { k, title: 'Видеокарта не работает совсем', text: 'Всё рисует процессор, поэтому медленно. Обычно это значит, что в браузере выключено ускорение или не подошёл драйвер.', steps: [accel, 'Обновите драйвер видеокарты через Центр обновления Windows и перезагрузите компьютер.', back] }
+  if (k === 'weak' && f.os === 'win') {
+    const set = `Если строк две: Параметры → Система → Дисплей → Графика → ${b.name} → Параметры → «Высокая производительность» → Сохранить. Если браузера нет в списке, добавьте его кнопкой «Обзор»${b.exe ? `, файл ${b.exe}` : ''}.`
+    const steps = [taskman, set, reload, back, 'Если строка одна и это встроенная карта, второй карты в компьютере нет. Настройка тогда ничего не изменит.']
+    if (same) steps.splice(4, 0, 'Если настройку уже меняли, а карта та же: откройте Панель управления NVIDIA → Управление параметрами 3D → Программные настройки, выберите браузер и «Высокопроизводительный процессор NVIDIA».')
+    return { k, title: 'Рисует встроенная карта', text: 'Видеокарта работает, но это слабая, та, что внутри процессора. Есть ли в компьютере вторая, сильная, ни одна страница увидеть не может. Это видно только в Диспетчере задач.', steps }
+  }
+  if (k === 'weak') return { k, title: 'Рисует встроенная карта', text: 'Видеокарта работает, но это слабая, та, что внутри процессора.', steps: ['Если в компьютере есть вторая карта, выберите её для браузера в настройках системы.', back] }
+  if (k === 'strong') {
+    const slow = f.fps && f.fps < 30, batt = f.charging === false
+    const steps = slow ? [batt ? 'Подключите зарядку: от батареи сильная карта работает медленнее.' : 'Проверьте режим питания Windows: Параметры → Система → Питание → «Максимальная производительность».', 'Закройте игры и программы, которые тоже занимают видеокарту.', back] : []
+    return { k, title: slow ? 'Карта сильная, но идёт медленно' : 'Рисует сильная карта', text: slow ? 'Браузер взял отдельную видеокарту, но сейчас она работает не в полную силу.' : 'Браузер взял отдельную видеокарту. С ней всё в порядке, менять ничего не нужно.', steps }
+  }
+  if (k === 'mac') return { k, title: 'Рисует карта самого Mac', text: 'В Mac с процессором Apple видеокарта одна, выбирать не из чего. Всё в порядке.', steps: [] }
+  if (k === 'phone') return { k, title: f.os === 'win' ? 'Рисует карта внутри процессора' : 'Рисует карта телефона', text: 'Видеокарта здесь одна, выбирать не из чего.', steps: [] }
+  return { k, title: 'Браузер скрывает название карты', text: 'Safari и некоторые настройки защиты прячут его. Скорость в тесте всё равно настоящая.', steps: f.os === 'win' ? ['Откройте эту страницу в Chrome или в Яндекс.Браузере: они называют карту.'] : [] }
+}
+window.gpuCheck = { kindOf, plain, browserOf, osOf, verdict }
+
+// ---- the browser's answers ----
+const ua = navigator.userAgent, browser = browserOf(ua), os = osOf(ua, navigator.maxTouchPoints > 1)
+const nameOf = (gl) => { const e = gl.getExtension('WEBGL_debug_renderer_info'); return String(gl.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '') }
+function ask(pref) { try { const gl = document.createElement('canvas').getContext('webgl2', { powerPreference: pref }); if (!gl) return null; const n = nameOf(gl); const l = gl.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return n } catch { return null } }
+const load = () => { try { const a = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(a) ? a.filter((r) => r && typeof r.card === 'string' && r.fps > 0) : [] } catch { return [] } }
+const keep = (a) => { try { localStorage.setItem(KEY, JSON.stringify(a.slice(-6))) } catch {} }
+const old = load(), facts = { page: 'gpu-check 1', at: '', card: '', kind: '', asked: {}, fps: 0, ms: 0, frames: 0, hz: 0, charging: null, battery: null, ua, w: innerWidth, h: innerHeight, dpr: devicePixelRatio, cores: navigator.hardwareConcurrency || 0, memory: navigator.deviceMemory || 0, before: old.slice(-3) }
+const canvas = $('gl'), gl = (() => { try { return canvas.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' }) } catch { return null } })()
+const num = (n) => (n >= 10 ? String(Math.round(n)) : n.toFixed(1).replace('.', ','))
+
+function show() {
+  const v = verdict({ card: facts.card, os, browser, fps: facts.fps, charging: facts.charging, gl: !!gl, was: old.at(-1) })
+  facts.kind = v.k
+  $('title').textContent = v.title; $('card').textContent = plain(facts.card); $('text').textContent = v.text
+  $('steps').replaceChildren(...v.steps.map((t) => { const li = document.createElement('li'); li.textContent = t; return li }))
+  $('todo').hidden = !v.steps.length; $('why').hidden = os !== 'win'
+  $('fps').textContent = facts.fps ? num(facts.fps) : gl ? '…' : 'нет'; $('hz').textContent = facts.hz || '…'
+  $('who').textContent = `${browser.name} ${browser.v}`.trim()
+  $('pow').textContent = facts.charging === null ? 'неизвестно' : facts.charging ? 'от сети' : 'от батареи'
+  $('out').value = JSON.stringify(facts)
+}
+function compare() {
+  const a = old.at(-1); if (!a || !facts.fps) return
+  const most = Math.max(a.fps, facts.fps), changed = a.card !== facts.card, ratio = facts.fps / a.fps
+  $('runs').replaceChildren(...[['Было', a], ['Стало', facts]].map(([w, r]) => { const d = document.createElement('div'), b = document.createElement('b'), i = document.createElement('i'), s = document.createElement('span'); d.className = 'run'; b.textContent = `${w}: ${plain(r.card) || 'название скрыто'}`; i.style.width = (r.fps / most) * 100 + '%'; s.textContent = `${num(r.fps)} кадров в секунду`; d.append(b, i, s); return d }))
+  $('wasTitle').textContent = changed ? 'Карта сменилась' : 'Карта та же, что в прошлый раз'
+  $('wasText').textContent = ratio > 1.25 ? `Стало быстрее в ${num(ratio)} раза.` : ratio < 0.8 ? `Стало медленнее в ${num(1 / ratio)} раза.` : 'Скорость почти не изменилась.'
+  $('was').hidden = false
+}
+
+// ---- the test: a turning bracelet, 1.47 million triangles into 1920 x 900 with four samples; the same work on every device ----
+const W = 1920, H = 900, LINKS = 160
+let world = null
+function build() {
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o }
+  const prog = (v, f) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p) || 'program'); return p }
+  const links = prog(`#version 300 es
+in vec3 p; in vec3 n; uniform float uT; out vec3 vN; out vec3 vP;
+vec3 at(float a){ return vec3((2.35 + .55 * cos(3. * a)) * cos(2. * a), (2.35 + .55 * cos(3. * a)) * sin(2. * a) * .62, .8 * sin(3. * a)); }
+void main(){
+  float a = float(gl_InstanceID) / ${LINKS}. * 6.2831853;
+  vec3 c = at(a), t = normalize(at(a + .01) - c), b = normalize(cross(t, vec3(.12, .2, 1.))), u = cross(b, t);
+  float r = float(gl_InstanceID % 2) * 1.5707963; mat3 m = mat3(t, b * cos(r) + u * sin(r), u * cos(r) - b * sin(r));
+  mat3 y = mat3(cos(uT), 0, -sin(uT), 0, 1, 0, sin(uT), 0, cos(uT)), x = mat3(1, 0, 0, 0, .92, .39, 0, -.39, .92);
+  vec3 w = x * y * (c + m * p); vN = x * y * m * n; vP = w; w.z -= 7.4;
+  gl_Position = vec4(w.x * 1.15, w.y * ${(1.15 * W / H).toFixed(4)}, -1.02 * w.z - 2.02, -w.z);
+}`, `#version 300 es
+precision highp float; in vec3 vN; in vec3 vP; out vec4 o;
+void main(){
+  vec3 n = normalize(vN), v = normalize(vec3(0, 0, 7.4) - vP), r = reflect(-v, n), c = vec3(0);
+  for (int i = 0; i < 10; i++) { float f = float(i); vec3 l = normalize(vec3(sin(f * 2.4) * 2., cos(f * 1.7) * 2. + .6, 1.4 + sin(f))); vec3 h = normalize(l + v);
+    float s = pow(max(dot(n, h), 0.), 46.), d = max(dot(n, l), 0.); c += mix(vec3(.74, .66, .86), vec3(1., .56, .64), fract(f * .37)) * (s * 1.5 + d * .055); }
+  c += vec3(.5, .42, .6) * pow(1. - max(dot(n, v), 0.), 4.) * .5 + vec3(.12, .06, .14) * smoothstep(-.2, .9, r.y);
+  o = vec4(mix(c, vec3(.102, .059, .122), clamp((-vP.z - .4) * .2, 0., .6)), 1.);
+}`)
+  const flat = prog(`#version 300 es
+uniform vec3 uS; out vec2 vU; void main(){ vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2.; vU = (q - .5) * uS.xy + .5 - vec2(uS.z, 0); gl_Position = vec4(q * 2. - 1., 0, 1); }`, `#version 300 es
+precision highp float; in vec2 vU; uniform sampler2D t; out vec4 o; void main(){ vec2 e = smoothstep(vec2(0), vec2(.04), vU) * smoothstep(vec2(0), vec2(.04), 1. - vU); o = vec4(mix(vec3(.102, .059, .122), texture(t, clamp(vU, 0., 1.)).rgb, e.x * e.y), 1); }`)
+  const A = 96, B = 48, pos = [], idx = []
+  for (let i = 0; i <= A; i++) for (let j = 0; j <= B; j++) { const a = (i / A) * Math.PI * 2, b = (j / B) * Math.PI * 2, x = Math.cos(b) * Math.cos(a), y = Math.cos(b) * Math.sin(a), z = Math.sin(b); pos.push(0.15 * Math.cos(a) + 0.036 * x, 0.1 * Math.sin(a) + 0.036 * y, 0.036 * z, x, y, z) }
+  for (let i = 0; i < A; i++) for (let j = 0; j < B; j++) { const a = i * (B + 1) + j, b = a + B + 1; idx.push(a, b, a + 1, b, b + 1, a + 1) }
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pos), gl.STATIC_DRAW)
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW)
+  for (const [n, o] of [['p', 0], ['n', 12]]) { const l = gl.getAttribLocation(links, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 24, o) }
+  const many = gl.createFramebuffer(), one = gl.createFramebuffer(), tex = gl.createTexture(), n = Math.min(4, gl.getParameter(gl.MAX_SAMPLES))
+  gl.bindFramebuffer(gl.FRAMEBUFFER, many)
+  for (const [at, fmt] of [[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24]]) { const r = gl.createRenderbuffer(); gl.bindRenderbuffer(gl.RENDERBUFFER, r); gl.renderbufferStorageMultisample(gl.RENDERBUFFER, n, fmt, W, H); gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, r) }
+  gl.bindTexture(gl.TEXTURE_2D, tex); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, W, H)
+  for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)
+  for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)
+  gl.bindFramebuffer(gl.FRAMEBUFFER, one); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0)
+  const px = new Uint8Array(4)
+  world = { count: idx.length, draw(t) {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, many); gl.viewport(0, 0, W, H); gl.clearColor(0.102, 0.059, 0.122, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE)
+    gl.useProgram(links); gl.uniform1f(gl.getUniformLocation(links, 'uT'), t); gl.bindVertexArray(vao); gl.drawElementsInstanced(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0, LINKS)
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, one); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, one); gl.readPixels(W >> 1, H >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px) // waits until the card has really drawn
+  }, screen() {
+    const d = Math.min(devicePixelRatio, 2), w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d); if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h }
+    const k = Math.max(w / W, h / H) * (w < h * 1.3 ? 0.62 : 0.9) // a phone sees the whole bracelet
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.useProgram(flat); gl.uniform3f(gl.getUniformLocation(flat, 'uS'), w / W / k, h / H / k, canvas.clientWidth > 1000 ? 0.2 : 0) // on a wide window the bracelet stands beside the words
+    gl.drawArrays(gl.TRIANGLES, 0, 3)
+  } }
+}
+const frame = () => new Promise((r) => requestAnimationFrame(r)), mid = (a) => [...a].sort((x, y) => x - y)[a.length >> 1] || 0
+async function screenRate() { const g = []; let t = await frame(); for (let i = 0; i < 40; i++) { const n = await frame(); g.push(n - t); t = n } const m = mid(g); return m ? Math.round(1000 / m) : 0 }
+let busy = false
+async function measure() {
+  if (busy || !gl) return; busy = true; $('again').disabled = true; $('say').textContent = 'Меряю скорость, это несколько секунд.'
+  try {
+    if (!world) build()
+    const all = [], from = performance.now(); let t = 0
+    // the first 0.8 s only wakes the card up; then 3 s are counted; a very slow card gives at least three frames
+    while (performance.now() - from < 3800 || all.length < 3) { await frame(); if (document.hidden) { $('say').textContent = 'Вкладка скрыта, жду возвращения.'; await new Promise((r) => document.addEventListener('visibilitychange', r, { once: true })); all.length = 0; continue }
+      const a = performance.now(); world.draw(0.35 + t); const ms = performance.now() - a; world.screen(); t += 0.012; if (a - from > 800 || ms > 300) all.push(ms); if (performance.now() - from > 25000) break }
+    if (gl.isContextLost()) throw new Error('видеокарту отняли во время теста')
+    facts.ms = Math.round(mid(all) * 10) / 10; facts.fps = Math.round(10000 / Math.max(mid(all), 0.1)) / 10; facts.frames = all.length; facts.at = new Date().toISOString()
+    show(); compare(); keep([...old, { at: facts.at, card: facts.card, fps: facts.fps, charging: facts.charging }]); $('say').textContent = 'Готово. Скопируйте отчёт кнопкой внизу.'
+  } catch (e) { facts.error = String(e.message || e); show(); $('say').textContent = 'Тест не прошёл: ' + facts.error }
+  busy = false; $('again').disabled = false; document.documentElement.dataset.done = '1'
+}
+$('again').addEventListener('click', measure)
+$('copy').addEventListener('click', async () => { const b = $('copy'), o = $('out'); let ok = true; try { await navigator.clipboard.writeText(o.value) } catch { o.focus(); o.select(); try { ok = document.execCommand('copy') } catch { ok = false } } b.textContent = ok ? 'Скопировано' : 'Выделено, нажмите Ctrl+C'; setTimeout(() => { b.textContent = 'Скопировать отчёт' }, 2500) })
+addEventListener('resize', () => { if (world && !busy) world.screen() })
+;(async () => {
+  facts.card = gl ? nameOf(gl) : ''; show()
+  if (gl) for (const p of ['default', 'low-power', 'high-performance']) facts.asked[p] = ask(p)
+  try { const b = await navigator.getBattery(); facts.charging = b.charging; facts.battery = Math.round(b.level * 100) } catch {}
+  facts.hz = await screenRate(); show()
+  if (gl) await measure(); else { facts.at = new Date().toISOString(); show(); document.documentElement.dataset.done = '1' }
+})()
+}
+</script></body></html>
