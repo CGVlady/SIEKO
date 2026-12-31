@@ -30956,7 +30956,13 @@ class cH {
       this.gpuBelieved &&
       ((u = n > aH * r * 1e3),
       u
-        ? ++this.gpuWrong >= 2 && ((this.gpuBelieved = !1), (this.ceiling = 1), (this.futile = 0), (this.futiles = 0), (this.slow = null))
+        ? ++this.gpuWrong >= 2 && ((this.gpuBelieved = !1),
+          (this.ceiling = 1),
+          (this.futile = 0),
+          (this.futiles = 0),
+          // (V50.36) the slow stretch is kept, at its real pace, not the timer's: forgotten, the floor had nothing to be
+          // compared with but itself, and a weak card got the full share back (0.48 to 1.00, 17 to 10-13 a second)
+          this.slow && (this.slow.pace = this.slow.real))
         : (this.gpuWrong = 0)),
       (u || !this.gpuBelieved) && (n = -1);
     const h = n > Cb;
@@ -30973,11 +30979,12 @@ class cH {
       if (this.heldPace > 0 && !this.downFrom && r <= this.heldPace / 0.85 && !h)
         return (this.futile = Math.max(this.futile, this.since + 12)), this.scale;
       if (this.since < this.futile) return this.scale;
-      if (((this.slow ??= { scale: this.scale, pace: r }), this.scale <= e + 0.001)) {
+      if (((this.slow ??= { scale: this.scale, pace: r, real: this.read.pace / 1e3 }), this.scale <= e + 0.001)) {
         if (this.since - this.floorAt < 1) return this.scale;
         if (this.floorAt > -1e8 && r > this.slow.pace * 0.85) {
-          const d = Math.max(this.ceiling, this.slow.scale, this.downFrom);
-          i && ((this.scale = this.ceiling = this.givenBack = d), (this.givenPace = r)),
+          // (V50.36) never above what the floor was compared with: the ceiling is 1 after a timer found wrong
+          const d = Math.max(this.slow.scale, this.downFrom);
+          i && ((this.scale = this.givenBack = d), (this.ceiling = Math.max(this.ceiling, d)), (this.givenPace = r)),
             (this.heldPace = this.heldPace > 0 ? Math.min(this.heldPace, r) : r),
             (this.wanted = Math.max(this.wanted, d)),
             (this.downFrom = 0),
@@ -37933,11 +37940,64 @@ varying vec3 vDialL;`,
   },
   bo = new N(),
   gx = de === "phone",
+  // (V50.36) A computer whose card cannot give 28 a second even at the lowest share (an integrated one at 1920 wide) draws
+  // the watches lighter: the phone's case, the side watches by one level, their movement as one piece. Told by real frames
+  // at the floor on the home page, kept for that card's next visit, forgotten once the card holds sixty at the full share.
+  // Nobody else changes: not a phone, not a tablet touched by hand, not a browser that gives thirty by its own choice.
+  __weak = {
+    key: "vladyone-weak",
+    can: ne && de !== "phone" && !/[?&]weak=0/.test(location.search),
+    on: !1,
+    now: !1,
+    card: "",
+    slow: 0,
+    gaps: [],
+    sum: 0,
+    prev: 0,
+    from: "",
+    begin(gl) {
+      try {
+        const e = gl.getExtension("WEBGL_debug_renderer_info");
+        this.card = String((e && gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) || "").slice(0, 160);
+      } catch {}
+      try {
+        this.can && this.card && localStorage.getItem(this.key) === this.card && ((this.on = !0), (this.from = "kept"));
+      } catch {}
+      this.can && /[?&]weak=1/.test(location.search) && ((this.on = !0), (this.from = "address"));
+      this.now = this.on;
+    },
+    clear() {
+      (this.gaps.length = 0), (this.sum = 0);
+    },
+    // one drawn frame: its real gap, whether it is a home one in motion (others are passed over, the count waits), whether
+    // the share stands at the floor, whether it is full, the rhythm's own gap (halved at 165 Hz it is 36.4 ms, at 50 Hz 40,
+    // on any card); returns 1 when the card is found weak, 2 when a kept weak one is strong again
+    look(gap, home, floor, full, pace) {
+      if (!this.can || !home || gap > 400 || gap <= 0) return 0;
+      if (!(this.on ? full : floor)) return this.clear(), 0;
+      this.gaps.push(gap), (this.sum += gap);
+      if (this.sum < (this.on ? 8e3 : 3e3)) return 0;
+      const m = this.gaps.sort((a, b) => a - b)[this.gaps.length >> 1];
+      this.clear(), (this.slow = m);
+      if (!this.on && m > Math.max(36, pace * 1.2)) return (this.on = !0), (this.from = "found"), this.keep(this.card), 1;
+      if (this.on && m < 20 && this.from !== "address") return this.keep(""), (this.can = !1), 2;
+      return 0;
+    },
+    keep(card) {
+      try {
+        card ? localStorage.setItem(this.key, card) : localStorage.removeItem(this.key);
+      } catch {}
+    },
+  },
   xx = 3,
   _5 = ["Object006", "Cylinder029", "mesh_2", "mesh_2_1", "mesh_55", "mesh_55_1", "Seiko-Logo", "TextPlus001", "TextPlus002"],
   qm = gx ? [0, xx] : [0, 1, 2],
   ku = (A, t) =>
-    (t === xx && A.same) || t === 2 ? (A.l2 ?? A.l1 ?? A.hi) : (t === 1 && !A.chain) || (gx && A.heavy) ? (A.l1 ?? A.hi) : A.hi,
+    (t === xx && A.same) || t === 2
+      ? (A.l2 ?? A.l1 ?? A.hi)
+      : (t === 1 && !A.chain) || ((gx || __weak.now) && A.heavy)
+        ? (A.l1 ?? A.hi)
+        : A.hi,
   $5 = Math.cos((18 * Math.PI) / 180),
   __HLF = [],
   __HLL = ["windowCeiling"],
@@ -39607,7 +39667,7 @@ class Hs {
     }
     this.shade && (this.shade.visible = !l);
     const g = !!(this.mech && this.movement && Hs.pieces && this.lo && !l);
-    (this.pieceIn = l ? 0 : this.wasOff ? (g ? 1 : 0) : Zt(this.pieceIn + (g ? 1 : -1) * Math.min(e, 0.05) * C5, 0, 1)),
+    (this.pieceIn = l ? 0 : this.wasOff || __weak.now ? (g ? 1 : 0) : Zt(this.pieceIn + (g ? 1 : -1) * Math.min(e, 0.05) * C5, 0, 1)),
       this.movement && (this.movement.visible = this.pieceIn > 0);
     const p = this.pieceIn < 1;
     for (const z of this.pieceMats) (z.opacity = this.pieceIn), z.alphaHash !== p && ((z.alphaHash = p), (z.needsUpdate = !0));
@@ -39616,15 +39676,17 @@ class Hs {
     const y =
       Hs.allLite || (Hs.othersLite && !this.full)
         ? 2
-        : this.framed
-          ? gx && this.framedSmall
-            ? xx
-            : 0
-          : this.lo
-            ? this.detailed
-              ? 1
-              : 2
-            : 0;
+        : __weak.now && !this.full && (this.framed || this.detailed || !this.lo)
+          ? 1
+          : this.framed
+            ? gx && this.framedSmall
+              ? xx
+              : 0
+            : this.lo
+              ? this.detailed
+                ? 1
+                : 2
+              : 0;
     if (y !== this.drawnLevel) {
       this.drawnLevel = y;
       for (const z of this.lods) z.mesh.geometry = ku(z, y);
@@ -40437,7 +40499,7 @@ class e7 {
         const I = this.stage.lens.aperture > 0.2 ? this.stage.lens.blurAt(Ep.copy(f.object.position).sub(bo).dot(Yu)) : S * 3;
         (f.fine.value = 1 - gt(Oy[0], Oy[1], this.stage.lens.blurAt(Ep.copy(f.object.position).sub(bo).dot(Yu)))),
           (this.parting(f) && f.object.visible) ||
-            (f.lo = S > 1.6 || (S > (de === "phone" ? 0.3 : LU) && I > (f.lo ? Nd[0] : Nd[1])) || (de === "phone" && (f.lo || S > 0.5)));
+            (f.lo = S > 1.6 || (S > (de === "phone" ? 0.3 : LU) && I > (f.lo ? Nd[0] : Nd[1])) || ((de === "phone" || __weak.now) && (f.lo || S > 0.5)));
       } else (f.lo = !f.full), (f.fine.value = 1);
       const O = !p || S < (f.detailed ? 1.7 : 1.5),
         U = f.full || (de !== "phone" && O && f.object.visible && this.radiusOnPage(f, f.to.scale) > (f.detailed ? 50 : 70));
@@ -43711,6 +43773,7 @@ const wa = (A, t, e, n = 16777215) => {
     oneDraw: !1,
     movement: !0,
     allLite: !1,
+    parts: !1,
     wear: !0,
     grain: !0,
     waterLight: !0,
@@ -43739,11 +43802,12 @@ const wa = (A, t, e, n = 16777215) => {
     ["no movement", { movement: !1 }],
     ["one draw", { oneDraw: !0 }],
     ["3D thrice", { again: Bd + 1 }],
+    ...(ne && de !== "phone" ? [["the other parts", { parts: !0 }]] : []),
     ["no 3D", { scene: !1 }],
   ],
   sv = [...xr.keys()].slice(1),
   nj = (A) => [...[...A, ...[...A].reverse()].flatMap((t) => [0, t]), 0],
-  ij = ["front watch only", "3D at half size", "lens off", "one draw", "3D thrice", "no 3D"],
+  ij = ["front watch only", "3D at half size", "lens off", "one draw", "3D thrice", "the other parts", "no 3D"],
   Aj = new URLSearchParams(location.search).get("selftest") === "full",
   yP = Aj ? sv : sv.filter((A) => ij.includes(xr[A][0])),
   ea = nj(yP),
@@ -49496,6 +49560,8 @@ class CC {
         dpr: devicePixelRatio,
         touch: matchMedia("(pointer: coarse)").matches,
         cores: navigator.hardwareConcurrency ?? 0,
+        card: __weak.card,
+        weak: __weak.on ? __weak.from : "",
       },
       screen: i,
       moments: t,
@@ -49567,7 +49633,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.35", () => ni.report()) : null;
+  Os = ni ? new CC("V50.36", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
@@ -50072,6 +50138,8 @@ const ug = () => {
 {
   (Ae.kept = OP(wo.night)),
     de === "phone" && (Vt.scale = Q.lens.scale = Math.max(Math.min(Number.isFinite(Ae.kept) ? Ae.kept : 1, s2(wo.night)), Bx())),
+    __weak.begin(Q.renderer.getContext()),
+    __weak.on && Vt.keep((Q.lens.scale = Math.max(Number.isFinite(Ae.kept) ? Ae.kept : 0, _A()))),
     (Ae.start = Vt.scale),
     Io(
       `start share ${Vt.scale.toFixed(2)} (kept at rest ${Number.isFinite(Ae.kept) ? Ae.kept.toFixed(2) : "-"}, the opening's ${s2(wo.night).toFixed(2)}, ${wo.night ? "dark" : "light"})`,
@@ -50156,6 +50224,9 @@ const da = new Map(),
 let o2 = "";
 const f4 = (A) => {
     const t = st?.mode ?? "loading";
+    const __wt = performance.now(),
+      __wg = __wt - __weak.prev;
+    __weak.prev = 0;
     const __fv = (de === "phone" || de === "desktop") && __fastSoft && t === "home" && !Gt.running
         ? de === "phone" ? gt(3, 4.5, Math.abs(st.velocity ?? 0)) : gt(12, 18, Math.abs(st.velocity ?? 0))
         : 0,
@@ -50200,6 +50271,11 @@ const f4 = (A) => {
     n && (Vt.capped = !1), (Vt.capHalf = br() > me.beats);
     Vt.scale < _A() - 0.001 && Vt.keep(_A());
     let i = Vt.frame(n ? (A * Ve) / Qe.beat : A, _A(), Sa.ms, !Ye.on);
+    {
+      const __r = __weak.look(__wg, t === "home" && !Ye.on && Math.abs(e.scale - Vt.scale) < 0.02, Vt.scale <= _A() + 0.001, Vt.scale > 0.999, br() * Qe.beat);
+      __weak.prev = __wt;
+      __r && Io(__r === 1 ? `weak card: ${Math.round(__weak.slow)} ms a frame at the lowest share, the light parts from now on` : `the card is strong again: the full parts from the next visit`);
+    }
     Vt.capOn && ((Vt.capOn = 0), Io("capped: every frame at two screen steps, the lower share changed nothing: the share kept"));
     Vt.capOff && (Io(Vt.capOff === 1 ? "capped off: sixty given again" : "capped: looked again"), (Vt.capOff = 0));
     Vt.noHelps !== Ms.seen &&
@@ -51004,6 +51080,7 @@ const G4 = () => {
         (Hs.jolt = ed.jolt),
         (st.tilt.x = ed.x),
         (st.tilt.y = ed.y),
+        (__weak.on !== Gt.parts) !== __weak.now && ((__weak.now = !__weak.now), st.watches.forEach((c) => (c.drawnLevel = -1))),
         st.update(o, r),
         j4(st, o),
         !Gt.others)
