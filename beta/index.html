@@ -1680,6 +1680,13 @@ const ISLANDS = (site) => {
   // With globalThis.__islRestCheck = [] set before the scripts (the tests): each rest frame is followed by the whole frame at
   // the same time, and any difference in the elements, the outlines or the site's header is pushed there ----
   let RK = '', perp = false
+  // (V50.37: a motion is known by its event being under 3 s old (movingCore). When the page stood for longer with no frame
+  // after the event (a slow card's first programs as the intro is called; a tap, and the phone gone to another app), it was
+  // over unseen and nothing had been drawn of it: no buttons, a tapped menu shut, until the next touch. So LTN whole frames
+  // after every gap of over LTG s (the steady frames are 20 a second at the slowest, the site's breath 0.3 s); as many as
+  // the search's letters need to be made ready, a step a frame (sfWarm))
+  const LTG = 1, LTN = 6
+  let late = 0
   // a pointer more than FAR px from every body changes nothing here (the glass's light 140 px, the bulge and the glow
   // 40 px, the hits are inside the bodies): a finger turning the watches in the middle of the page leaves the row at rest
   const FAR = 160, far = () => OUT.every((s) => ptr.x < s.x0 - FAR || ptr.x > s.x1 + FAR || ptr.y < s.y0 - FAR || ptr.y > s.y1 + FAR)
@@ -1765,14 +1772,15 @@ const ISLANDS = (site) => {
     LP.w.style.transform = `translate(${x}px,${y}px) scale(${L.zoom.toFixed(4)}) translate(${-x}px,${-y}px)` }
   const frame = (tIn) => { const r = frame0(tIn); if (HOV) lupe(); else lpOff(); return r }   // (lpOff: nothing while it is off)
   const frame0 = (tIn) => {
-    const t = tIn === undefined ? clock() : tIn, gap = t - lastT, dt = cl(gap, 0, 0.1); lastT = t; tNow = t
+    const t = tIn === undefined ? clock() : tIn, gap = t - lastT, dt = cl(gap, 0, 0.1); if (gap > LTG && lastT > 0) late = LTN; lastT = t; tNow = t
     if (tIn === undefined) { if (gap > 0 && gap < 0.1 && !STL.ex) { STL.avg = STL.n ? STL.avg * 0.9 + gap * 0.1 : gap; STL.n++ } else STL.n = 0 }
     const real = gap + STL.ex; STL.ex = 0
     sbStep(dt, real)
-    if (G && !dirty && !perp && !fine && S.leaveT === null && !movingAt(t) && restKey(t) === RK) {
+    if (G && !dirty && !perp && !fine && !late && S.leaveT === null && !movingAt(t) && restKey(t) === RK) {
       rest(t, dt); if (!CHK) return false
       CHK.rest++; const a = snap(); full(t, 0); const b = snap(); if (a !== b) CHK.push({ t, a, b }); return true }
     if (CHK) CHK.full++
+    if (late) late--
     full(t, dt); return true }
   const full = (t, dt) => {
     if (dirty || !G) relayout()
@@ -31837,7 +31845,7 @@ vFrame = (uToFrame`,
             .replace(
               "#include <common>",
               `#include <common>
-${yH}`,
+${__weak.metal ? yH.replace("uniform int uFinish;", `const int uFinish = ${t.kind};`) : yH}`,
             )
             .replace(
               "#include <envmap_physical_pars_fragment>",
@@ -31920,7 +31928,7 @@ if (uWaterK > 0.0) {
 }`,
             ));
       }),
-      (A.customProgramCacheKey = () => (i ? "watch-finish-flex" : "watch-finish")),
+      (A.customProgramCacheKey = () => (i ? "watch-finish-flex" : "watch-finish") + (__weak.metal ? t.kind : "")),
       A
     );
   },
@@ -37955,11 +37963,18 @@ varying vec3 vDialL;`,
     sum: 0,
     prev: 0,
     from: "",
+    // (V50.37) whether each finish of the metal is a program of its own. Windows turns every shader into Direct3D's text with
+    // Microsoft's compiler, which opens the loops of every finish, drawn or not: with its own finish alone written in, a
+    // third of the metal's build time is left (two programs more, the picture the same). Apple's compiler does the opposite
+    // (the iPhone built 6 % longer), so only where the card's own name says Direct3D; a browser that hides the name builds
+    // as before. ?metal=1 and ?metal=0 say it by hand
+    metal: !1,
     begin(gl) {
       try {
         const e = gl.getExtension("WEBGL_debug_renderer_info");
         this.card = String((e && gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) || "").slice(0, 160);
       } catch {}
+      this.metal = /[?&]metal=1/.test(location.search) || (!/[?&]metal=0/.test(location.search) && /Direct3D/.test(this.card));
       try {
         this.can && this.card && localStorage.getItem(this.key) === this.card && ((this.on = !0), (this.from = "kept"));
       } catch {}
@@ -42810,7 +42825,12 @@ void main() {
   ev = 7,
   nv = 0.45,
   ol = 12,
-  G7 = 0.7;
+  G7 = 0.7,
+  // (V50.37) what still() sets before it draws the photo: uStill to 1, the others to 0
+  __OFF =
+    "uStill uTextK uAperture uMax uEdge uRefract uWaterGlint uHazeK uVignette uSideLift uTopLift uGoldToe uFringe uGlint uGlow uClarity uSparkPoint uWallFine".split(
+      " ",
+    );
 class q7 {
   constructor(t) {
     this.renderer = t;
@@ -42982,6 +43002,20 @@ class q7 {
       (this.finish.uniforms.uMoveTurn = { value: Array.from({ length: yo }, () => new Ct()) }),
       (this.finish.uniforms.uMoveOn = { value: 0 }),
       globalThis.ISL_OK && Object.assign(this.finish.uniforms, GLASSGL.threeUniforms(), { uIslView: { value: new Float32Array([1, 1]) } }),
+      // (V50.37) the watch's photo for the cards (still) has its own short text of this same pass: what still() turns off
+      // (the islands' glass, the words, the glints, the haze, the wall) is written in as off, so the compiler leaves it
+      // out. Until V50.36 the photo built the whole lens a second time behind the cover. The values, the numbers and the
+      // parts (defines) are the lens's own objects: nothing to keep in step
+      (this.photo = new rn({
+        ...s,
+        fragmentShader: __OFF.reduce(
+          (r, a) => r.replace(new RegExp(`uniform (float|vec4) ${a};`), (c, l) => `const ${l} ${a} = ${l}(${a === "uStill" ? 1 : 0}.0);`),
+          C7,
+        ),
+        defines: this.finish.defines,
+        uniforms: this.finish.uniforms,
+        toneMapped: !1,
+      })),
       (this.quad.frustumCulled = !1);
   }
   focus = 12;
@@ -43136,16 +43170,16 @@ class q7 {
     const e = this.renderer,
       n = new un(1, 1, { depthBuffer: !1 }),
       i = this.quad.material;
-    (this.quad.material = this.finish), e.setRenderTarget(n);
+    (this.quad.material = this.photo), e.setRenderTarget(n);
     const s = t
       ? e.compileAsync(this.quad, this.cam)
-      : (e.compile(this.quad, this.cam), e.properties.get(this.finish).currentProgram?.getUniforms(), Promise.resolve());
+      : (e.compile(this.quad, this.cam), e.properties.get(this.photo).currentProgram?.getUniforms(), Promise.resolve());
     return (
       e.setRenderTarget(null),
       (this.quad.material = i),
       s.then(() => {
         const o = this.quad.material;
-        (this.quad.material = this.finish),
+        (this.quad.material = this.photo),
           e.setRenderTarget(n),
           e.render(this.quad, this.cam),
           e.setRenderTarget(null),
@@ -43202,7 +43236,7 @@ class q7 {
     this.hover.w = 0;
     const d = this.loupe.w;
     (this.loupe.w = 1),
-      (this.quad.material = this.finish),
+      (this.quad.material = this.photo),
       s.setRenderTarget(this.stillOut),
       s.render(this.quad, this.cam),
       s.setRenderTarget(null),
@@ -43271,7 +43305,7 @@ class q7 {
       [4, "CLARITY"],
     ])
       t & n ? (e[i] = "") : delete e[i];
-    this.finish.needsUpdate = !0;
+    this.finish.needsUpdate = this.photo.needsUpdate = !0;
   }
   discard(t) {
     if (!t.samples) return;
@@ -49562,6 +49596,7 @@ class CC {
         cores: navigator.hardwareConcurrency ?? 0,
         card: __weak.card,
         weak: __weak.on ? __weak.from : "",
+        metal: __weak.metal,
       },
       screen: i,
       moments: t,
@@ -49633,7 +49668,7 @@ const FC = () => {
 };
 rj(), oj();
 const ni = new dj(),
-  Os = ni ? new CC("V50.36", () => ni.report()) : null;
+  Os = ni ? new CC("V50.37", () => ni.report()) : null;
 ni && Os && ((ni.onTest = (A, t) => Os.test(A, t)), (ni.status = () => Os.status), Os.offline && (ni.copy = () => Os.copy()));
 const Jv = { scene: { n: 0 }, wall: { n: 0 } },
   _v = (A, t) => {
